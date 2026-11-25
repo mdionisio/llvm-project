@@ -121,7 +121,10 @@ std::unique_ptr<Instruction> Instruction::create(
         (Description->getOperandConstraint(OpIndex, MCOI::EARLY_CLOBBER) != -1);
     Operand.RegClassID = InstrInfo.getOpRegClassID(
         OpInfo, STI.getHwMode(MCSubtargetInfo::HwMode_RegInfo));
-    if (Operand.RegClassID >= 0)
+    // The register of a predicate (e.g. the CPSR operand of an ARM condition
+    // code) is left to the target, which keeps the instruction unconditional:
+    // it must not be picked to create a dependency.
+    if (Operand.RegClassID >= 0 && !OpInfo.isPredicate())
       Operand.Tracker = &RATC.getRegisterClass(Operand.RegClassID);
     int TiedToIndex = Description->getOperandConstraint(OpIndex, MCOI::TIED_TO);
     assert((TiedToIndex == -1 ||
