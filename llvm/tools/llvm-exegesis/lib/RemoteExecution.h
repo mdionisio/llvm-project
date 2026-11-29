@@ -63,7 +63,7 @@ struct RemoteTargetDescription {
     uint64_t Address = 0;
     unsigned Width = 32;     // bits that count, for the wrap-around
     bool CountsDown = false; // the elapsed count is start - end
-    uint64_t Scale = 1;      // core cycles per count
+    double Scale = 1;        // core cycles per count, may be fractional
     /// 32-bit (address, value) stores done by the generated code before the
     /// first read of each run, e.g. to enable the counter.
     std::vector<std::pair<uint64_t, uint32_t>> Setup;

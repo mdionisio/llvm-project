@@ -16,6 +16,7 @@
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/YAMLTraits.h"
 #include "llvm/Support/raw_ostream.h"
+#include <cmath>
 
 #ifdef LLVM_ON_UNIX
 #include <csignal>
@@ -47,7 +48,7 @@ struct YamlCounter {
   yaml::Hex64 Address = 0;
   unsigned Width = 32;
   bool Down = false;
-  uint64_t Scale = 1;
+  double Scale = 1;
   std::vector<YamlInitStep> Setup;
 };
 struct YamlDescription {
@@ -99,14 +100,14 @@ template <> struct MappingTraits<exegesis::YamlCounter> {
     Io.mapRequired("address", C.Address);
     Io.mapOptional("width", C.Width, 32u);
     Io.mapOptional("down", C.Down, false);
-    Io.mapOptional("scale", C.Scale, uint64_t(1));
+    Io.mapOptional("scale", C.Scale, 1.0);
     Io.mapOptional("setup", C.Setup);
   }
   static std::string validate(IO &, exegesis::YamlCounter &C) {
     if (C.Width == 0 || C.Width > 32)
       return "the counter 'width' must be between 1 and 32";
-    if (C.Scale == 0)
-      return "the counter 'scale' must not be 0";
+    if (!(C.Scale > 0))
+      return "the counter 'scale' must be positive";
     for (const exegesis::YamlInitStep &S : C.Setup)
       if (S.Monitor)
         return "the counter 'setup' only takes 'write32' steps";
@@ -518,7 +519,7 @@ Expected<int64_t> RemoteSession::runOnce(const object::ObjectFile &Obj) const {
     return static_cast<int64_t>((End - Start) & Mask);
   const uint64_t Elapsed =
       (Desc.Counter->CountsDown ? Start - End : End - Start) & Mask;
-  return static_cast<int64_t>(Elapsed * Desc.Counter->Scale);
+  return std::llround(Elapsed * Desc.Counter->Scale);
 }
 
 } // namespace exegesis

@@ -20,6 +20,13 @@
 # RUN:   --repetition-mode=middle-half-duplicate --min-instructions=1000 \
 # RUN:   --snippets-file=%s | FileCheck %s --check-prefix=SYSTICK
 
+# The scale may be fractional: 2.5 cycles per count.
+# RUN: llvm-exegesis --mtriple=thumbv7em-none-eabi --mcpu=cortex-m7 --mode=latency \
+# RUN:   --execution-mode=remote --remote-target=%S/Inputs/thumbv7em-systick-fractional.yaml \
+# RUN:   --remote-helper='%exegesis_mock_helper --function 0x101000 --results 0x20010000 --down --start 5 --width 24' \
+# RUN:   --repetition-mode=middle-half-duplicate --min-instructions=1000 \
+# RUN:   --snippets-file=%s | FileCheck %s --check-prefix=FRACTIONAL
+
 # LLVM-EXEGESIS-DEFREG R1 0
 # LLVM-EXEGESIS-DEFREG R2 0
 add.w r1, r1, r2
@@ -42,3 +49,7 @@ add.w r1, r1, r2
 # SYSTICK:      measurements:
 # SYSTICK-NEXT:   - { key: latency, value: 40, per_snippet_value: 40
 # SYSTICK:      error: ''
+
+# FRACTIONAL:      measurements:
+# FRACTIONAL-NEXT:   - { key: latency, value: 2.5, per_snippet_value: 2.5
+# FRACTIONAL:      error: ''
