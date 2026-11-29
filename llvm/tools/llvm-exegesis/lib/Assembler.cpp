@@ -364,6 +364,13 @@ Error assembleToStream(const ExegesisTarget &ET,
     }
   }
 
+  // Remote execution: the caller is the debugger, which needs no register
+  // preserved. Saving the callee-saved ones would also run before anything
+  // the generated code enables: on ARM M-profile the prologue would push
+  // d8-d15 before the counter code enables the FPU (CPACR), and fault.
+  if (Remote)
+    MF.getRegInfo().setCalleeSavedRegs({});
+
   // prologue/epilogue pass needs the reserved registers to be frozen, this
   // is usually done by the SelectionDAGISel pass.
   MF.getRegInfo().freezeReservedRegs();
