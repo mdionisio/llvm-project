@@ -227,8 +227,10 @@ public:
   // Returns the instructions that store the current cycle counter value, as
   // 8 bytes, at Address. Start is true for the read before the snippet, which
   // may also enable the counter. The instructions may clobber any register
-  // but the stack pointer and the argument register.
-  virtual std::vector<MCInst> readRemoteCycleCounter(uint64_t Address,
+  // but the stack pointer and the argument register. Returns no instruction
+  // if the subtarget STI has no cycle counter.
+  virtual std::vector<MCInst> readRemoteCycleCounter(const MCSubtargetInfo &STI,
+                                                     uint64_t Address,
                                                      bool Start) const {
     return {};
   }
@@ -239,7 +241,8 @@ public:
   // bytes are zeroed. When Start is true, the 32-bit (address, value) stores
   // in Setup run first, e.g. to enable the counter.
   virtual std::vector<MCInst>
-  readRemoteMemoryCounter(uint64_t Address, bool Start, uint64_t CounterAddress,
+  readRemoteMemoryCounter(const MCSubtargetInfo &STI, uint64_t Address,
+                          bool Start, uint64_t CounterAddress,
                           ArrayRef<std::pair<uint64_t, uint32_t>> Setup) const {
     return {};
   }

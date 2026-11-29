@@ -307,7 +307,8 @@ private:
     return RemoteABI{"x0", "sp", "x30", 64, {0x00, 0x00, 0x00, 0x14}};
   }
 
-  std::vector<MCInst> readRemoteCycleCounter(uint64_t Address,
+  std::vector<MCInst> readRemoteCycleCounter(const MCSubtargetInfo &STI,
+                                             uint64_t Address,
                                              bool Start) const override;
 
   void addTargetSpecificPasses(PassManagerBase &PM) const override {
@@ -325,9 +326,8 @@ static unsigned getSysReg(StringRef Name) {
 // Bare-metal at EL1, with PMCCNTR_EL0 as the cycle counter. X16 and X17 are
 // temporaries: the start read runs before the register setup and the end
 // read after the snippet, so the snippet never sees them.
-std::vector<MCInst>
-ExegesisAArch64Target::readRemoteCycleCounter(uint64_t Address,
-                                              bool Start) const {
+std::vector<MCInst> ExegesisAArch64Target::readRemoteCycleCounter(
+    const MCSubtargetInfo &STI, uint64_t Address, bool Start) const {
   constexpr MCRegister Tmp = AArch64::X16, Addr = AArch64::X17;
   auto Msr = [](StringRef SysReg, MCRegister Reg) {
     return MCInstBuilder(AArch64::MSR).addImm(getSysReg(SysReg)).addReg(Reg);

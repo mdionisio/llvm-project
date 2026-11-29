@@ -354,18 +354,19 @@ Error assembleToStream(const ExegesisTarget &ET,
   // cycle counter of the target.
   auto ReadRemoteCounter = [&](bool Start) -> Expected<std::vector<MCInst>> {
     const uint64_t Slot = Remote->Results + (Start ? 0 : 8);
+    const MCSubtargetInfo &STI = TM->getMCSubtargetInfo();
     std::vector<MCInst> Insts =
-        Remote->Counter
-            ? ET.readRemoteMemoryCounter(Slot, Start, Remote->Counter->Address,
-                                         Remote->Counter->Setup)
-            : ET.readRemoteCycleCounter(Slot, Start);
+        Remote->Counter ? ET.readRemoteMemoryCounter(STI, Slot, Start,
+                                                     Remote->Counter->Address,
+                                                     Remote->Counter->Setup)
+                        : ET.readRemoteCycleCounter(STI, Slot, Start);
     if (Insts.empty())
       return make_error<Failure>(
           Remote->Counter
               ? "the target cannot read a memory-mapped counter in the "
                 "remote execution mode"
               : "the target has no default cycle counter for the remote "
-                "execution mode: describe one with 'counter:'");
+                "execution mode on this CPU: describe one with 'counter:'");
     return Insts;
   };
 
