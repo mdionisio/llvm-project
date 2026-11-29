@@ -1,0 +1,43 @@
+# Remote target description for QEMU `-M microbit` (nRF51822, Cortex-M0,
+# ARMv6-M): 16 KiB of RAM at 0x20000000 for code, data and stack, flash at
+# 0x0 for the vector table. Start QEMU halted with its gdbstub:
+#   qemu-system-arm -M microbit -nographic -monitor none -serial none \
+#     -icount shift=0 -S -gdb tcp::1250
+# and use --mtriple=thumbv6m-none-eabi --mcpu=cortex-m0.
+#
+# ARMv6-M has no DWT CYCCNT, and QEMU ignores debugger writes to the System
+# Control Space: this description measures with SysTick, enabled by the
+# generated code. SysTick counts at 16 MHz: with -icount shift=0 (one
+# instruction per ns) each count is 62.5 instructions, hence the scale. The
+# results are instruction counts, not cycles.
+#
+#   0x20000000  return pad (code.base)
+#   0x20001000  benchmark function, 6 KiB
+#   0x20002800  scratch, 2 KiB
+#   0x20003000  results
+#   0x20003F00  stack top
+version: 1
+code:    { base: 0x20000000, size: 0x2800 }
+scratch: { base: 0x20002800, size: 0x800 }
+stack:   { top:  0x20003F00 }
+results: 0x20003000
+timeout_ms: 2000
+init:
+  # A HardFault handler that spins ("b .") in the vector table of the flash,
+  # which the debugger can write on QEMU, so that a faulting snippet times
+  # out instead of locking up the core (QEMU then aborts).
+  - write32: [0x00000400, 0xE7FEE7FE]
+  - write32: [0x00000008, 0x00000401]   # NMI
+  - write32: [0x0000000C, 0x00000401]   # HardFault
+recover:
+  # The core sits in the HardFault handler: reset it (RAM keeps its
+  # contents).
+  - monitor: "system_reset"
+counter:
+  address: 0xE000E018                   # SYST_CVR
+  width: 24
+  down: true
+  scale: 62.5
+  setup:
+    - write32: [0xE000E014, 0x00FFFFFF] # SYST_RVR
+    - write32: [0xE000E010, 0x00000005] # SYST_CSR: ENABLE, CLKSOURCE=core

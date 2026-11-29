@@ -1,0 +1,14 @@
+# A small ARMv6-M part (12 KiB of SRAM) measuring with SysTick, a 24-bit down
+# counter: ARMv6-M has no DWT CYCCNT.
+version: 1
+code:    { base: 0x20000000, size: 0x2400 }
+scratch: { base: 0x20002400, size: 0x600 }
+stack:   { top:  0x20002F00 }
+results: 0x20002A00
+counter:
+  address: 0xE000E018
+  width: 24
+  down: true
+  setup:
+    - write32: [0xE000E014, 0x00FFFFFF]
+    - write32: [0xE000E010, 0x5]
