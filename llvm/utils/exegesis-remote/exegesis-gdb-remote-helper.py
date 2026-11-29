@@ -286,7 +286,7 @@ def parse_int(s):
     return int(s, 0)
 
 
-def serve(rsp, inp, out, early_s=None, cache_writes=False):
+def serve(rsp, inp, out, early_s=None, cache_writes=False, on_code_change=()):
     # Last contents written at each address, for writes of at least
     # kCacheMin bytes (the code): llvm-exegesis rewrites the same code before
     # every run. Dropped on anything that may change memory behind our back.
@@ -319,6 +319,11 @@ def serve(rsp, inp, out, early_s=None, cache_writes=False):
                 rsp.write_mem(addr, data)
                 if cache_writes and len(data) >= kCacheMin:
                     written[addr] = data
+                if len(data) >= kCacheMin:
+                    # New code: e.g. invalidate an instruction cache that does
+                    # not see the debugger's writes.
+                    for a, v in on_code_change:
+                        rsp.write_mem(a, v.to_bytes(4, "little"))
                 reply("ok")
             elif op == "read":
                 reply("ok " + rsp.read_mem(parse_int(args[0]), parse_int(args[1])).hex())
@@ -362,6 +367,10 @@ def main():
                     "breakpoint (OpenOCD polls every 100 ms)")
     ap.add_argument("--cache-writes", action="store_true",
                     help="skip rewriting code identical to the last write")
+    ap.add_argument("--on-code-change", action="append", default=[],
+                    metavar="ADDR=VALUE",
+                    help="32-bit write done after every write of new code "
+                    "(repeatable), e.g. to invalidate an instruction cache")
     opts = ap.parse_args()
     try:
         rsp = RSPClient(opts.host, opts.port, opts.verbose)
@@ -370,7 +379,11 @@ def main():
         log(f"cannot connect to {opts.host}:{opts.port}: {e}")
         return 1
     early = None if opts.early_halt_ms is None else opts.early_halt_ms / 1000.0
-    serve(rsp, sys.stdin, sys.stdout, early, opts.cache_writes)
+    on_change = []
+    for item in opts.on_code_change:
+        a, v = item.split("=", 1)
+        on_change.append((int(a, 0), int(v, 0)))
+    serve(rsp, sys.stdin, sys.stdout, early, opts.cache_writes, on_change)
     return 0
 
 
