@@ -154,6 +154,31 @@ BasicBlockFiller::BasicBlockFiller(MachineFunction &MF, MachineBasicBlock *MBB,
                                    const MCInstrInfo *MCII)
     : MF(MF), MBB(MBB), MCII(MCII) {}
 
+// Returns true if the register operand Reg at OpIndex of an instruction
+// described by MCID is a definition.
+static bool isMCOperandDef(const MCInstrDesc &MCID, unsigned OpIndex,
+                           MCRegister Reg) {
+  // The operands past the declared ones of a variadic instruction, e.g. the
+  // register list of ARM ldm and pop.
+  if (OpIndex >= MCID.getNumOperands())
+    return MCID.variadicOpsAreDefs();
+  const MCOperandInfo &OpInfo = MCID.operands()[OpIndex];
+  // An optional definition, such as the flag-setting operand of ARM, defines
+  // its register when it has one (e.g. CPSR for adds), wherever it is: among
+  // the definitions in 16-bit Thumb encodings, among the uses elsewhere.
+  if (OpInfo.isOptionalDef())
+    return Reg.isValid();
+  if (OpIndex < MCID.getNumDefs())
+    return true;
+  // The last declared operand of a variadic instruction whose variadic
+  // operands are definitions holds the first register of the list, which is
+  // also a definition (the machine verifier does not check this operand
+  // either): ARM ldm and pop have a register list operand, with no register
+  // class, as their last declared operand.
+  return MCID.isVariadic() && MCID.variadicOpsAreDefs() &&
+         OpIndex + 1 == MCID.getNumOperands() && OpInfo.RegClass < 0;
+}
+
 // Converts Inst to a MachineInstr inserted before InsertPt.
 static void insertMCInst(MachineBasicBlock &MBB,
                          MachineBasicBlock::iterator InsertPt,
@@ -166,12 +191,9 @@ static void insertMCInst(MachineBasicBlock &MBB,
        ++OpIndex) {
     const MCOperand &Op = Inst.getOperand(OpIndex);
     if (Op.isReg()) {
-      const bool IsDef = OpIndex < MCID.getNumDefs();
-      RegState Flags = {};
-      const MCOperandInfo &OpInfo = MCID.operands().begin()[OpIndex];
-      if (IsDef && !OpInfo.isOptionalDef())
-        Flags |= RegState::Define;
-      Builder.addReg(Op.getReg(), Flags);
+      Builder.addReg(Op.getReg(), isMCOperandDef(MCID, OpIndex, Op.getReg())
+                                      ? RegState::Define
+                                      : RegState());
     } else if (Op.isImm()) {
       Builder.addImm(Op.getImm());
     } else if (!Op.isValid()) {
