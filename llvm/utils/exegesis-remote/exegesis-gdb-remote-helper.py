@@ -225,7 +225,22 @@ class RSPClient:
             self.command(f"z{self.bp_kind},{addr:x},{self._bp_size()}")
             self.bp_kind = None
 
-    def cont(self, timeout_s):
+    def cont(self, timeout_s, stop=None, early_s=None):
+        if early_s is not None and stop is not None:
+            # Some servers (OpenOCD with an ST-LINK) notice a breakpoint hit
+            # only at their next poll, ~100 ms later. Interrupt early instead:
+            # if the core already sits on the return pad, the interrupt just
+            # reports it.
+            start = time.monotonic()
+            self.send_packet("c")
+            time.sleep(early_s)
+            self.sock.sendall(b"\x03")
+            reply = self._wait_stop(10)
+            if self.read_reg("pc") == stop:
+                return reply
+            log("early interrupt stopped the snippet before the return pad: "
+                "resuming (this run is perturbed by one halt)")
+            timeout_s = max(0.0, timeout_s - (time.monotonic() - start))
         self.send_packet("c")
         try:
             reply = self._wait_stop(timeout_s)
@@ -271,7 +286,13 @@ def parse_int(s):
     return int(s, 0)
 
 
-def serve(rsp, inp, out):
+def serve(rsp, inp, out, early_s=None, cache_writes=False):
+    # Last contents written at each address, for writes of at least
+    # kCacheMin bytes (the code): llvm-exegesis rewrites the same code before
+    # every run. Dropped on anything that may change memory behind our back.
+    kCacheMin = 64
+    written = {}
+
     def reply(line):
         out.write(line + "\n")
         out.flush()
@@ -289,7 +310,15 @@ def serve(rsp, inp, out):
                     continue
                 reply(f"ok {PROTOCOL_VERSION} gdb-remote")
             elif op == "write":
-                rsp.write_mem(parse_int(args[0]), bytes.fromhex(args[1]))
+                addr, data = parse_int(args[0]), bytes.fromhex(args[1])
+                if cache_writes and len(data) >= kCacheMin:
+                    if written.get(addr) == data:
+                        reply("ok")
+                        continue
+                    written.clear()
+                rsp.write_mem(addr, data)
+                if cache_writes and len(data) >= kCacheMin:
+                    written[addr] = data
                 reply("ok")
             elif op == "read":
                 reply("ok " + rsp.read_mem(parse_int(args[0]), parse_int(args[1])).hex())
@@ -302,11 +331,15 @@ def serve(rsp, inp, out):
                 rsp.write_reg("pc", pc)
                 rsp.insert_breakpoint(stop)
                 try:
-                    rsp.cont(timeout_ms / 1000.0)
+                    rsp.cont(timeout_ms / 1000.0, stop, early_s)
+                except RSPError:
+                    written.clear()
+                    raise
                 finally:
                     rsp.remove_breakpoint(stop)
                 reply(f"ok halted 0x{rsp.read_reg('pc'):x}")
             elif op == "cmd":
+                written.clear()
                 text = line.split(None, 1)[1] if len(words) > 1 else ""
                 reply("ok " + rsp.monitor(text).encode().hex())
             elif op == "quit":
@@ -323,6 +356,12 @@ def main():
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=1234)
     ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("--early-halt-ms", type=float, default=None,
+                    help="interrupt the core this many ms after 'continue' "
+                    "instead of waiting for the server to report the "
+                    "breakpoint (OpenOCD polls every 100 ms)")
+    ap.add_argument("--cache-writes", action="store_true",
+                    help="skip rewriting code identical to the last write")
     opts = ap.parse_args()
     try:
         rsp = RSPClient(opts.host, opts.port, opts.verbose)
@@ -330,7 +369,8 @@ def main():
     except (OSError, RSPError) as e:
         log(f"cannot connect to {opts.host}:{opts.port}: {e}")
         return 1
-    serve(rsp, sys.stdin, sys.stdout)
+    early = None if opts.early_halt_ms is None else opts.early_halt_ms / 1000.0
+    serve(rsp, sys.stdin, sys.stdout, early, opts.cache_writes)
     return 0
 
 
