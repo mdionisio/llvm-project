@@ -300,6 +300,24 @@ Error assembleToStream(const ExegesisTarget &ET,
   for (const MCRegister Reg : LiveIns)
     Entry.MBB->addLiveIn(Reg);
 
+  // Remote execution: the argument register of the remote ABI holds the
+  // scratch memory address on entry, so a snippet may use it without
+  // declaring it (LLVM-EXEGESIS-LIVEIN).
+  if (Remote)
+    if (std::optional<ExegesisTarget::RemoteABI> ABI = ET.getRemoteABI()) {
+      const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
+      for (unsigned Reg = 1, E = TRI.getNumRegs(); Reg < E; ++Reg) {
+        if (!StringRef(TRI.getName(Reg))
+                 .equals_insensitive(ABI->ArgumentRegister))
+          continue;
+        if (!is_contained(LiveIns, MCRegister(Reg))) {
+          MF.getRegInfo().addLiveIn(Reg);
+          Entry.MBB->addLiveIn(MCRegister(Reg));
+        }
+        break;
+      }
+    }
+
   if (GenerateMemoryInstructions) {
     for (const MCRegister Reg : ET.getArgumentRegisters())
       Entry.MBB->addLiveIn(Reg);
