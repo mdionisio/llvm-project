@@ -33,6 +33,8 @@ class RSPClient:
         # Nagle's algorithm and delayed ACKs add ~40 ms to many packets.
         self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self.verbose = verbose
+        # Grows when an early interrupt comes too soon (see _cont_early).
+        self.early_extra_s = 0.0
         self.buf = b""
         self.packet_size = 4096
         self.reg_numbers = {}  # name -> (regnum, bitsize)
@@ -104,9 +106,37 @@ class RSPClient:
                 i += 1
         return bytes(out)
 
-    def command(self, payload, timeout=10.0):
+    def command(self, payload, timeout=10.0, stop_reply=False):
         self.send_packet(payload)
-        return self.recv_packet(timeout)
+        while True:
+            reply = self.recv_packet(timeout)
+            # A stop reply that arrives in place of the answer is a leftover
+            # of an earlier halt: OpenOCD may report both a breakpoint hit and
+            # the early interrupt (see cont()). Taking it for the answer would
+            # e.g. read "T05..." as the value of a register.
+            if not stop_reply and self._is_stop(reply):
+                log(f"dropped a stale stop reply ({reply[:3]}) before the "
+                    f"answer to '{payload[:16]}'")
+                continue
+            return reply
+
+    @staticmethod
+    def _is_stop(reply):
+        return reply[:1] in ("T", "S") and len(reply) >= 3 and \
+            all(c in "0123456789abcdefABCDEF" for c in reply[1:3])
+
+    def _drain_stops(self, wait_s):
+        """Drop the stop replies the server may still send for a halt."""
+        deadline = time.monotonic() + wait_s
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return
+            try:
+                reply = self.recv_packet(remaining)
+            except (socket.timeout, TimeoutError):
+                return
+            log(f"dropped a stale stop reply ({reply[:3]}) after a halt")
 
     # --- setup ----------------------------------------------------------
     def handshake(self):
@@ -118,7 +148,7 @@ class RSPClient:
             self.no_ack = True
         if "qXfer:features:read+" in reply:
             self._load_target_xml()
-        self.command("?")
+        self.command("?", stop_reply=True)
 
     def _read_xfer(self, annex):
         out, offset = "", 0
@@ -227,20 +257,7 @@ class RSPClient:
 
     def cont(self, timeout_s, stop=None, early_s=None):
         if early_s is not None and stop is not None:
-            # Some servers (OpenOCD with an ST-LINK) notice a breakpoint hit
-            # only at their next poll, ~100 ms later. Interrupt early instead:
-            # if the core already sits on the return pad, the interrupt just
-            # reports it.
-            start = time.monotonic()
-            self.send_packet("c")
-            time.sleep(early_s)
-            self.sock.sendall(b"\x03")
-            reply = self._wait_stop(10)
-            if self.read_reg("pc") == stop:
-                return reply
-            log("early interrupt stopped the snippet before the return pad: "
-                "resuming (this run is perturbed by one halt)")
-            timeout_s = max(0.0, timeout_s - (time.monotonic() - start))
+            return self._cont_early(timeout_s, stop, early_s)
         self.send_packet("c")
         try:
             reply = self._wait_stop(timeout_s)
@@ -249,6 +266,35 @@ class RSPClient:
             self._wait_stop(10)
             raise RSPError("timeout")
         return reply
+
+    def _cont_early(self, timeout_s, stop, early_s):
+        """Some servers (OpenOCD with an ST-LINK) notice a breakpoint hit only
+        at their next poll, ~100 ms later. Interrupt early instead: if the
+        core already sits on the return pad, the interrupt just reports it.
+        If it does not (the snippet was still running, or the server halted
+        the core again after a resume, as OpenOCD with an ST-LINK/V2-1 does),
+        resume it until it reaches the return pad, and wait longer before
+        interrupting from then on. Each extra halt perturbs that run by a few
+        cycles; llvm-exegesis keeps the minimum over the repetitions."""
+        deadline = time.monotonic() + timeout_s
+        delay = max(early_s, self.early_extra_s)
+        while True:
+            self.send_packet("c")
+            time.sleep(delay)
+            self.sock.sendall(b"\x03")
+            reply = self._wait_stop(10)
+            if self.read_reg("pc") == stop:
+                return reply
+            if time.monotonic() > deadline:
+                raise RSPError("timeout")      # e.g. a fault: core halted
+            # The breakpoint and the interrupt may both be reported: do not
+            # take a late stop reply for the end of the resumed run.
+            self._drain_stops(0.03)
+            delay = min(2 * delay, 0.5)
+            self.early_extra_s = max(self.early_extra_s, delay)
+            log(f"early interrupt stopped the snippet before the return pad: "
+                f"resuming, interrupting after {delay * 1000:.0f} ms from now "
+                f"on (this run is perturbed by one halt)")
 
     def _wait_stop(self, timeout_s):
         deadline = time.monotonic() + timeout_s
