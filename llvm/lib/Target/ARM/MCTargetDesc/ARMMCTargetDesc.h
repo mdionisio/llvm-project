@@ -44,6 +44,13 @@ void initLLVMToCVRegMapping(MCRegisterInfo *MRI);
 bool isPredicated(const MCInst &MI, const MCInstrInfo *MCII);
 bool isCPSRDefined(const MCInst &MI, const MCInstrInfo *MCII);
 
+/// Return the number of registers in the list of a load/store multiple.
+unsigned getNumRegsInList(const MCInst &MI, const MCInstrInfo *MCII);
+template <unsigned N>
+bool hasNumRegsInList(const MCInst &MI, const MCInstrInfo *MCII) {
+  return getNumRegsInList(MI, MCII) == N;
+}
+
 template<class Inst>
 bool isLDMBaseRegInList(const Inst &MI) {
   auto BaseReg = MI.getOperand(0).getReg();

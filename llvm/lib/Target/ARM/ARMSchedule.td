@@ -189,6 +189,25 @@ let FunctionMapper = "ARM_AM::getAM3Op" in {
 // LDM, base reg in list
 def IsLDMBaseRegInListPred : MCSchedPredicate<IsLDMBaseRegInList>;
 
+// Load/store multiple: check the number of registers in the list.
+class CheckNumRegsInList<int N> : CheckFunctionPredicateWithTII<
+  "ARM_MC::hasNumRegsInList<" # N # ">",
+  "ARMBaseInstrInfo::hasNumRegsInList<" # N # ">"
+>;
+foreach N = 1-16 in
+  def NumRegsInList#N#Pred : MCSchedPredicate<CheckNumRegsInList<N>>;
+
+// The write of a load or store multiple, selected by the number of registers in
+// the list: Prefix#W, where W is the number of 32-bit words transferred.
+// WordsPerReg is 2 for a list of D registers.
+class WriteLdStMultiple<string Prefix, int WordsPerReg = 1>
+    : SchedWriteVariant<!listconcat(
+        !foreach(N, !range(1, 17),
+          SchedVar<!cast<SchedPredicateBase>("NumRegsInList" # N # "Pred"),
+                   [!cast<SchedWrite>(Prefix # !mul(N, WordsPerReg))]>),
+        // Only a list of S registers can be longer.
+        [SchedVar<NoSchedPred, [!cast<SchedWrite>(Prefix # 32)]>])>;
+
 class IsRegPCPred<int n> : MCSchedPredicate<CheckRegOperand<n, PC>>;
 
 class BranchWriteRes<int lat, int uops, list<ProcResourceKind> resl,

@@ -235,17 +235,31 @@ def : InstRW<[M7SlowLoad, M7Slot0Only, M7Read_ISS],
 def : InstRW<[WriteST, M7SingleIssue, M7Read_EX2, M7Read_ISS],
       (instregex "t2STREX(B|H)?$")>;
 
-// Load/store multiples cannot be dual-issued.  Note that default scheduling
-// occurs around read/write times of individual registers in the list; read
+// Load/store multiples cannot be dual-issued.  They transfer two 32-bit words
+// per cycle, holding both issue slots for all that time.  Note that the read
 // time for STM cannot be overridden because it is a variadic source operand.
 
-def : InstRW<[WriteLd, M7SingleIssue, M7Read_ISS],
+foreach W = 1-32 in {
+  defvar Cycles = !srl(!add(W, 1), 1);
+  let NumMicroOps = !shl(Cycles, 1), SingleIssue = 1 in {
+    def M7WriteLDM#W : SchedWriteRes<[M7UnitLoad]> { let Latency = Cycles; }
+    def M7WriteSTM#W : SchedWriteRes<[M7UnitStore]> {
+      let Latency = !add(Cycles, 1);
+    }
+  }
+}
+def M7WriteLDM   : WriteLdStMultiple<"M7WriteLDM">;
+def M7WriteSTM   : WriteLdStMultiple<"M7WriteSTM">;
+def M7WriteVLDMD : WriteLdStMultiple<"M7WriteLDM", 2>;
+def M7WriteVSTMD : WriteLdStMultiple<"M7WriteSTM", 2>;
+
+def : InstRW<[M7WriteLDM, M7Read_ISS],
       (instregex "(t|t2)LDM(DB|IA)$")>;
-def : InstRW<[WriteST, M7SingleIssue, M7Read_ISS],
+def : InstRW<[M7WriteSTM, M7Read_ISS],
       (instregex "(t|t2)STM(DB|IA)$")>;
-def : InstRW<[M7BaseUpdate, WriteLd, M7SingleIssue, M7Read_ISS],
-      (instregex "(t|t2)LDM(DB|IA)_UPD$", "tPOP")>;
-def : InstRW<[M7BaseUpdate, WriteST, M7SingleIssue, M7Read_ISS],
+def : InstRW<[M7BaseUpdate, M7WriteLDM, M7Read_ISS],
+      (instregex "(t|t2)LDM(DB|IA)_(UPD|RET)$", "tPOP")>;
+def : InstRW<[M7BaseUpdate, M7WriteSTM, M7Read_ISS],
       (instregex "(t|t2)STM(DB|IA)_UPD$", "tPUSH")>;
 
 // Load/store doubles cannot be dual-issued.
@@ -306,14 +320,25 @@ def : InstRW<[M7StoreDP, M7Read_EX3, M7Read_ISS],    (instregex "VSTRD$")>;
 
 // Load/store multiples cannot be dual-issued.
 
-def : InstRW<[WriteLd, M7SingleIssue, M7Read_ISS],
-      (instregex "VLDM(S|D|Q)(DB|IA)$")>;
-def : InstRW<[WriteST, M7SingleIssue, M7Read_ISS],
-      (instregex "VSTM(S|D|Q)(DB|IA)$")>;
-def : InstRW<[M7BaseUpdate, WriteLd, M7SingleIssue, M7Read_ISS],
-      (instregex "VLDM(S|D|Q)(DB|IA)_UPD$")>;
-def : InstRW<[M7BaseUpdate, WriteST, M7SingleIssue, M7Read_ISS],
-      (instregex "VSTM(S|D|Q)(DB|IA)_UPD$")>;
+def : InstRW<[M7WriteLDM, M7Read_ISS],
+      (instregex "VLDMS(DB|IA)$")>;
+def : InstRW<[M7WriteSTM, M7Read_ISS],
+      (instregex "VSTMS(DB|IA)$")>;
+def : InstRW<[M7WriteVLDMD, M7Read_ISS],
+      (instregex "VLDMD(DB|IA)$")>;
+def : InstRW<[M7WriteVSTMD, M7Read_ISS],
+      (instregex "VSTMD(DB|IA)$")>;
+def : InstRW<[M7BaseUpdate, M7WriteLDM, M7Read_ISS],
+      (instregex "VLDMS(DB|IA)_UPD$")>;
+def : InstRW<[M7BaseUpdate, M7WriteSTM, M7Read_ISS],
+      (instregex "VSTMS(DB|IA)_UPD$")>;
+def : InstRW<[M7BaseUpdate, M7WriteVLDMD, M7Read_ISS],
+      (instregex "VLDMD(DB|IA)_UPD$")>;
+def : InstRW<[M7BaseUpdate, M7WriteVSTMD, M7Read_ISS],
+      (instregex "VSTMD(DB|IA)_UPD$")>;
+// Pseudo instructions with a pair of D registers instead of a list.
+def : InstRW<[M7WriteLDM4, M7Read_ISS], (instregex "VLDMQIA$")>;
+def : InstRW<[M7WriteSTM4, ReadALU, M7Read_ISS], (instregex "VSTMQIA$")>;
 
 //===---------------------------------------------------------------------===//
 // Sched definitions for ALU
