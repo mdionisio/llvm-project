@@ -131,14 +131,14 @@ def : WriteRes<WriteFPMUL64, [M7UnitVFP, M7UnitVPortL, M7UnitVPortH]> {
 // Multiply-accumulate.  FPMAC goes down the FP Pipeline.
 def : WriteRes<WriteFPMAC32, [M7UnitVFP, M7UnitVPort]> { let Latency = 6; }
 def : WriteRes<WriteFPMAC64, [M7UnitVFP, M7UnitVPortL, M7UnitVPortH]> {
-  let Latency = 11;
+  let Latency = 9;
   let BeginGroup = 1;
 }
 
 // Division.   Effective scheduling latency is 3, though real latency is larger
-def : WriteRes<WriteFPDIV32, [M7UnitVFP, M7UnitVPort]>  { let Latency = 16; }
+def : WriteRes<WriteFPDIV32, [M7UnitVFP, M7UnitVPort]>  { let Latency = 18; }
 def : WriteRes<WriteFPDIV64, [M7UnitVFP, M7UnitVPortL, M7UnitVPortH]> {
-  let Latency = 30;
+  let Latency = 32;
   let BeginGroup = 1;
 }
 
@@ -462,15 +462,20 @@ def : InstRW<[M7WriteVFPLatOverride, WriteFPSQRT32], (instregex "VSQRTS")>;
 def : InstRW<[M7WriteVFPLatOverride, WriteFPSQRT64], (instregex "VSQRTD")>;
 def : InstRW<[M7WriteVFPLatOverride, WriteFPMUL64],
              (instregex "V(MUL|NMUL)D")>;
-def : InstRW<[M7WriteVFPLatOverride, WriteFPALU64],
-             (instregex "V(ADD|SUB)D")>;
 
 // Multiply-accumulate.  Chained SP timing is correct; rest need overrides
-// Double-precision chained MAC stalls the pipeline behind it for 3 cycles,
-// making it appear to have 3 cycle latency for scheduling.
+// Double-precision chained MAC stalls the pipeline behind it for 6 cycles,
+// making it appear to have 3 cycle latency for scheduling, or 5 towards the
+// accumulator of another MAC.
 
-def : InstRW<[M7WriteVFPLatOverride, WriteFPMAC64,
-              ReadFPMAC, ReadFPMUL, ReadFPMUL],
+def M7WriteVFPLatOverrideMAC64 : SchedWriteRes<[]> {
+  let Latency = 3;
+  let NumMicroOps = 0;
+}
+def M7ReadFPMAC64 : SchedReadAdvance<-2, [M7WriteVFPLatOverrideMAC64]>;
+
+def : InstRW<[M7WriteVFPLatOverrideMAC64, WriteFPMAC64,
+              M7ReadFPMAC64, ReadFPMUL, ReadFPMUL],
              (instregex "V(N)?ML(A|S)D$")>;
 
 // Single-precision fused MACs look like latency 5 with advance of 2.
@@ -485,11 +490,11 @@ def : InstRW<[M7WriteVFPLatOverride5, WriteFPMAC32,
               M7ReadFPMAC2, ReadFPMUL, ReadFPMUL],
              (instregex "VF(N)?M(A|S)S$")>;
 
-// Double-precision fused MAC stalls the pipeline behind it for 2 cycles, making
-// it appear to have 3 cycle latency for scheduling.
+// Double-precision fused MAC takes one cycle less, but stalls the pipeline for
+// as long.
 
-def : InstRW<[M7WriteVFPLatOverride, WriteFPMAC64,
-              ReadFPMAC, ReadFPMUL, ReadFPMUL],
+def : InstRW<[M7WriteVFPLatOverrideMAC64, WriteFPMAC64,
+              M7ReadFPMAC64, ReadFPMUL, ReadFPMUL],
              (instregex "VF(N)?M(A|S)D$")>;
 
 }  // SchedModel = CortexM7Model
