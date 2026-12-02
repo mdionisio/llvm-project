@@ -67,8 +67,14 @@ def : WriteRes<WriteCMP,   [M7UnitALU]> { let Latency = 1; }
 def : WriteRes<WriteCMPsi, [M7UnitALU, M7UnitShift1]> { let Latency = 2; }
 def : WriteRes<WriteCMPsr, [M7UnitALU, M7UnitShift1]> { let Latency = 2; }
 
+// The Cortex-M7 completes instructions out of order.  RetireOOO has no effect
+// on scheduling, but without it llvm-mca delays the instructions that complete
+// before a previous one.  Divisions, square roots and double-precision
+// multiplies and multiply-accumulates do not have it because they do stall the
+// pipeline.
+
 // Multiplies.
-let Latency = 2 in {
+let Latency = 2, RetireOOO = 1 in {
   def : WriteRes<WriteMUL16,   [M7UnitMAC]>;
   def : WriteRes<WriteMUL32,   [M7UnitMAC]>;
   def : WriteRes<WriteMUL64Lo, [M7UnitMAC]>;
@@ -76,7 +82,7 @@ let Latency = 2 in {
 }
 
 // Multiply-accumulates.
-let Latency = 2 in {
+let Latency = 2, RetireOOO = 1 in {
   def : WriteRes<WriteMAC16,   [M7UnitMAC]>;
   def : WriteRes<WriteMAC32,   [M7UnitMAC]>;
   def : WriteRes<WriteMAC64Lo, [M7UnitMAC]> { let Latency = 2; }
@@ -95,7 +101,10 @@ def : WriteRes<WriteDIV, [M7UnitALU]> {
 // Loads/Stores.
 def : WriteRes<WriteLd,    [M7UnitLoad]> { let Latency = 1; }
 def : WriteRes<WritePreLd, [M7UnitLoad]> { let Latency = 2; }
-def : WriteRes<WriteST,    [M7UnitStore]> { let Latency = 2; }
+def : WriteRes<WriteST,    [M7UnitStore]> {
+  let Latency = 2;
+  let RetireOOO = 1;
+}
 
 // Branches.
 def : WriteRes<WriteBr,    [M7UnitBranch]> { let Latency = 2; }
@@ -109,29 +118,41 @@ def : WriteRes<WriteNoop, []> { let Latency = 0; }
 // Sched definitions for floating-point instructions
 //
 // Floating point conversions.
-def : WriteRes<WriteFPCVT, [M7UnitVFP, M7UnitVPort]> { let Latency = 3; }
-def : WriteRes<WriteFPMOV, [M7UnitVPort]>            { let Latency = 3; }
+let Latency = 3, RetireOOO = 1 in {
+  def : WriteRes<WriteFPCVT, [M7UnitVFP, M7UnitVPort]>;
+  def : WriteRes<WriteFPMOV, [M7UnitVPort]>;
+}
 def M7WriteFPMOV64 : SchedWriteRes<[M7UnitVPortL, M7UnitVPortH]> {
   let Latency = 3;
 }
 
 // The FP pipeline has a latency of 3 cycles.
 // ALU operations (32/64-bit).  These go down the FP pipeline.
-def : WriteRes<WriteFPALU32, [M7UnitVFP, M7UnitVPort]>  { let Latency = 3; }
+def : WriteRes<WriteFPALU32, [M7UnitVFP, M7UnitVPort]> {
+  let Latency = 3;
+  let RetireOOO = 1;
+}
 def : WriteRes<WriteFPALU64, [M7UnitVFP, M7UnitVPortL, M7UnitVPortH]> {
   let Latency = 4;
   let BeginGroup = 1;
+  let RetireOOO = 1;
 }
 
 // Multiplication
-def : WriteRes<WriteFPMUL32, [M7UnitVFP, M7UnitVPort]> { let Latency = 3; }
+def : WriteRes<WriteFPMUL32, [M7UnitVFP, M7UnitVPort]> {
+  let Latency = 3;
+  let RetireOOO = 1;
+}
 def : WriteRes<WriteFPMUL64, [M7UnitVFP, M7UnitVPortL, M7UnitVPortH]> {
   let Latency = 7;
   let BeginGroup = 1;
 }
 
 // Multiply-accumulate.  FPMAC goes down the FP Pipeline.
-def : WriteRes<WriteFPMAC32, [M7UnitVFP, M7UnitVPort]> { let Latency = 6; }
+def : WriteRes<WriteFPMAC32, [M7UnitVFP, M7UnitVPort]> {
+  let Latency = 6;
+  let RetireOOO = 1;
+}
 def : WriteRes<WriteFPMAC64, [M7UnitVFP, M7UnitVPortL, M7UnitVPortH]> {
   let Latency = 9;
   let BeginGroup = 1;
@@ -209,12 +230,16 @@ def : InstRW<[M7NonGeneralPurpose], (instregex "t2MRS", "tSVC", "tBKPT",
 def M7BaseUpdate : SchedWriteRes<[]> {
     let Latency = 0; // Update is bypassable out of EX1
     let NumMicroOps = 0;
+    let RetireOOO = 1;
 }
 def M7LoadLatency1 : SchedWriteRes<[]> {
     let Latency = 1;
     let NumMicroOps = 0;
 }
-def M7SlowLoad : SchedWriteRes<[M7UnitLoad]>            { let Latency = 2; }
+def M7SlowLoad : SchedWriteRes<[M7UnitLoad]> {
+  let Latency = 2;
+  let RetireOOO = 1;
+}
 
 // Byte and half-word loads should have greater latency than other loads.
 // So should load exclusive.
@@ -309,6 +334,7 @@ def M7LoadSP  : SchedWriteRes<[M7UnitLoad, M7UnitVPort]> { let Latency = 1; }
 def M7LoadDP  : SchedWriteRes<[M7UnitLoadL, M7UnitLoadH, M7UnitVPortL, M7UnitVPortH]> {
   let Latency = 2;
   let SingleIssue = 1;
+  let RetireOOO = 1;
 }
 def M7StoreSP : SchedWriteRes<[M7UnitStore, M7UnitVPort]>;
 def M7StoreDP : SchedWriteRes<[M7UnitStore, M7UnitVPortL, M7UnitVPortH]> {
@@ -394,6 +420,7 @@ def M7WriteSIMD1   : SchedWriteRes<[M7UnitSIMD, M7UnitALU]> {
 def M7WriteSIMD2   : SchedWriteRes<[M7UnitSIMD, M7UnitALU]> {
   let Latency = 2;
   let BeginGroup = 1;
+  let RetireOOO = 1;
 }
 def M7WriteShSIMD1 : SchedWriteRes<[M7UnitSIMD, M7UnitALU, M7UnitShift1]> {
   let Latency = 1;
@@ -402,10 +429,12 @@ def M7WriteShSIMD1 : SchedWriteRes<[M7UnitSIMD, M7UnitALU, M7UnitShift1]> {
 def M7WriteShSIMD0 : SchedWriteRes<[M7UnitSIMD, M7UnitALU, M7UnitShift1]> {
   let Latency = 0;      // Bypassable out of EX1
   let BeginGroup = 1;
+  let RetireOOO = 1;
 }
 def M7WriteShSIMD2 : SchedWriteRes<[M7UnitSIMD, M7UnitALU, M7UnitShift1]> {
   let Latency = 2;
   let BeginGroup = 1;
+  let RetireOOO = 1;
 }
 
 def : InstRW<[M7WriteShSIMD2, M7Read_ISS],
@@ -453,10 +482,14 @@ def : InstRW<[M7WriteVFPLatOverride, WriteFPALU64],
              (instregex "V(ABS|CVT.*|NEG|FP_VMAX.*|FP_VMIN.*|RINT.*)D$")>;
 
 // VCMP
-def M7WriteVCMPS : SchedWriteRes<[M7UnitVFP, M7UnitVPort]> { let Latency = 0; }
+def M7WriteVCMPS : SchedWriteRes<[M7UnitVFP, M7UnitVPort]> {
+  let Latency = 0;
+  let RetireOOO = 1;
+}
 def M7WriteVCMPD : SchedWriteRes<[M7UnitVFP, M7UnitVPort, M7UnitVPort]> {
   let Latency = 0;
   let BeginGroup = 1;
+  let RetireOOO = 1;
 }
 def : InstRW<[M7WriteVCMPS], (instregex "VCMPS$")>;
 def : InstRW<[M7WriteVCMPD], (instregex "VCMPD$")>;
