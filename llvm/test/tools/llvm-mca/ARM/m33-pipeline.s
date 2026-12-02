@@ -145,24 +145,24 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
-# CHECK-NEXT: Total uOps:        200
-
-# CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 2.0
-
-# CHECK:      [2] Code Region - load-store-same-value
-
-# CHECK:      Iterations:        100
-# CHECK-NEXT: Instructions:      200
 # CHECK-NEXT: Total Cycles:      301
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
 # CHECK-NEXT: uOps Per Cycle:    0.66
 # CHECK-NEXT: IPC:               0.66
+# CHECK-NEXT: Block RThroughput: 2.0
+
+# CHECK:      [2] Code Region - load-store-same-value
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      200
+# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total uOps:        200
+
+# CHECK:      Dispatch Width:    1
+# CHECK-NEXT: uOps Per Cycle:    1.00
+# CHECK-NEXT: IPC:               1.00
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [3] Code Region - load-mac-accumulator
@@ -193,25 +193,25 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      202
+# CHECK-NEXT: Total Cycles:      401
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.99
-# CHECK-NEXT: IPC:               0.99
+# CHECK-NEXT: uOps Per Cycle:    0.50
+# CHECK-NEXT: IPC:               0.50
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [6] Code Region - store-register-offset
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      400
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 2.0
+# CHECK-NEXT: uOps Per Cycle:    0.50
+# CHECK-NEXT: IPC:               0.50
+# CHECK-NEXT: Block RThroughput: 4.0
 
 # CHECK:      [7] Code Region - ldm-use
 
