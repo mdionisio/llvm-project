@@ -24,40 +24,77 @@ def CortexM4Model : SchedMachineModel {
 }
 
 
-// We model the entire cpu as a single pipeline with a BufferSize = 0 since
-// Cortex-M4 is in-order.
+let SchedModel = CortexM4Model in {
+
+// The Cortex-M4 is in-order and single-issue, so every instruction needs M4Unit
+// for at least one cycle, with a BufferSize = 0.
 
 def M4Unit : ProcResource<1> { let BufferSize = 0; }
 
+// A load has an address phase and a data phase. The data phase overlaps with
+// the address phase of a following load or store, but it delays any other
+// instruction by one cycle, whether or not it uses the loaded value: loads and
+// stores in a row take one cycle each, plus one if the last one is a load.
+//
+// To express this, instructions need both halves of M4UnitEx for a cycle when
+// they execute, loads occupy either half for two cycles, and stores do not need
+// any. These units have a buffer, so that the scheduler only counts their use.
+// If it took the data phase of a load as a hazard it would fill it with
+// whatever instruction is available, which gains nothing, and increase register
+// pressure.
 
-let SchedModel = CortexM4Model in {
+def M4UnitExA : ProcResource<1> { let BufferSize = 1; }
+def M4UnitExB : ProcResource<1> { let BufferSize = 1; }
+def M4UnitEx  : ProcResGroup<[M4UnitExA, M4UnitExB]> { let BufferSize = 1; }
+
+defvar M4Exec = [M4Unit, M4UnitExA, M4UnitExB];
+
 
 // Some definitions of latencies we apply to different instructions
 
-class M4UnitL1<SchedWrite write> : WriteRes<write, [M4Unit]> { let Latency = 1; }
-class M4UnitL2<SchedWrite write> : WriteRes<write, [M4Unit]> { let Latency = 2; }
-class M4UnitL3<SchedWrite write> : WriteRes<write, [M4Unit]> { let Latency = 3; }
-class M4UnitL14<SchedWrite write> : WriteRes<write, [M4Unit]> { let Latency = 14; }
-def M4UnitL1_wr : SchedWriteRes<[M4Unit]> { let Latency = 1; }
-def M4UnitL2_wr : SchedWriteRes<[M4Unit]> { let Latency = 2; }
+class M4UnitL1<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 1; }
+class M4UnitL2<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 2; }
+class M4UnitL3<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 3; }
+class M4UnitL14<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 14; }
+def M4UnitL1_wr : SchedWriteRes<M4Exec> { let Latency = 1; }
+def M4UnitL2_wr : SchedWriteRes<M4Exec> { let Latency = 2; }
 class M4UnitL1I<dag instr> : InstRW<[M4UnitL1_wr], instr>;
 class M4UnitL2I<dag instr> : InstRW<[M4UnitL2_wr], instr>;
 
 
-// Loads, MAC's and DIV all get a higher latency of 2
-def : M4UnitL2<WriteLd>;
+// MAC's and DIV all get a higher latency of 2
 def : M4UnitL2<WriteMAC32>;
 def : M4UnitL2<WriteMAC64Hi>;
 def : M4UnitL2<WriteMAC64Lo>;
 def : M4UnitL2<WriteMAC16>;
 def : M4UnitL2<WriteDIV>;
 
-def : M4UnitL2I<(instregex "(t|t2)LDR")>;
 
+// Resources and latencies of loads and stores.
 
-// Stores we use a latency of 1 as they have no outputs
+def : WriteRes<WriteLd, [M4Unit, M4UnitEx]> {
+  let Latency = 2;
+  let ReleaseAtCycles = [1, 2];
+}
+def M4WriteVLDR : SchedWriteRes<[M4Unit, M4UnitEx]> {
+  let Latency = 2;
+  let ReleaseAtCycles = [1, 2];
+}
+def : WriteRes<WritePreLd, [M4Unit]>;
+def : WriteRes<WriteST, [M4Unit]>;
 
-def : M4UnitL1<WriteST>;
+// The base register written back by a pre or post-indexed load or store.
+
+def M4BaseUpdate : SchedWriteRes<[]> { let Latency = 1; let NumMicroOps = 0; }
+
+// Addresses are generated a cycle early: using a register written by the
+// previous instruction as a base or as an index stalls the load or store. This
+// does not apply to loaded values, which have a latency of 2 already.
+
+def M4ReadAddr : SchedReadAdvance<-1, [
+    WriteALU, WriteALUsi, WriteALUsr, WriteALUSsr, WriteMUL16, WriteMUL32,
+    WriteMUL64Lo, WriteMUL64Hi, WriteMAC16, WriteMAC32, WriteMAC64Lo,
+    WriteMAC64Hi, WriteFPMOV, WriteDIV, M4UnitL1_wr, M4BaseUpdate]>;
 
 
 // Load and store multiples take one cycle per 32-bit word plus one, and nothing
@@ -72,11 +109,57 @@ foreach W = 1-32 in {
 def M4WriteLdStM : WriteLdStMultiple<"M4WriteLSM">;
 def M4WriteVLdStMD : WriteLdStMultiple<"M4WriteLSM", 2>;
 
-def : InstRW<[M4WriteLdStM],
-    (instregex "(t|t2)(LD|ST)M(DB|IA)", "tPUSH", "tPOP", "V(LD|ST)MS(DB|IA)")>;
-def : InstRW<[M4WriteVLdStMD], (instregex "V(LD|ST)MD(DB|IA)")>;
+def : InstRW<[M4WriteLdStM, M4ReadAddr],
+    (instregex "(t|t2)(LD|ST)M(DB|IA)", "V(LD|ST)MS(DB|IA)")>;
+def : InstRW<[M4WriteLdStM], (instregex "tPUSH", "tPOP")>;
+def : InstRW<[M4WriteVLdStMD, M4ReadAddr], (instregex "V(LD|ST)MD(DB|IA)")>;
 // Pseudo instructions with a pair of D registers instead of a list.
 def : InstRW<[M4WriteLSM4], (instregex "V(LD|ST)MQIA$")>;
+
+
+// Single loads and stores. The stored value is read late: a loaded value can be
+// stored by the next instruction.
+
+def : InstRW<[WriteLd],
+    (instregex "t2LDR(B|H|SB|SH)?pci", "tLDRpci", "(t|t2)LDRLIT")>;
+def : InstRW<[WriteLd, M4ReadAddr],
+    (instregex "t2LDR(B|H|SB|SH)?(i8|i12|T)$", "tLDR(B|H)?i$", "tLDRspi$",
+               "t2LDREX(B|H)?$")>;
+def : InstRW<[WriteLd, M4ReadAddr, M4ReadAddr],
+    (instregex "t2LDR(B|H|SB|SH)?s$", "tLDR(B|H)?r$", "tLDRS(B|H)$")>;
+def : InstRW<[WriteLd, M4BaseUpdate, M4ReadAddr],
+    (instregex "t2LDR(B|H|SB|SH)?_(PRE|POST)$", "tLDR_postidx$")>;
+def : InstRW<[M4WriteVLDR, M4ReadAddr], (instregex "VLDR(S|H)$")>;
+
+def M4ReadStData : SchedReadAdvance<1, [WriteLd, M4WriteVLDR]>;
+
+def : InstRW<[WriteST, M4ReadStData, M4ReadAddr],
+    (instregex "t2STR(B|H)?(i8|i12|T)$", "tSTR(B|H)?i$", "tSTRspi$",
+               "VSTR(S|H)$")>;
+def : InstRW<[M4BaseUpdate, WriteST, M4ReadStData, M4ReadAddr],
+    (instregex "t2STR(B|H)?_(PRE|POST|preidx)$")>;
+
+// Stores with a register offset occupy the pipeline for two cycles.
+
+def M4WriteSTr : SchedWriteRes<[M4Unit]> { let ReleaseAtCycles = [2]; }
+
+def : InstRW<[M4WriteSTr, M4ReadStData, M4ReadAddr, M4ReadAddr],
+    (instregex "t2STR(B|H)?s$", "tSTR(B|H)?r$")>;
+
+// Doubleword loads and stores take as long as the multiple ones.
+
+def M4LoadHi : SchedWriteRes<[]> { let Latency = 3; let NumMicroOps = 0; }
+
+def : InstRW<[M4WriteLSM2, M4LoadHi, M4ReadAddr], (instregex "t2LDRDi8$")>;
+def : InstRW<[M4WriteLSM2, M4LoadHi, M4BaseUpdate, M4ReadAddr],
+    (instregex "t2LDRD_(PRE|POST)$")>;
+def : InstRW<[M4WriteLSM2, M4ReadStData, M4ReadStData, M4ReadAddr],
+    (instregex "t2STRDi8$")>;
+def : InstRW<[M4BaseUpdate, M4WriteLSM2, M4ReadStData, M4ReadStData,
+              M4ReadAddr],
+    (instregex "t2STRD_(PRE|POST)$")>;
+def : InstRW<[M4WriteLSM2, M4ReadAddr], (instregex "VLDRD$")>;
+def : InstRW<[M4WriteLSM2, M4ReadStData, M4ReadAddr], (instregex "VSTRD$")>;
 
 
 // Everything else has a Latency of 1
@@ -96,7 +179,6 @@ def : M4UnitL1<WriteMUL64Hi>;
 def : M4UnitL1<WriteMUL64Lo>;
 def : M4UnitL1<WriteMUL16>;
 def : M4UnitL1<WriteNoop>;
-def : M4UnitL1<WritePreLd>;
 def : M4UnitL1I<(instregex "(t|t2)MOV")>;
 def : M4UnitL1I<(instrs COPY)>;
 def : M4UnitL1I<(instregex "t2IT", "t2MSR", "t2MRS")>;
@@ -120,7 +202,7 @@ def : ReadAdvance<ReadMUL, 0>;
 def : ReadAdvance<ReadMAC, 0>;
 
 // Most FP instructions are single-cycle latency, except MAC's, Div's and
-// Sqrt's. Loads still take 2 cycles.
+// Sqrt's.
 
 def : M4UnitL1<WriteFPCVT>;
 def : M4UnitL1<WriteFPMOV>;
@@ -128,8 +210,6 @@ def : M4UnitL1<WriteFPALU32>;
 def : M4UnitL1<WriteFPALU64>;
 def : M4UnitL1<WriteFPMUL32>;
 def : M4UnitL1<WriteFPMUL64>;
-def : M4UnitL2I<(instregex "VLDR")>;
-def : M4UnitL1I<(instregex "VSTR")>;
 def : M4UnitL3<WriteFPMAC32>;
 def : M4UnitL3<WriteFPMAC64>;
 def : M4UnitL14<WriteFPDIV32>;
