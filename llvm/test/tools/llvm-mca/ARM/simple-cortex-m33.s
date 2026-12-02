@@ -17,16 +17,14 @@ add r2, sp, #4
 # CHECK-NEXT:  1      1     1.00                        add	r2, sp, #4
 
 # CHECK:      Resources:
-# CHECK-NEXT: [0]   - M4Unit
-# CHECK-NEXT: [1]   - M4UnitExA
-# CHECK-NEXT: [2]   - M4UnitExB
-# CHECK-NEXT: [3]   - M4UnitFP
+# CHECK-NEXT: [0]   - M33Unit
+# CHECK-NEXT: [1]   - M33UnitFP
 
 # CHECK:      Resource pressure per iteration:
-# CHECK-NEXT: [0]    [1]    [2]    [3]
-# CHECK-NEXT: 2.00   2.00   2.00    -
+# CHECK-NEXT: [0]    [1]
+# CHECK-NEXT: 2.00    -
 
 # CHECK:      Resource pressure by instruction:
-# CHECK-NEXT: [0]    [1]    [2]    [3]    Instructions:
-# CHECK-NEXT: 1.00   1.00   1.00    -     sub	sp, #4
-# CHECK-NEXT: 1.00   1.00   1.00    -     add	r2, sp, #4
+# CHECK-NEXT: [0]    [1]    Instructions:
+# CHECK-NEXT: 1.00    -     sub	sp, #4
+# CHECK-NEXT: 1.00    -     add	r2, sp, #4
