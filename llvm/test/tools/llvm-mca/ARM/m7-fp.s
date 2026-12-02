@@ -186,24 +186,24 @@ vstr.f32 s0, [r0]
 # CHECK-NEXT:  1      3     1.00                        vcvtr.s32.f64	s1, d2
 # CHECK-NEXT:  1      3     1.00                        vcvtt.f16.f32	s1, s2
 # CHECK-NEXT:  1      3     1.00                        vcvtt.f32.f16	s1, s2
-# CHECK-NEXT:  1      16    1.00                        vdiv.f32	s0, s2, s1
-# CHECK-NEXT:  1      30    1.00                        vdiv.f64	d0, d2, d1
+# CHECK-NEXT:  1      18    1.00                        vdiv.f32	s0, s2, s1
+# CHECK-NEXT:  1      32    1.00                        vdiv.f64	d0, d2, d1
 # CHECK-NEXT:  1      6     1.00                        vfma.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vfma.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vfma.f64	d0, d2, d1
 # CHECK-NEXT:  1      6     1.00                        vfms.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vfms.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vfms.f64	d0, d2, d1
 # CHECK-NEXT:  1      6     1.00                        vfnma.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vfnma.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vfnma.f64	d0, d2, d1
 # CHECK-NEXT:  1      6     1.00                        vfnms.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vfnms.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vfnms.f64	d0, d2, d1
 # CHECK-NEXT:  1      3     1.00                        vmaxnm.f32	s0, s2, s1
 # CHECK-NEXT:  1      4     1.00                        vmaxnm.f64	d0, d2, d1
 # CHECK-NEXT:  1      3     1.00                        vminnm.f32	s0, s2, s1
 # CHECK-NEXT:  1      4     1.00                        vminnm.f64	d0, d2, d1
 # CHECK-NEXT:  1      6     1.00                        vmla.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vmla.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vmla.f64	d0, d2, d1
 # CHECK-NEXT:  1      6     1.00                        vmls.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vmls.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vmls.f64	d0, d2, d1
 # CHECK-NEXT:  1      3     0.50                        vmov	s0, r1
 # CHECK-NEXT:  1      3     0.50                        vmov	r0, s1
 # CHECK-NEXT:  1      3     1.00                        vmov	d0, r1, r2
@@ -219,9 +219,9 @@ vstr.f32 s0, [r0]
 # CHECK-NEXT:  1      3     1.00                        vneg.f32	s0, s2
 # CHECK-NEXT:  1      4     1.00                        vneg.f64	d0, d2
 # CHECK-NEXT:  1      6     1.00                        vnmla.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vnmla.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vnmla.f64	d0, d2, d1
 # CHECK-NEXT:  1      6     1.00                        vnmls.f32	s0, s2, s1
-# CHECK-NEXT:  1      11    1.00                        vnmls.f64	d0, d2, d1
+# CHECK-NEXT:  1      9     1.00                        vnmls.f64	d0, d2, d1
 # CHECK-NEXT:  1      3     1.00                        vnmul.f32	s0, s2, s1
 # CHECK-NEXT:  1      7     1.00                        vnmul.f64	d0, d2, d1
 # CHECK-NEXT:  1      3     1.00                        vrinta.f32	s0, s2
