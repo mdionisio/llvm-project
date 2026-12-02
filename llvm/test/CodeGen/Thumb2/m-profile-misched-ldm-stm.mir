@@ -1,0 +1,44 @@
+# RUN: llc -mtriple=thumbv7em-none-eabihf -mcpu=cortex-m4 -run-pass=postmisched -debug-only=machine-scheduler -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=M4
+# RUN: llc -mtriple=thumbv7em-none-eabihf -mcpu=cortex-m7 -run-pass=postmisched -debug-only=machine-scheduler -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=M7
+# REQUIRES: asserts
+
+# The cost of load and store multiples depends on the number of registers in the
+# list, which does not include the implicit operands.
+
+# M4-LABEL: ldm_stm:%bb.0
+# M4: t2LDMIA
+# M4: Latency            : 2
+# M4: t2LDMIA
+# M4: Latency            : 2
+# M4: t2STMIA_UPD
+# M4: Latency            : 1
+# M4: VLDMDIA
+# M4: Latency            : 2
+# M4: VSTMSIA
+# M4: Latency            : 1
+
+# M7-LABEL: ldm_stm:%bb.0
+# M7: t2LDMIA
+# M7: Latency            : 1
+# M7: t2LDMIA
+# M7: Latency            : 1
+# M7: t2STMIA_UPD
+# M7: Latency            : 2
+# M7: VLDMDIA
+# M7: Latency            : 1
+# M7: VSTMSIA
+# M7: Latency            : 2
+---
+name:            ldm_stm
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $r0, $r1, $r8, $s0, $s1, $s2, $s3
+
+    t2LDMIA $r0, 14 /* CC::al */, $noreg, def $r2, def $r3, def $r4
+    t2LDMIA $r8, 14 /* CC::al */, $noreg, def $r5, def $r6, def $r7, def $r9, def $r10, def $r11, def $r12, implicit-def dead $cpsr
+    $r1 = t2STMIA_UPD $r1, 14 /* CC::al */, $noreg, $r2, $r3, $r4, $r5
+    VLDMDIA $r8, 14 /* CC::al */, $noreg, def $d8, def $d9, def $d10, implicit-def $q4
+    VSTMSIA $r1, 14 /* CC::al */, $noreg, $s0, $s1, $s2, $s3, implicit $d0, implicit $d1
+    tBX_RET 14 /* CC::al */, $noreg, implicit $r6, implicit $d8
+...
