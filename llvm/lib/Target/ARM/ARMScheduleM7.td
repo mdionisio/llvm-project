@@ -468,14 +468,16 @@ def : InstRW<[M7WriteVFPLatOverride, WriteFPMUL64],
 
 // Multiply-accumulate.  Chained SP timing is correct; rest need overrides
 // Double-precision chained MAC stalls the pipeline behind it for 6 cycles,
-// making it appear to have 3 cycle latency for scheduling, or 5 towards the
-// accumulator of another MAC.
+// making it appear to have 3 cycle latency for scheduling. The accumulator of
+// another MAC is needed 2 cycles earlier than the other operands, but the loads
+// that the scheduler would put in between have to wait for the first MAC
+// anyway: a latency of 0 keeps the MACs together.
 
 def M7WriteVFPLatOverrideMAC64 : SchedWriteRes<[]> {
   let Latency = 3;
   let NumMicroOps = 0;
 }
-def M7ReadFPMAC64 : SchedReadAdvance<-2, [M7WriteVFPLatOverrideMAC64]>;
+def M7ReadFPMAC64 : SchedReadAdvance<3, [M7WriteVFPLatOverrideMAC64]>;
 
 def : InstRW<[M7WriteVFPLatOverrideMAC64, WriteFPMAC64,
               M7ReadFPMAC64, ReadFPMUL, ReadFPMUL],
