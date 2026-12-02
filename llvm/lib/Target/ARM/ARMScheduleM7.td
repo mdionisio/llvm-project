@@ -179,7 +179,7 @@ def : ReadAdvance<ReadMUL, 0>;
 def : ReadAdvance<ReadMAC, 1>;
 def : ReadAdvance<ReadALU, 0>;
 def : ReadAdvance<ReadFPMUL, 0>;
-def : ReadAdvance<ReadFPMAC, 3>;
+def : ReadAdvance<ReadFPMAC, 3, [WriteFPMAC32]>; // Only from another MAC.
 def M7Read_ISS : SchedReadAdvance<-1>;     // operands needed at EX1
 def M7Read_EX2   : SchedReadAdvance<1>;    // operands needed at EX3
 def M7Read_EX3   : SchedReadAdvance<2>;    // operands needed at EX4
@@ -339,9 +339,12 @@ def : InstRW<[WriteALUsi, M7Read_ISS],
 def : InstRW<[M7WriteShift2, M7Read_ISS], (instregex "t2RRX$")>;
 def : InstRW<[WriteALUsi], (instregex "(t|t2)(LSL|LSR|ASR|ROR)r", "tROR")>;
 
-// Instructions that use the shifter, but have normal timing.
+// Instructions that use the shifter, but have normal timing, except that BFI
+// reads the inserted value early.
 
-def : InstRW<[WriteALUsi,M7Slot0Only], (instregex "t2(BFC|BFI)$")>;
+def : InstRW<[WriteALUsi, M7Slot0Only], (instregex "t2BFC$")>;
+def : InstRW<[WriteALUsi, M7Slot0Only, ReadALU, M7Read_ISS],
+             (instregex "t2BFI$")>;
 
 // Instructions which are slot zero only but otherwise normal.
 
@@ -486,7 +489,8 @@ def M7WriteVFPLatOverride5 : SchedWriteRes<[]> {
   let Latency = 5;
   let NumMicroOps = 0;
 }
-def M7ReadFPMAC2   : SchedReadAdvance<2>;
+def M7ReadFPMAC2   : SchedReadAdvance<2, [M7WriteVFPLatOverride5,
+                                          WriteFPMAC32]>;
 
 def : InstRW<[M7WriteVFPLatOverride5, WriteFPMAC32,
               M7ReadFPMAC2, ReadFPMUL, ReadFPMUL],
