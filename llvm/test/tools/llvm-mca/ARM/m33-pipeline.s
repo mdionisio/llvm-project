@@ -325,25 +325,25 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      901
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 2.0
+# CHECK-NEXT: uOps Per Cycle:    0.22
+# CHECK-NEXT: IPC:               0.22
+# CHECK-NEXT: Block RThroughput: 9.0
 
 # CHECK:      [17] Code Region - sdiv-use
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      301
+# CHECK-NEXT: Total Cycles:      901
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.66
-# CHECK-NEXT: IPC:               0.66
-# CHECK-NEXT: Block RThroughput: 2.0
+# CHECK-NEXT: uOps Per Cycle:    0.22
+# CHECK-NEXT: IPC:               0.22
+# CHECK-NEXT: Block RThroughput: 9.0
 
 # CHECK:      [18] Code Region - vldr-vadd
 
