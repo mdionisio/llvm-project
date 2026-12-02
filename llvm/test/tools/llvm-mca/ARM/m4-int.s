@@ -701,7 +701,7 @@ yield
 # CHECK-NEXT:  1      1     1.00                        sbc.w	r0, r1, r2, lsl #1
 # CHECK-NEXT:  1      1     1.00                        sbcs.w	r0, r1, r2, lsl #1
 # CHECK-NEXT:  1      1     1.00                        sbfx	r0, r1, #1, #2
-# CHECK-NEXT:  1      2     1.00                        sdiv	r0, r1, r2
+# CHECK-NEXT:  1      8     8.00                        sdiv	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00    *                   sel	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00    *      *      U     sev
 # CHECK-NEXT:  1      1     1.00                        shadd16	r0, r1, r2
@@ -840,7 +840,7 @@ yield
 # CHECK-NEXT:  1      1     1.00    *      *      U     uadd8	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00    *      *      U     uasx	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        ubfx	r0, r1, #1, #2
-# CHECK-NEXT:  1      2     1.00                        udiv	r0, r1, r2
+# CHECK-NEXT:  1      8     8.00                        udiv	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        uhadd16	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        uhadd8	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        uhasx	r0, r1, r2
@@ -889,7 +889,7 @@ yield
 
 # CHECK:      Resource pressure per iteration:
 # CHECK-NEXT: [0]    [1]    [2]
-# CHECK-NEXT: 468.00 371.00 371.00
+# CHECK-NEXT: 482.00 369.00 369.00
 
 # CHECK:      Resource pressure by instruction:
 # CHECK-NEXT: [0]    [1]    [2]    Instructions:
@@ -1141,7 +1141,7 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00   sbc.w	r0, r1, r2, lsl #1
 # CHECK-NEXT: 1.00   1.00   1.00   sbcs.w	r0, r1, r2, lsl #1
 # CHECK-NEXT: 1.00   1.00   1.00   sbfx	r0, r1, #1, #2
-# CHECK-NEXT: 1.00   1.00   1.00   sdiv	r0, r1, r2
+# CHECK-NEXT: 8.00    -      -     sdiv	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   sel	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   sev
 # CHECK-NEXT: 1.00   1.00   1.00   shadd16	r0, r1, r2
@@ -1280,7 +1280,7 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00   uadd8	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uasx	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   ubfx	r0, r1, #1, #2
-# CHECK-NEXT: 1.00   1.00   1.00   udiv	r0, r1, r2
+# CHECK-NEXT: 8.00    -      -     udiv	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uhadd16	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uhadd8	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uhasx	r0, r1, r2
