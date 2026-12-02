@@ -62,8 +62,18 @@ class M4UnitL1I<dag instr> : InstRW<[M4UnitL1_wr], instr>;
 class M4UnitL2I<dag instr> : InstRW<[M4UnitL2_wr], instr>;
 
 
-// DIV gets a higher latency of 2
-def : M4UnitL2<WriteDIV>;
+// A division takes 2 cycles if the dividend or the divisor is zero, otherwise 4
+// plus one every four bits of the quotient, up to 12. Assume a 15-bit quotient,
+// in the middle of the range. Nothing else executes in the meantime, so as far
+// as scheduling is concerned the result is available to the next instruction.
+// The second write is the latency of the whole instruction.
+
+def : WriteRes<WriteDIV, []> { let Latency = 8; let NumMicroOps = 0; }
+def M4WriteDIVResult : SchedWriteRes<[M4Unit]> {
+  let Latency = 1;
+  let ReleaseAtCycles = [8];
+}
+def : InstRW<[M4WriteDIVResult, WriteDIV], (instregex "t2(S|U)DIV$")>;
 
 
 // Resources and latencies of loads and stores.
@@ -90,7 +100,7 @@ def M4BaseUpdate : SchedWriteRes<[]> { let Latency = 1; let NumMicroOps = 0; }
 def M4ReadAddr : SchedReadAdvance<-1, [
     WriteALU, WriteALUsi, WriteALUsr, WriteALUSsr, WriteMUL16, WriteMUL32,
     WriteMUL64Lo, WriteMUL64Hi, WriteMAC16, WriteMAC32, WriteMAC64Lo,
-    WriteMAC64Hi, WriteFPMOV, WriteDIV, M4UnitL1_wr, M4BaseUpdate]>;
+    WriteMAC64Hi, WriteFPMOV, M4WriteDIVResult, M4UnitL1_wr, M4BaseUpdate]>;
 
 
 // Load and store multiples take one cycle per 32-bit word plus one, and nothing

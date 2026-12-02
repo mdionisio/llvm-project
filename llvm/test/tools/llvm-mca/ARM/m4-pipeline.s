@@ -366,13 +366,13 @@ vadd.f32 s1, s8, s9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      300
-# CHECK-NEXT: Total Cycles:      301
+# CHECK-NEXT: Total Cycles:      1001
 # CHECK-NEXT: Total uOps:        300
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 3.0
+# CHECK-NEXT: uOps Per Cycle:    0.30
+# CHECK-NEXT: IPC:               0.30
+# CHECK-NEXT: Block RThroughput: 10.0
 
 # CHECK:      [19] Code Region - vadd-chain
 
