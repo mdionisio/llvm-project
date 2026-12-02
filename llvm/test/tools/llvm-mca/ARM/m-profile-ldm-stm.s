@@ -72,60 +72,60 @@ strd r1, r2, [r0], #8
 
 # CHECK:      [1]    [2]    [3]    [4]    [5]    [6]    Instructions:
 
-# M33-NEXT:    1      2     2.00    *                   ldm.w	r0, {r1}
-# M33-NEXT:    1      3     3.00    *                   ldm.w	r0, {r1, r2}
-# M33-NEXT:    1      4     4.00    *                   ldm.w	r0, {r1, r2, r3}
-# M33-NEXT:    1      5     5.00    *                   ldm.w	r0, {r1, r2, r3, r4}
-# M33-NEXT:    1      9     9.00    *                   ldm.w	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      9     9.00    *                   ldm.w	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      9     9.00    *                   ldmdb	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      9     9.00    *                   ldmdb	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      5     5.00    *                   ldm	r0!, {r1, r2, r3, r4}
-# M33-NEXT:    1      6     6.00    *                   ldm	r0, {r0, r1, r2, r3, r4}
-# M33-NEXT:    1      2     2.00           *            stm.w	r0, {r1}
-# M33-NEXT:    1      3     3.00           *            stm.w	r0, {r1, r2}
-# M33-NEXT:    1      4     4.00           *            stm.w	r0, {r1, r2, r3}
-# M33-NEXT:    1      5     5.00           *            stm.w	r0, {r1, r2, r3, r4}
-# M33-NEXT:    1      9     9.00           *            stm.w	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      9     9.00           *            stm.w	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      9     9.00           *            stmdb	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      9     9.00           *            stmdb	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
-# M33-NEXT:    1      5     5.00           *            stm	r0!, {r1, r2, r3, r4}
-# M33-NEXT:    1      3     3.00           *      U     push	{r4, lr}
-# M33-NEXT:    1      6     6.00           *      U     push	{r4, r5, r6, r7, lr}
-# M33-NEXT:    1      10    10.00          *            push.w	{r4, r5, r6, r7, r8, r9, r10, r11, lr}
-# M33-NEXT:    1      5     5.00    *             U     pop	{r4, r5, r6, r7}
-# M33-NEXT:    1      6     6.00    *             U     pop	{r4, r5, r6, r7, pc}
-# M33-NEXT:    1      10    10.00   *                   pop.w	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
-# M33-NEXT:    1      2     2.00    *                   vldmia	r0, {s0}
-# M33-NEXT:    1      5     5.00    *                   vldmia	r0, {s0, s1, s2, s3}
-# M33-NEXT:    1      17    17.00   *                   vldmia	r0, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
-# M33-NEXT:    1      17    17.00   *                   vldmia	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
-# M33-NEXT:    1      17    17.00   *                   vldmdb	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
-# M33-NEXT:    1      3     3.00    *                   vldmia	r0, {d0}
-# M33-NEXT:    1      5     5.00    *                   vldmia	r0, {d0, d1}
-# M33-NEXT:    1      17    17.00   *                   vldmia	r0, {d0, d1, d2, d3, d4, d5, d6, d7}
-# M33-NEXT:    1      17    17.00   *                   vldmia	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
-# M33-NEXT:    1      17    17.00   *                   vldmdb	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
-# M33-NEXT:    1      33    33.00   *                   vldmia	r0, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31}
-# M33-NEXT:    1      2     2.00           *            vstmia	r0, {s0}
-# M33-NEXT:    1      5     5.00           *            vstmia	r0, {s0, s1, s2, s3}
-# M33-NEXT:    1      17    17.00          *            vstmia	r0, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
-# M33-NEXT:    1      17    17.00          *            vstmia	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
-# M33-NEXT:    1      17    17.00          *            vstmdb	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
-# M33-NEXT:    1      3     3.00           *            vstmia	r0, {d0}
-# M33-NEXT:    1      5     5.00           *            vstmia	r0, {d0, d1}
-# M33-NEXT:    1      17    17.00          *            vstmia	r0, {d0, d1, d2, d3, d4, d5, d6, d7}
-# M33-NEXT:    1      17    17.00          *            vstmia	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
-# M33-NEXT:    1      17    17.00          *            vstmdb	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
-# M33-NEXT:    1      17    17.00          *            vpush	{d8, d9, d10, d11, d12, d13, d14, d15}
-# M33-NEXT:    1      17    17.00   *                   vpop	{d8, d9, d10, d11, d12, d13, d14, d15}
-# M33-NEXT:    1      3     3.00    *                   ldrd	r1, r2, [r0, #8]
-# M33-NEXT:    1      3     3.00    *                   ldrd	r1, r2, [r0, #8]!
-# M33-NEXT:    1      3     3.00    *                   ldrd	r1, r2, [r0], #8
-# M33-NEXT:    1      3     3.00           *            strd	r1, r2, [r0, #8]
-# M33-NEXT:    1      3     3.00           *            strd	r1, r2, [r0, #8]!
-# M33-NEXT:    1      3     3.00           *            strd	r1, r2, [r0], #8
+# M33-NEXT:    1      1     1.00    *                   ldm.w	r0, {r1}
+# M33-NEXT:    1      2     2.00    *                   ldm.w	r0, {r1, r2}
+# M33-NEXT:    1      3     3.00    *                   ldm.w	r0, {r1, r2, r3}
+# M33-NEXT:    1      4     4.00    *                   ldm.w	r0, {r1, r2, r3, r4}
+# M33-NEXT:    1      8     8.00    *                   ldm.w	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      8     8.00    *                   ldm.w	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      8     8.00    *                   ldmdb	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      8     8.00    *                   ldmdb	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      4     4.00    *                   ldm	r0!, {r1, r2, r3, r4}
+# M33-NEXT:    1      5     5.00    *                   ldm	r0, {r0, r1, r2, r3, r4}
+# M33-NEXT:    1      1     1.00           *            stm.w	r0, {r1}
+# M33-NEXT:    1      2     2.00           *            stm.w	r0, {r1, r2}
+# M33-NEXT:    1      3     3.00           *            stm.w	r0, {r1, r2, r3}
+# M33-NEXT:    1      4     4.00           *            stm.w	r0, {r1, r2, r3, r4}
+# M33-NEXT:    1      8     8.00           *            stm.w	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      8     8.00           *            stm.w	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      8     8.00           *            stmdb	r0, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      8     8.00           *            stmdb	r0!, {r1, r2, r3, r4, r5, r6, r7, r8}
+# M33-NEXT:    1      4     4.00           *            stm	r0!, {r1, r2, r3, r4}
+# M33-NEXT:    1      2     2.00           *      U     push	{r4, lr}
+# M33-NEXT:    1      5     5.00           *      U     push	{r4, r5, r6, r7, lr}
+# M33-NEXT:    1      9     9.00           *            push.w	{r4, r5, r6, r7, r8, r9, r10, r11, lr}
+# M33-NEXT:    1      4     4.00    *             U     pop	{r4, r5, r6, r7}
+# M33-NEXT:    1      5     5.00    *             U     pop	{r4, r5, r6, r7, pc}
+# M33-NEXT:    1      9     9.00    *                   pop.w	{r4, r5, r6, r7, r8, r9, r10, r11, pc}
+# M33-NEXT:    1      1     1.00    *                   vldmia	r0, {s0}
+# M33-NEXT:    1      4     4.00    *                   vldmia	r0, {s0, s1, s2, s3}
+# M33-NEXT:    1      16    16.00   *                   vldmia	r0, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
+# M33-NEXT:    1      16    16.00   *                   vldmia	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
+# M33-NEXT:    1      16    16.00   *                   vldmdb	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
+# M33-NEXT:    1      2     2.00    *                   vldmia	r0, {d0}
+# M33-NEXT:    1      4     4.00    *                   vldmia	r0, {d0, d1}
+# M33-NEXT:    1      16    16.00   *                   vldmia	r0, {d0, d1, d2, d3, d4, d5, d6, d7}
+# M33-NEXT:    1      16    16.00   *                   vldmia	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
+# M33-NEXT:    1      16    16.00   *                   vldmdb	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
+# M33-NEXT:    1      32    32.00   *                   vldmia	r0, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25, s26, s27, s28, s29, s30, s31}
+# M33-NEXT:    1      1     1.00           *            vstmia	r0, {s0}
+# M33-NEXT:    1      4     4.00           *            vstmia	r0, {s0, s1, s2, s3}
+# M33-NEXT:    1      16    16.00          *            vstmia	r0, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
+# M33-NEXT:    1      16    16.00          *            vstmia	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
+# M33-NEXT:    1      16    16.00          *            vstmdb	r0!, {s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15}
+# M33-NEXT:    1      2     2.00           *            vstmia	r0, {d0}
+# M33-NEXT:    1      4     4.00           *            vstmia	r0, {d0, d1}
+# M33-NEXT:    1      16    16.00          *            vstmia	r0, {d0, d1, d2, d3, d4, d5, d6, d7}
+# M33-NEXT:    1      16    16.00          *            vstmia	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
+# M33-NEXT:    1      16    16.00          *            vstmdb	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
+# M33-NEXT:    1      16    16.00          *            vpush	{d8, d9, d10, d11, d12, d13, d14, d15}
+# M33-NEXT:    1      16    16.00   *                   vpop	{d8, d9, d10, d11, d12, d13, d14, d15}
+# M33-NEXT:    1      2     2.00    *                   ldrd	r1, r2, [r0, #8]
+# M33-NEXT:    1      2     2.00    *                   ldrd	r1, r2, [r0, #8]!
+# M33-NEXT:    1      2     2.00    *                   ldrd	r1, r2, [r0], #8
+# M33-NEXT:    1      2     2.00           *            strd	r1, r2, [r0, #8]
+# M33-NEXT:    1      2     2.00           *            strd	r1, r2, [r0, #8]!
+# M33-NEXT:    1      2     2.00           *            strd	r1, r2, [r0], #8
 
 # M4-NEXT:     1      2     2.00    *                   ldm.w	r0, {r1}
 # M4-NEXT:     1      3     3.00    *                   ldm.w	r0, {r1, r2}
