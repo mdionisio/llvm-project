@@ -52,14 +52,31 @@ def : M4UnitL2<WriteMAC64Lo>;
 def : M4UnitL2<WriteMAC16>;
 def : M4UnitL2<WriteDIV>;
 
-def : M4UnitL2I<(instregex "(t|t2)LDM")>;
 def : M4UnitL2I<(instregex "(t|t2)LDR")>;
 
 
 // Stores we use a latency of 1 as they have no outputs
 
 def : M4UnitL1<WriteST>;
-def : M4UnitL1I<(instregex "(t|t2)STM")>;
+
+
+// Load and store multiples take one cycle per 32-bit word plus one, and nothing
+// else executes in the meantime.
+
+foreach W = 1-32 in {
+  def M4WriteLSM#W : SchedWriteRes<[M4Unit]> {
+    let Latency = !add(W, 1);
+    let ReleaseAtCycles = [!add(W, 1)];
+  }
+}
+def M4WriteLdStM : WriteLdStMultiple<"M4WriteLSM">;
+def M4WriteVLdStMD : WriteLdStMultiple<"M4WriteLSM", 2>;
+
+def : InstRW<[M4WriteLdStM],
+    (instregex "(t|t2)(LD|ST)M(DB|IA)", "tPUSH", "tPOP", "V(LD|ST)MS(DB|IA)")>;
+def : InstRW<[M4WriteVLdStMD], (instregex "V(LD|ST)MD(DB|IA)")>;
+// Pseudo instructions with a pair of D registers instead of a list.
+def : InstRW<[M4WriteLSM4], (instregex "V(LD|ST)MQIA$")>;
 
 
 // Everything else has a Latency of 1
@@ -102,8 +119,8 @@ def : ReadAdvance<ReadALUsr, 0>;
 def : ReadAdvance<ReadMUL, 0>;
 def : ReadAdvance<ReadMAC, 0>;
 
-// Most FP instructions are single-cycle latency, except MAC's, Div's and Sqrt's.
-// Loads still take 2 cycles.
+// Most FP instructions are single-cycle latency, except MAC's, Div's and
+// Sqrt's. Loads still take 2 cycles.
 
 def : M4UnitL1<WriteFPCVT>;
 def : M4UnitL1<WriteFPMOV>;
@@ -111,8 +128,8 @@ def : M4UnitL1<WriteFPALU32>;
 def : M4UnitL1<WriteFPALU64>;
 def : M4UnitL1<WriteFPMUL32>;
 def : M4UnitL1<WriteFPMUL64>;
-def : M4UnitL2I<(instregex "VLD")>;
-def : M4UnitL1I<(instregex "VST")>;
+def : M4UnitL2I<(instregex "VLDR")>;
+def : M4UnitL1I<(instregex "VSTR")>;
 def : M4UnitL3<WriteFPMAC32>;
 def : M4UnitL3<WriteFPMAC64>;
 def : M4UnitL14<WriteFPDIV32>;
