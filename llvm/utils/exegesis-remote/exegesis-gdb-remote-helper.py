@@ -114,6 +114,13 @@ class RSPClient:
             # of an earlier halt: OpenOCD may report both a breakpoint hit and
             # the early interrupt (see cont()). Taking it for the answer would
             # e.g. read "T05..." as the value of a register.
+            if reply.startswith("O") and reply != "OK" and all(
+                    c in "0123456789abcdefABCDEF" for c in reply[1:]):
+                # Console output of the server (OpenOCD reports target state
+                # changes this way when the core is resumed through TCL).
+                log("target: " + bytes.fromhex(reply[1:]).decode(
+                    errors="replace").strip())
+                continue
             if not stop_reply and self._is_stop(reply):
                 log(f"dropped a stale stop reply ({reply[:3]}) before the "
                     f"answer to '{payload[:16]}'")
@@ -290,11 +297,25 @@ class RSPClient:
             # The breakpoint and the interrupt may both be reported: do not
             # take a late stop reply for the end of the resumed run.
             self._drain_stops(0.03)
+            self._log_halt_reason()
             delay = min(2 * delay, 0.5)
             self.early_extra_s = max(self.early_extra_s, delay)
             log(f"early interrupt stopped the snippet before the return pad: "
                 f"resuming, interrupting after {delay * 1000:.0f} ms from now "
                 f"on (this run is perturbed by one halt)")
+
+    def _log_halt_reason(self):
+        """On M-profile, log why the core halted (DFSR) and clear it."""
+        if "xpsr" not in self.reg_numbers:
+            return
+        try:
+            dfsr = int.from_bytes(self.read_mem(0xE000ED30, 4), "little")
+            self.write_mem(0xE000ED30, (0x1F).to_bytes(4, "little"))
+        except RSPError:
+            return
+        bits = [n for b, n in ((0, "HALTED"), (1, "BKPT"), (2, "DWTTRAP"),
+                               (3, "VCATCH"), (4, "EXTERNAL")) if dfsr >> b & 1]
+        log(f"halt reason DFSR=0x{dfsr:x} {'|'.join(bits) or '-'}")
 
     def _wait_stop(self, timeout_s):
         deadline = time.monotonic() + timeout_s
@@ -328,11 +349,47 @@ class RSPClient:
             out += bytes.fromhex(reply).decode(errors="replace")
 
 
+class OpenOCDTcl:
+    """Run control through the TCL port of OpenOCD (6666): resume the core
+    and poll its state there, while registers, memory and breakpoints stay on
+    the GDB connection. Unlike a GDB interrupt (0x03), this never halts the
+    core: with OpenOCD 0.12 and an ST-LINK/V2-1, an interrupt that arrives
+    when the core has just stopped on the breakpoint stays pending and halts
+    the core again at the next resume, in the middle of the snippet."""
+
+    def __init__(self, host, port):
+        self.sock = socket.create_connection((host, port))
+        self.target = self.cmd("target current")
+
+    def cmd(self, text):
+        self.sock.sendall(text.encode() + b"\x1a")
+        data = b""
+        while not data.endswith(b"\x1a"):
+            chunk = self.sock.recv(4096)
+            if not chunk:
+                raise RSPError("OpenOCD closed the TCL connection")
+            data += chunk
+        return data[:-1].decode(errors="replace").strip()
+
+    def run(self, timeout_s):
+        # "resume" and "halt" act on the current target ("<target> resume"
+        # is not a target subcommand and is silently ignored). "resume"
+        # marks the target running before it returns, so a "halted" read
+        # afterwards is the new halt.
+        self.cmd("resume")
+        deadline = time.monotonic() + timeout_s
+        while self.cmd(f"{self.target} curstate") != "halted":
+            if time.monotonic() > deadline:
+                self.cmd("halt")
+                raise RSPError("timeout")
+
+
 def parse_int(s):
     return int(s, 0)
 
 
-def serve(rsp, inp, out, early_s=None, cache_writes=False, on_code_change=()):
+def serve(rsp, inp, out, early_s=None, cache_writes=False, on_code_change=(),
+          tcl=None):
     # Last contents written at each address, for writes of at least
     # kCacheMin bytes (the code): llvm-exegesis rewrites the same code before
     # every run. Dropped on anything that may change memory behind our back.
@@ -382,7 +439,10 @@ def serve(rsp, inp, out, early_s=None, cache_writes=False, on_code_change=()):
                 rsp.write_reg("pc", pc)
                 rsp.insert_breakpoint(stop)
                 try:
-                    rsp.cont(timeout_ms / 1000.0, stop, early_s)
+                    if tcl is not None:
+                        tcl.run(timeout_ms / 1000.0)
+                    else:
+                        rsp.cont(timeout_ms / 1000.0, stop, early_s)
                 except RSPError:
                     written.clear()
                     raise
@@ -413,6 +473,10 @@ def main():
                     "breakpoint (OpenOCD polls every 100 ms)")
     ap.add_argument("--cache-writes", action="store_true",
                     help="skip rewriting code identical to the last write")
+    ap.add_argument("--ocd-tcl-port", type=int, default=None,
+                    help="OpenOCD only: resume and wait through its TCL port "
+                    "(usually 6666) instead of GDB continue/interrupt; "
+                    "replaces --early-halt-ms")
     ap.add_argument("--on-code-change", action="append", default=[],
                     metavar="ADDR=VALUE",
                     help="32-bit write done after every write of new code "
@@ -429,7 +493,16 @@ def main():
     for item in opts.on_code_change:
         a, v = item.split("=", 1)
         on_change.append((int(a, 0), int(v, 0)))
-    serve(rsp, sys.stdin, sys.stdout, early, opts.cache_writes, on_change)
+    tcl = None
+    if opts.ocd_tcl_port is not None:
+        try:
+            tcl = OpenOCDTcl(opts.host, opts.ocd_tcl_port)
+        except OSError as e:
+            log(f"cannot connect to the OpenOCD TCL port "
+                f"{opts.host}:{opts.ocd_tcl_port}: {e}")
+            return 1
+    serve(rsp, sys.stdin, sys.stdout, early, opts.cache_writes, on_change,
+          tcl)
     return 0
 
 
