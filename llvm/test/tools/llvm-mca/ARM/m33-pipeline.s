@@ -169,7 +169,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      302
+# CHECK-NEXT: Total Cycles:      301
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -181,7 +181,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      302
+# CHECK-NEXT: Total Cycles:      301
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -241,37 +241,37 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      101
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.50
-# CHECK-NEXT: IPC:               0.50
+# CHECK-NEXT: uOps Per Cycle:    0.99
+# CHECK-NEXT: IPC:               0.99
 # CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [10] Code Region - mla-operand-chain
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      101
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.50
-# CHECK-NEXT: IPC:               0.50
+# CHECK-NEXT: uOps Per Cycle:    0.99
+# CHECK-NEXT: IPC:               0.99
 # CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [11] Code Region - smull-smull
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      400
-# CHECK-NEXT: Total uOps:        400
+# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
 # CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               0.50
-# CHECK-NEXT: Block RThroughput: 4.0
+# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [12] Code Region - smlal-accumulator-chain
 
