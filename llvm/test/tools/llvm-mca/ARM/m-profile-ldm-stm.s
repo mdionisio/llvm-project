@@ -120,12 +120,12 @@ strd r1, r2, [r0], #8
 # M33-NEXT:    1      17    17.00          *            vstmdb	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
 # M33-NEXT:    1      17    17.00          *            vpush	{d8, d9, d10, d11, d12, d13, d14, d15}
 # M33-NEXT:    1      17    17.00   *                   vpop	{d8, d9, d10, d11, d12, d13, d14, d15}
-# M33-NEXT:    1      2     1.00    *                   ldrd	r1, r2, [r0, #8]
-# M33-NEXT:    1      2     1.00    *                   ldrd	r1, r2, [r0, #8]!
-# M33-NEXT:    1      2     1.00    *                   ldrd	r1, r2, [r0], #8
-# M33-NEXT:    1      1     1.00           *            strd	r1, r2, [r0, #8]
-# M33-NEXT:    1      1     1.00           *            strd	r1, r2, [r0, #8]!
-# M33-NEXT:    1      1     1.00           *            strd	r1, r2, [r0], #8
+# M33-NEXT:    1      3     3.00    *                   ldrd	r1, r2, [r0, #8]
+# M33-NEXT:    1      3     3.00    *                   ldrd	r1, r2, [r0, #8]!
+# M33-NEXT:    1      3     3.00    *                   ldrd	r1, r2, [r0], #8
+# M33-NEXT:    1      3     3.00           *            strd	r1, r2, [r0, #8]
+# M33-NEXT:    1      3     3.00           *            strd	r1, r2, [r0, #8]!
+# M33-NEXT:    1      3     3.00           *            strd	r1, r2, [r0], #8
 
 # M4-NEXT:     1      2     2.00    *                   ldm.w	r0, {r1}
 # M4-NEXT:     1      3     3.00    *                   ldm.w	r0, {r1, r2}
@@ -175,12 +175,12 @@ strd r1, r2, [r0], #8
 # M4-NEXT:     1      17    17.00          *            vstmdb	r0!, {d0, d1, d2, d3, d4, d5, d6, d7}
 # M4-NEXT:     1      17    17.00          *            vpush	{d8, d9, d10, d11, d12, d13, d14, d15}
 # M4-NEXT:     1      17    17.00   *                   vpop	{d8, d9, d10, d11, d12, d13, d14, d15}
-# M4-NEXT:     1      2     1.00    *                   ldrd	r1, r2, [r0, #8]
-# M4-NEXT:     1      2     1.00    *                   ldrd	r1, r2, [r0, #8]!
-# M4-NEXT:     1      2     1.00    *                   ldrd	r1, r2, [r0], #8
-# M4-NEXT:     1      1     1.00           *            strd	r1, r2, [r0, #8]
-# M4-NEXT:     1      1     1.00           *            strd	r1, r2, [r0, #8]!
-# M4-NEXT:     1      1     1.00           *            strd	r1, r2, [r0], #8
+# M4-NEXT:     1      3     3.00    *                   ldrd	r1, r2, [r0, #8]
+# M4-NEXT:     1      3     3.00    *                   ldrd	r1, r2, [r0, #8]!
+# M4-NEXT:     1      3     3.00    *                   ldrd	r1, r2, [r0], #8
+# M4-NEXT:     1      3     3.00           *            strd	r1, r2, [r0, #8]
+# M4-NEXT:     1      3     3.00           *            strd	r1, r2, [r0, #8]!
+# M4-NEXT:     1      3     3.00           *            strd	r1, r2, [r0], #8
 
 # M7-NEXT:     2      2     0.50    *                   ldm.w	r0, {r1}
 # M7-NEXT:     2      2     0.50    *                   ldm.w	r0, {r1, r2}

@@ -42,13 +42,13 @@ str.w r3, [r0, r4]
 # LLVM-MCA-END
 
 # LLVM-MCA-BEGIN vldr-vldr
-vldr s0, [r0, #8]
-vldr s1, [r0, #12]
+vldr s0, [r1, #8]
+vldr s1, [r1, #12]
 # LLVM-MCA-END
 
 # LLVM-MCA-BEGIN vldr-ldr
-vldr s0, [r0, #8]
-ldr r1, [r0, #12]
+vldr s0, [r1, #8]
+ldr r2, [r1, #12]
 # LLVM-MCA-END
 
 # LLVM-MCA-BEGIN vldr-vstr
@@ -150,12 +150,12 @@ vadd.f32 s1, s8, s9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      301
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: uOps Per Cycle:    0.66
+# CHECK-NEXT: IPC:               0.66
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [1] Code Region - load-use
@@ -174,12 +174,12 @@ vadd.f32 s1, s8, s9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      400
-# CHECK-NEXT: Total Cycles:      401
+# CHECK-NEXT: Total Cycles:      501
 # CHECK-NEXT: Total uOps:        400
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: uOps Per Cycle:    0.80
+# CHECK-NEXT: IPC:               0.80
 # CHECK-NEXT: Block RThroughput: 4.0
 
 # CHECK:      [3] Code Region - load-store
@@ -198,12 +198,12 @@ vadd.f32 s1, s8, s9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      301
+# CHECK-NEXT: Total Cycles:      201
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.66
-# CHECK-NEXT: IPC:               0.66
+# CHECK-NEXT: uOps Per Cycle:    1.00
+# CHECK-NEXT: IPC:               1.00
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [5] Code Region - load-pointer-chase
@@ -222,13 +222,13 @@ vadd.f32 s1, s8, s9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      400
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 2.0
+# CHECK-NEXT: uOps Per Cycle:    0.50
+# CHECK-NEXT: IPC:               0.50
+# CHECK-NEXT: Block RThroughput: 4.0
 
 # CHECK:      [7] Code Region - vldr-vldr
 
@@ -258,30 +258,6 @@ vadd.f32 s1, s8, s9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      301
-# CHECK-NEXT: Total uOps:        200
-
-# CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.66
-# CHECK-NEXT: IPC:               0.66
-# CHECK-NEXT: Block RThroughput: 2.0
-
-# CHECK:      [10] Code Region - alu-address
-
-# CHECK:      Iterations:        100
-# CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      202
-# CHECK-NEXT: Total uOps:        200
-
-# CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.99
-# CHECK-NEXT: IPC:               0.99
-# CHECK-NEXT: Block RThroughput: 2.0
-
-# CHECK:      [11] Code Region - alu-index
-
-# CHECK:      Iterations:        100
-# CHECK-NEXT: Instructions:      200
 # CHECK-NEXT: Total Cycles:      201
 # CHECK-NEXT: Total uOps:        200
 
@@ -289,6 +265,30 @@ vadd.f32 s1, s8, s9
 # CHECK-NEXT: uOps Per Cycle:    1.00
 # CHECK-NEXT: IPC:               1.00
 # CHECK-NEXT: Block RThroughput: 2.0
+
+# CHECK:      [10] Code Region - alu-address
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      200
+# CHECK-NEXT: Total Cycles:      401
+# CHECK-NEXT: Total uOps:        200
+
+# CHECK:      Dispatch Width:    1
+# CHECK-NEXT: uOps Per Cycle:    0.50
+# CHECK-NEXT: IPC:               0.50
+# CHECK-NEXT: Block RThroughput: 2.0
+
+# CHECK:      [11] Code Region - alu-index
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      200
+# CHECK-NEXT: Total Cycles:      400
+# CHECK-NEXT: Total uOps:        200
+
+# CHECK:      Dispatch Width:    1
+# CHECK-NEXT: uOps Per Cycle:    0.50
+# CHECK-NEXT: IPC:               0.50
+# CHECK-NEXT: Block RThroughput: 3.0
 
 # CHECK:      [12] Code Region - alu-store-value
 
@@ -306,12 +306,12 @@ vadd.f32 s1, s8, s9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      601
+# CHECK-NEXT: Total Cycles:      701
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.33
-# CHECK-NEXT: IPC:               0.33
+# CHECK-NEXT: uOps Per Cycle:    0.29
+# CHECK-NEXT: IPC:               0.29
 # CHECK-NEXT: Block RThroughput: 6.0
 
 # CHECK:      [14] Code Region - ldm-use

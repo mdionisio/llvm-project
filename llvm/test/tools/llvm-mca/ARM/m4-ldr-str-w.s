@@ -19,12 +19,12 @@ ldrsh.w r1, [r0, 16]!
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      1600
-# CHECK-NEXT: Total Cycles:      2601
+# CHECK-NEXT: Total Cycles:      3201
 # CHECK-NEXT: Total uOps:        1600
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.62
-# CHECK-NEXT: IPC:               0.62
+# CHECK-NEXT: uOps Per Cycle:    0.50
+# CHECK-NEXT: IPC:               0.50
 # CHECK-NEXT: Block RThroughput: 16.0
 
 # CHECK:      Instruction Info:
@@ -55,26 +55,28 @@ ldrsh.w r1, [r0, 16]!
 
 # CHECK:      Resources:
 # CHECK-NEXT: [0]   - M4Unit
+# CHECK-NEXT: [1]   - M4UnitExA
+# CHECK-NEXT: [2]   - M4UnitExB
 
 # CHECK:      Resource pressure per iteration:
-# CHECK-NEXT: [0]
-# CHECK-NEXT: 16.00
+# CHECK-NEXT: [0]    [1]    [2]
+# CHECK-NEXT: 16.00  10.00  10.00
 
 # CHECK:      Resource pressure by instruction:
-# CHECK-NEXT: [0]    Instructions:
-# CHECK-NEXT: 1.00   str	r1, [r0], #16
-# CHECK-NEXT: 1.00   str	r1, [r0, #16]!
-# CHECK-NEXT: 1.00   strb	r1, [r0], #16
-# CHECK-NEXT: 1.00   strb	r1, [r0, #16]!
-# CHECK-NEXT: 1.00   strh	r1, [r0], #16
-# CHECK-NEXT: 1.00   strh	r1, [r0, #16]!
-# CHECK-NEXT: 1.00   ldr	r1, [r0], #16
-# CHECK-NEXT: 1.00   ldr	r1, [r0, #16]!
-# CHECK-NEXT: 1.00   ldrb	r1, [r0], #16
-# CHECK-NEXT: 1.00   ldrb	r1, [r0, #16]!
-# CHECK-NEXT: 1.00   ldrh	r1, [r0], #16
-# CHECK-NEXT: 1.00   ldrh	r1, [r0, #16]!
-# CHECK-NEXT: 1.00   ldrsb	r1, [r0], #16
-# CHECK-NEXT: 1.00   ldrsb	r1, [r0, #16]!
-# CHECK-NEXT: 1.00   ldrsh	r1, [r0], #16
-# CHECK-NEXT: 1.00   ldrsh	r1, [r0, #16]!
+# CHECK-NEXT: [0]    [1]    [2]    Instructions:
+# CHECK-NEXT: 1.00    -      -     str	r1, [r0], #16
+# CHECK-NEXT: 1.00    -      -     str	r1, [r0, #16]!
+# CHECK-NEXT: 1.00    -      -     strb	r1, [r0], #16
+# CHECK-NEXT: 1.00    -      -     strb	r1, [r0, #16]!
+# CHECK-NEXT: 1.00    -      -     strh	r1, [r0], #16
+# CHECK-NEXT: 1.00    -      -     strh	r1, [r0, #16]!
+# CHECK-NEXT: 1.00    -     2.00   ldr	r1, [r0], #16
+# CHECK-NEXT: 1.00   2.00    -     ldr	r1, [r0, #16]!
+# CHECK-NEXT: 1.00    -     2.00   ldrb	r1, [r0], #16
+# CHECK-NEXT: 1.00   2.00    -     ldrb	r1, [r0, #16]!
+# CHECK-NEXT: 1.00    -     2.00   ldrh	r1, [r0], #16
+# CHECK-NEXT: 1.00   2.00    -     ldrh	r1, [r0, #16]!
+# CHECK-NEXT: 1.00    -     2.00   ldrsb	r1, [r0], #16
+# CHECK-NEXT: 1.00   2.00    -     ldrsb	r1, [r0, #16]!
+# CHECK-NEXT: 1.00    -     2.00   ldrsh	r1, [r0], #16
+# CHECK-NEXT: 1.00   2.00    -     ldrsh	r1, [r0, #16]!

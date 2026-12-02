@@ -560,11 +560,11 @@ yield
 # CHECK-NEXT:  1      2     1.00    *                   ldrb.w	r0, [r1, r2]
 # CHECK-NEXT:  1      2     1.00    *                   ldrb.w	r0, [r1, r2, lsl #1]
 # CHECK-NEXT:  1      2     1.00                  U     ldrbt	r0, [r1, #1]
-# CHECK-NEXT:  1      2     1.00    *                   ldrd	r0, r2, [r1]
-# CHECK-NEXT:  1      2     1.00    *                   ldrd	r0, r2, [r1, #-4]
-# CHECK-NEXT:  1      2     1.00    *                   ldrd	r0, r2, [r1], #4
-# CHECK-NEXT:  1      2     1.00    *                   ldrd	r0, r2, [r1, #4]!
-# CHECK-NEXT:  1      2     1.00    *                   ldrd	r0, r2, next
+# CHECK-NEXT:  1      3     3.00    *                   ldrd	r0, r2, [r1]
+# CHECK-NEXT:  1      3     3.00    *                   ldrd	r0, r2, [r1, #-4]
+# CHECK-NEXT:  1      3     3.00    *                   ldrd	r0, r2, [r1], #4
+# CHECK-NEXT:  1      3     3.00    *                   ldrd	r0, r2, [r1, #4]!
+# CHECK-NEXT:  1      3     3.00    *                   ldrd	r0, r2, next
 # CHECK-NEXT:  1      2     1.00    *      *      U     ldrex	r0, [r1]
 # CHECK-NEXT:  1      2     1.00    *      *      U     ldrex	r0, [r1, #4]
 # CHECK-NEXT:  1      2     1.00    *      *      U     ldrexb	r0, [r1]
@@ -764,22 +764,22 @@ yield
 # CHECK-NEXT:  1      1     1.00           *            str.w	r0, [r1, #1]
 # CHECK-NEXT:  1      1     1.00           *            str	r0, [r1, #-1]
 # CHECK-NEXT:  1      1     1.00           *            str	r0, [r1], #1
-# CHECK-NEXT:  1      1     1.00           *            str	r0, [r1, r2]
-# CHECK-NEXT:  1      1     1.00           *            str.w	r0, [r1, r2]
-# CHECK-NEXT:  1      1     1.00           *            str.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  1      1     2.00           *            str	r0, [r1, r2]
+# CHECK-NEXT:  1      1     2.00           *            str.w	r0, [r1, r2]
+# CHECK-NEXT:  1      1     2.00           *            str.w	r0, [r1, r2, lsl #1]
 # CHECK-NEXT:  1      1     1.00           *            strb	r0, [r1]
 # CHECK-NEXT:  1      1     1.00           *            strb	r0, [r1, #1]
 # CHECK-NEXT:  1      1     1.00           *            strb.w	r0, [r1, #1]
 # CHECK-NEXT:  1      1     1.00           *            strb	r0, [r1, #-1]
 # CHECK-NEXT:  1      1     1.00           *            strb	r0, [r1], #1
 # CHECK-NEXT:  1      1     1.00           *            strb	r0, [r1, #1]!
-# CHECK-NEXT:  1      1     1.00           *            strb	r0, [r1, r2]
-# CHECK-NEXT:  1      1     1.00           *            strb.w	r0, [r1, r2]
-# CHECK-NEXT:  1      1     1.00           *            strb.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  1      1     2.00           *            strb	r0, [r1, r2]
+# CHECK-NEXT:  1      1     2.00           *            strb.w	r0, [r1, r2]
+# CHECK-NEXT:  1      1     2.00           *            strb.w	r0, [r1, r2, lsl #1]
 # CHECK-NEXT:  1      1     1.00           *            strbt	r0, [r1, #1]
-# CHECK-NEXT:  1      1     1.00           *            strd	r0, r1, [r2, #4]
-# CHECK-NEXT:  1      1     1.00           *            strd	r0, r1, [r2], #4
-# CHECK-NEXT:  1      1     1.00           *            strd	r0, r1, [r2, #4]!
+# CHECK-NEXT:  1      3     3.00           *            strd	r0, r1, [r2, #4]
+# CHECK-NEXT:  1      3     3.00           *            strd	r0, r1, [r2], #4
+# CHECK-NEXT:  1      3     3.00           *            strd	r0, r1, [r2, #4]!
 # CHECK-NEXT:  1      1     1.00    *      *      U     strex	r0, r1, [r2]
 # CHECK-NEXT:  1      1     1.00    *      *      U     strex	r0, r1, [r2, #4]
 # CHECK-NEXT:  1      1     1.00    *      *      U     strexb	r0, r1, [r2]
@@ -790,9 +790,9 @@ yield
 # CHECK-NEXT:  1      1     1.00           *            strh	r0, [r1, #-1]
 # CHECK-NEXT:  1      1     1.00           *            strh	r0, [r1], #1
 # CHECK-NEXT:  1      1     1.00           *            strh	r0, [r1, #1]!
-# CHECK-NEXT:  1      1     1.00           *            strh	r0, [r1, r2]
-# CHECK-NEXT:  1      1     1.00           *            strh.w	r0, [r1, r2]
-# CHECK-NEXT:  1      1     1.00           *            strh.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  1      1     2.00           *            strh	r0, [r1, r2]
+# CHECK-NEXT:  1      1     2.00           *            strh.w	r0, [r1, r2]
+# CHECK-NEXT:  1      1     2.00           *            strh.w	r0, [r1, r2, lsl #1]
 # CHECK-NEXT:  1      1     1.00           *            strht	r0, [r1, #1]
 # CHECK-NEXT:  1      1     1.00           *            strt	r0, [r1, #1]
 # CHECK-NEXT:  1      1     1.00                        sub	sp, #4
@@ -884,438 +884,440 @@ yield
 
 # CHECK:      Resources:
 # CHECK-NEXT: [0]   - M4Unit
+# CHECK-NEXT: [1]   - M4UnitExA
+# CHECK-NEXT: [2]   - M4UnitExB
 
 # CHECK:      Resource pressure per iteration:
-# CHECK-NEXT: [0]
-# CHECK-NEXT: 447.00
+# CHECK-NEXT: [0]    [1]    [2]
+# CHECK-NEXT: 472.00 375.00 375.00
 
 # CHECK:      Resource pressure by instruction:
-# CHECK-NEXT: [0]    Instructions:
-# CHECK-NEXT: 1.00   adc	r0, r1, #0
-# CHECK-NEXT: 1.00   adcs	r0, r1, #0
-# CHECK-NEXT: 1.00   adcs	r0, r1
-# CHECK-NEXT: 1.00   adc.w	r0, r1, r2
-# CHECK-NEXT: 1.00   adcs.w	r0, r1, r2
-# CHECK-NEXT: 1.00   adc.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   adcs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   add.w	r0, sp, #1
-# CHECK-NEXT: 1.00   add.w	sp, sp, #1
-# CHECK-NEXT: 1.00   add.w	r0, sp, #1
-# CHECK-NEXT: 1.00   adds.w	r0, sp, #1
-# CHECK-NEXT: 1.00   addw	r0, sp, #1
-# CHECK-NEXT: 1.00   add	r0, sp, r0
-# CHECK-NEXT: 1.00   add	sp, r1
-# CHECK-NEXT: 1.00   add.w	r0, sp, r1
-# CHECK-NEXT: 1.00   adds.w	r0, sp, r1
-# CHECK-NEXT: 1.00   add.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 1.00   adds.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 1.00   adds	r0, r1, #1
-# CHECK-NEXT: 1.00   adds	r0, #42
-# CHECK-NEXT: 1.00   add.w	r0, r1, #1
-# CHECK-NEXT: 1.00   adds.w	r0, r1, #1
-# CHECK-NEXT: 1.00   addw	r0, r1, #1
-# CHECK-NEXT: 1.00   adds	r0, r1, r2
-# CHECK-NEXT: 1.00   add	r0, r1
-# CHECK-NEXT: 1.00   add.w	r0, r1, r2
-# CHECK-NEXT: 1.00   adds.w	r0, r1, r2
-# CHECK-NEXT: 1.00   add.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   adds.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   adr.w	r0, #-6
-# CHECK-NEXT: 1.00   adr.w	r8, #-6
-# CHECK-NEXT: 1.00   adr.w	r0, #-6
-# CHECK-NEXT: 1.00   and	r0, r1, #1
-# CHECK-NEXT: 1.00   ands	r0, r1, #1
-# CHECK-NEXT: 1.00   ands	r1, r0
-# CHECK-NEXT: 1.00   and.w	r0, r1, r2
-# CHECK-NEXT: 1.00   ands.w	r0, r1, r2
-# CHECK-NEXT: 1.00   and.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   ands.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   asrs	r0, r1, #1
-# CHECK-NEXT: 1.00   asr.w	r0, r1, #1
-# CHECK-NEXT: 1.00   asrs.w	r0, r1, #1
-# CHECK-NEXT: 1.00   asrs	r0, r1
-# CHECK-NEXT: 1.00   asr.w	r0, r1, r2
-# CHECK-NEXT: 1.00   asrs.w	r0, r1, r2
-# CHECK-NEXT: 1.00   bfc	r0, #1, #2
-# CHECK-NEXT: 1.00   bfi	r0, r1, #1, #2
-# CHECK-NEXT: 1.00   bic	r0, r1, #1
-# CHECK-NEXT: 1.00   bics	r0, r1, #1
-# CHECK-NEXT: 1.00   bics	r0, r1
-# CHECK-NEXT: 1.00   bic.w	r0, r1, r2
-# CHECK-NEXT: 1.00   bics.w	r0, r1, r2
-# CHECK-NEXT: 1.00   bic.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   bics.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   bkpt	#1
-# CHECK-NEXT: 1.00   clrex
-# CHECK-NEXT: 1.00   clz	r0, r1
-# CHECK-NEXT: 1.00   cmn.w	r0, #1
-# CHECK-NEXT: 1.00   cmn	r0, r1
-# CHECK-NEXT: 1.00   cmn.w	r0, r1
-# CHECK-NEXT: 1.00   cmn.w	r0, r1, lsl #1
-# CHECK-NEXT: 1.00   cmp	r0, #1
-# CHECK-NEXT: 1.00   cmp.w	r0, #1
-# CHECK-NEXT: 1.00   cmp	r0, r1
-# CHECK-NEXT: 1.00   cmp	r0, r10
-# CHECK-NEXT: 1.00   cmp.w	r0, r1
-# CHECK-NEXT: 1.00   cmp.w	r0, r1, lsl #1
-# CHECK-NEXT: 1.00   dmb	sy
-# CHECK-NEXT: 1.00   dsb	sy
-# CHECK-NEXT: 1.00   eor	r0, r1, #1
-# CHECK-NEXT: 1.00   eors	r0, r1, #1
-# CHECK-NEXT: 1.00   eors	r0, r1
-# CHECK-NEXT: 1.00   eor.w	r0, r1, r2
-# CHECK-NEXT: 1.00   eors.w	r0, r1, r2
-# CHECK-NEXT: 1.00   eor.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   eors.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   isb	sy
-# CHECK-NEXT: 2.00   ldm	r0!, {r1}
-# CHECK-NEXT: 2.00   ldm.w	r0, {r1}
-# CHECK-NEXT: 2.00   ldm.w	r0, {r1}
-# CHECK-NEXT: 1.00   ldr	r1, [r0], #4
-# CHECK-NEXT: 2.00   ldmdb	r0, {r1}
-# CHECK-NEXT: 2.00   ldmdb	r0!, {r1}
-# CHECK-NEXT: 1.00   ldr	r0, [r1, #4]
-# CHECK-NEXT: 1.00   ldr	r0, [sp, #4]
-# CHECK-NEXT: 1.00   ldr.w	r0, [r1, #4]
-# CHECK-NEXT: 1.00   ldr	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   ldr	r0, [r1], #1
-# CHECK-NEXT: 1.00   ldr	r0, [r1, #1]!
-# CHECK-NEXT: 1.00   ldr	r0, [pc, #4]
-# CHECK-NEXT: 1.00   ldr.w	r0, [pc, #4]
-# CHECK-NEXT: 1.00   ldr	r0, next
-# CHECK-NEXT: 1.00   ldr.w	r0, next
-# CHECK-NEXT: 1.00   ldr	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldr.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldr.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   ldrb	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrb.w	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrb	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   ldrb	r0, [r1], #1
-# CHECK-NEXT: 1.00   ldrb	r0, [r1, #1]!
-# CHECK-NEXT: 1.00   ldrb.w	r0, [pc, #4]
-# CHECK-NEXT: 1.00   ldrb.w	r0, next
-# CHECK-NEXT: 1.00   ldrb	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrb.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrb.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   ldrbt	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrd	r0, r2, [r1]
-# CHECK-NEXT: 1.00   ldrd	r0, r2, [r1, #-4]
-# CHECK-NEXT: 1.00   ldrd	r0, r2, [r1], #4
-# CHECK-NEXT: 1.00   ldrd	r0, r2, [r1, #4]!
-# CHECK-NEXT: 1.00   ldrd	r0, r2, next
-# CHECK-NEXT: 1.00   ldrex	r0, [r1]
-# CHECK-NEXT: 1.00   ldrex	r0, [r1, #4]
-# CHECK-NEXT: 1.00   ldrexb	r0, [r1]
-# CHECK-NEXT: 1.00   ldrexh	r0, [r1]
-# CHECK-NEXT: 1.00   ldrh	r0, [r1, #2]
-# CHECK-NEXT: 1.00   ldrh.w	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrh	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   ldrh	r0, [r1], #1
-# CHECK-NEXT: 1.00   ldrh	r0, [r1, #1]!
-# CHECK-NEXT: 1.00   ldrh.w	r0, [pc, #4]
-# CHECK-NEXT: 1.00   ldrh.w	r0, next
-# CHECK-NEXT: 1.00   ldrh	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrh.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrh.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   ldrht	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrsb.w	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrsb	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   ldrsb	r0, [r1], #1
-# CHECK-NEXT: 1.00   ldrsb	r0, [r1, #1]!
-# CHECK-NEXT: 1.00   ldrsb.w	r0, [pc, #4]
-# CHECK-NEXT: 1.00   ldrsb.w	r0, next
-# CHECK-NEXT: 1.00   ldrsb	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrsb.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrsb.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   ldrsbt	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrsh.w	r0, [r1, #2]
-# CHECK-NEXT: 1.00   ldrsh	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   ldrsh	r0, [r1], #1
-# CHECK-NEXT: 1.00   ldrsh	r0, [r1, #1]!
-# CHECK-NEXT: 1.00   ldrsh.w	r0, [pc, #4]
-# CHECK-NEXT: 1.00   ldrsh.w	r0, next
-# CHECK-NEXT: 1.00   ldrsh	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrsh.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   ldrsh.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   ldrsht	r0, [r1, #1]
-# CHECK-NEXT: 1.00   ldrt	r0, [r1, #1]
-# CHECK-NEXT: 1.00   lsls	r0, r1, #1
-# CHECK-NEXT: 1.00   lsl.w	r0, r1, #1
-# CHECK-NEXT: 1.00   lsls.w	r0, r1, #1
-# CHECK-NEXT: 1.00   lsls	r0, r1
-# CHECK-NEXT: 1.00   lsl.w	r0, r1, r2
-# CHECK-NEXT: 1.00   lsls.w	r0, r1, r2
-# CHECK-NEXT: 1.00   lsrs	r0, r1, #1
-# CHECK-NEXT: 1.00   lsr.w	r0, r1, #1
-# CHECK-NEXT: 1.00   lsrs.w	r0, r1, #1
-# CHECK-NEXT: 1.00   lsrs	r0, r1
-# CHECK-NEXT: 1.00   lsr.w	r0, r1, r2
-# CHECK-NEXT: 1.00   lsrs.w	r0, r1, r2
-# CHECK-NEXT: 1.00   mla	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   mls	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   movs	r0, #1
-# CHECK-NEXT: 1.00   mov.w	r0, #1
-# CHECK-NEXT: 1.00   movs.w	r0, #1
-# CHECK-NEXT: 1.00   movw	r0, #1
-# CHECK-NEXT: 1.00   mov	r0, r1
-# CHECK-NEXT: 1.00   mov.w	r0, r1
-# CHECK-NEXT: 1.00   movs.w	r0, r1
-# CHECK-NEXT: 1.00   movt	r0, #1
-# CHECK-NEXT: 1.00   mrs	r0, apsr
-# CHECK-NEXT: 1.00   msr	apsr_nzcvq, r0
-# CHECK-NEXT: 1.00   muls	r1, r2, r1
-# CHECK-NEXT: 1.00   mul	r0, r1, r2
-# CHECK-NEXT: 1.00   mvn	r0, #1
-# CHECK-NEXT: 1.00   mvns	r0, #1
-# CHECK-NEXT: 1.00   mvns	r0, r1
-# CHECK-NEXT: 1.00   mvn.w	r0, r1
-# CHECK-NEXT: 1.00   mvns.w	r0, r1
-# CHECK-NEXT: 1.00   mvn.w	r0, r1, lsl #1
-# CHECK-NEXT: 1.00   mvns.w	r0, r1, lsl #1
-# CHECK-NEXT: 1.00   nop
-# CHECK-NEXT: 1.00   orn	r0, r1, #1
-# CHECK-NEXT: 1.00   orns	r0, r1, #1
-# CHECK-NEXT: 1.00   orn	r0, r1, r2
-# CHECK-NEXT: 1.00   orns	r0, r1, r2
-# CHECK-NEXT: 1.00   orn	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   orns	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   orr	r0, r1, #1
-# CHECK-NEXT: 1.00   orrs	r0, r1, #1
-# CHECK-NEXT: 1.00   orrs	r0, r1
-# CHECK-NEXT: 1.00   orr.w	r0, r1, r2
-# CHECK-NEXT: 1.00   orrs.w	r0, r1, r2
-# CHECK-NEXT: 1.00   orr.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   orrs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   pkhbt	r0, r1, r2
-# CHECK-NEXT: 1.00   pkhbt	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   pkhbt	r0, r2, r1
-# CHECK-NEXT: 1.00   pkhtb	r0, r1, r2, asr #1
-# CHECK-NEXT: 2.00   pop	{r0}
-# CHECK-NEXT: 3.00   pop.w	{r0, r1}
-# CHECK-NEXT: 1.00   ldr	r0, [sp], #4
-# CHECK-NEXT: 1.00   pssbb
-# CHECK-NEXT: 2.00   push	{r0}
-# CHECK-NEXT: 3.00   push.w	{r0, r1}
-# CHECK-NEXT: 1.00   str	r0, [sp, #-4]!
-# CHECK-NEXT: 1.00   qadd	r0, r1, r2
-# CHECK-NEXT: 1.00   qadd16	r0, r1, r2
-# CHECK-NEXT: 1.00   qadd8	r0, r1, r2
-# CHECK-NEXT: 1.00   qasx	r0, r1, r2
-# CHECK-NEXT: 1.00   qdadd	r0, r1, r2
-# CHECK-NEXT: 1.00   qdsub	r0, r1, r2
-# CHECK-NEXT: 1.00   qsax	r0, r1, r2
-# CHECK-NEXT: 1.00   qsub	r0, r1, r2
-# CHECK-NEXT: 1.00   qsub16	r0, r1, r2
-# CHECK-NEXT: 1.00   qsub8	r0, r1, r2
-# CHECK-NEXT: 1.00   rbit	r0, r1
-# CHECK-NEXT: 1.00   rev	r0, r1
-# CHECK-NEXT: 1.00   rev.w	r0, r1
-# CHECK-NEXT: 1.00   rev16	r0, r1
-# CHECK-NEXT: 1.00   rev16.w	r0, r1
-# CHECK-NEXT: 1.00   revsh	r0, r1
-# CHECK-NEXT: 1.00   revsh.w	r0, r1
-# CHECK-NEXT: 1.00   ror.w	r0, r1, #1
-# CHECK-NEXT: 1.00   rors.w	r0, r1, #1
-# CHECK-NEXT: 1.00   rors	r0, r1
-# CHECK-NEXT: 1.00   ror.w	r0, r1, r2
-# CHECK-NEXT: 1.00   rors.w	r0, r1, r2
-# CHECK-NEXT: 1.00   rrx	r0, r1
-# CHECK-NEXT: 1.00   rrxs	r0, r1
-# CHECK-NEXT: 1.00   rsbs	r0, r1, #0
-# CHECK-NEXT: 1.00   rsb.w	r0, r1, #1
-# CHECK-NEXT: 1.00   rsbs.w	r0, r1, #1
-# CHECK-NEXT: 1.00   rsb	r0, r1, r2
-# CHECK-NEXT: 1.00   rsbs	r0, r1, r2
-# CHECK-NEXT: 1.00   rsb	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   rsbs	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   sadd16	r0, r1, r2
-# CHECK-NEXT: 1.00   sadd8	r0, r1, r2
-# CHECK-NEXT: 1.00   sasx	r0, r1, r2
-# CHECK-NEXT: 1.00   sbc	r0, r1, #1
-# CHECK-NEXT: 1.00   sbcs	r0, r1, #1
-# CHECK-NEXT: 1.00   sbcs	r0, r1
-# CHECK-NEXT: 1.00   sbc.w	r0, r1, r2
-# CHECK-NEXT: 1.00   sbcs.w	r0, r1, r2
-# CHECK-NEXT: 1.00   sbc.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   sbcs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   sbfx	r0, r1, #1, #2
-# CHECK-NEXT: 1.00   sdiv	r0, r1, r2
-# CHECK-NEXT: 1.00   sel	r0, r1, r2
-# CHECK-NEXT: 1.00   sev
-# CHECK-NEXT: 1.00   shadd16	r0, r1, r2
-# CHECK-NEXT: 1.00   shadd8	r0, r1, r2
-# CHECK-NEXT: 1.00   shasx	r0, r1, r2
-# CHECK-NEXT: 1.00   shsax	r0, r1, r2
-# CHECK-NEXT: 1.00   shsub16	r0, r1, r2
-# CHECK-NEXT: 1.00   shsub8	r0, r1, r2
-# CHECK-NEXT: 1.00   smlabb	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlabt	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlatb	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlatt	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlad	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smladx	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlal	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlalbb	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlalbt	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlaltb	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlaltt	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlald	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlaldx	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlawb	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlawt	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlsd	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlsdx	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlsld	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smlsldx	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smmla	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smmlar	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smmls	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smmlsr	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smmul	r0, r1, r2
-# CHECK-NEXT: 1.00   smmulr	r0, r1, r2
-# CHECK-NEXT: 1.00   smuad	r0, r1, r2
-# CHECK-NEXT: 1.00   smuadx	r0, r1, r2
-# CHECK-NEXT: 1.00   smulbb	r0, r1, r2
-# CHECK-NEXT: 1.00   smulbt	r0, r1, r2
-# CHECK-NEXT: 1.00   smultb	r0, r1, r2
-# CHECK-NEXT: 1.00   smultt	r0, r1, r2
-# CHECK-NEXT: 2.00   smull	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   smulwb	r0, r1, r2
-# CHECK-NEXT: 1.00   smulwt	r0, r1, r2
-# CHECK-NEXT: 1.00   smusd	r0, r1, r2
-# CHECK-NEXT: 1.00   smusdx	r0, r1, r2
-# CHECK-NEXT: 1.00   ssat	r0, #1, r2
-# CHECK-NEXT: 1.00   ssat	r0, #1, r2, lsl #1
-# CHECK-NEXT: 1.00   ssat16	r0, #1, r1
-# CHECK-NEXT: 1.00   ssax	r0, r1, r2
-# CHECK-NEXT: 1.00   ssbb
-# CHECK-NEXT: 1.00   ssub16	r0, r1, r2
-# CHECK-NEXT: 1.00   ssub8	r0, r1, r2
-# CHECK-NEXT: 2.00   stm	r0!, {r1}
-# CHECK-NEXT: 2.00   stm.w	r0, {r1}
-# CHECK-NEXT: 2.00   stm.w	r0!, {r1}
-# CHECK-NEXT: 2.00   stmdb	r0, {r1}
-# CHECK-NEXT: 1.00   str	r1, [r0, #-4]!
-# CHECK-NEXT: 1.00   str	r0, [r1]
-# CHECK-NEXT: 1.00   str	r0, [r1, #4]
-# CHECK-NEXT: 1.00   str	r0, [sp, #4]
-# CHECK-NEXT: 1.00   str.w	r0, [r1, #1]
-# CHECK-NEXT: 1.00   str	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   str	r0, [r1], #1
-# CHECK-NEXT: 1.00   str	r0, [r1, r2]
-# CHECK-NEXT: 1.00   str.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   str.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   strb	r0, [r1]
-# CHECK-NEXT: 1.00   strb	r0, [r1, #1]
-# CHECK-NEXT: 1.00   strb.w	r0, [r1, #1]
-# CHECK-NEXT: 1.00   strb	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   strb	r0, [r1], #1
-# CHECK-NEXT: 1.00   strb	r0, [r1, #1]!
-# CHECK-NEXT: 1.00   strb	r0, [r1, r2]
-# CHECK-NEXT: 1.00   strb.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   strb.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   strbt	r0, [r1, #1]
-# CHECK-NEXT: 1.00   strd	r0, r1, [r2, #4]
-# CHECK-NEXT: 1.00   strd	r0, r1, [r2], #4
-# CHECK-NEXT: 1.00   strd	r0, r1, [r2, #4]!
-# CHECK-NEXT: 1.00   strex	r0, r1, [r2]
-# CHECK-NEXT: 1.00   strex	r0, r1, [r2, #4]
-# CHECK-NEXT: 1.00   strexb	r0, r1, [r2]
-# CHECK-NEXT: 1.00   strexh	r0, r1, [r2]
-# CHECK-NEXT: 1.00   strh	r0, [r1]
-# CHECK-NEXT: 1.00   strh	r0, [r1, #2]
-# CHECK-NEXT: 1.00   strh.w	r0, [r1, #2]
-# CHECK-NEXT: 1.00   strh	r0, [r1, #-1]
-# CHECK-NEXT: 1.00   strh	r0, [r1], #1
-# CHECK-NEXT: 1.00   strh	r0, [r1, #1]!
-# CHECK-NEXT: 1.00   strh	r0, [r1, r2]
-# CHECK-NEXT: 1.00   strh.w	r0, [r1, r2]
-# CHECK-NEXT: 1.00   strh.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT: 1.00   strht	r0, [r1, #1]
-# CHECK-NEXT: 1.00   strt	r0, [r1, #1]
-# CHECK-NEXT: 1.00   sub	sp, #4
-# CHECK-NEXT: 1.00   sub.w	r0, sp, #1
-# CHECK-NEXT: 1.00   subs.w	r0, sp, #1
-# CHECK-NEXT: 1.00   subw	r0, sp, #1
-# CHECK-NEXT: 1.00   sub.w	r0, sp, r1
-# CHECK-NEXT: 1.00   subs.w	r0, sp, r1
-# CHECK-NEXT: 1.00   sub.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 1.00   subs.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 1.00   subs	r0, r1, #1
-# CHECK-NEXT: 1.00   subs	r0, #1
-# CHECK-NEXT: 1.00   sub.w	r0, r1, #1
-# CHECK-NEXT: 1.00   subs.w	r0, r1, #1
-# CHECK-NEXT: 1.00   subw	r0, r1, #1
-# CHECK-NEXT: 1.00   subs	r0, r1, r2
-# CHECK-NEXT: 1.00   sub.w	r0, r1, r2
-# CHECK-NEXT: 1.00   subs.w	r0, r1, r2
-# CHECK-NEXT: 1.00   sub.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   subs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 1.00   sxtab	r0, r1, r2
-# CHECK-NEXT: 1.00   sxtab	r0, r1, r2, ror #8
-# CHECK-NEXT: 1.00   sxtab16	r0, r1, r2
-# CHECK-NEXT: 1.00   sxtab16	r0, r1, r2, ror #8
-# CHECK-NEXT: 1.00   sxtah	r0, r1, r2
-# CHECK-NEXT: 1.00   sxtah	r0, r1, r2, ror #8
-# CHECK-NEXT: 1.00   sxtb	r0, r1
-# CHECK-NEXT: 1.00   sxtb.w	r0, r1
-# CHECK-NEXT: 1.00   sxtb.w	r0, r1, ror #8
-# CHECK-NEXT: 1.00   sxtb16	r0, r1
-# CHECK-NEXT: 1.00   sxtb16	r0, r1, ror #8
-# CHECK-NEXT: 1.00   sxth	r0, r1
-# CHECK-NEXT: 1.00   sxth.w	r0, r1
-# CHECK-NEXT: 1.00   sxth.w	r0, r1, ror #8
-# CHECK-NEXT: 1.00   tbb	[r0, r1]
-# CHECK-NEXT: 1.00   tbh	[r0, r1, lsl #1]
-# CHECK-NEXT: 1.00   teq.w	r0, #1
-# CHECK-NEXT: 1.00   teq.w	r0, r1
-# CHECK-NEXT: 1.00   teq.w	r0, r1, lsl #1
-# CHECK-NEXT: 1.00   tst.w	r0, #1
-# CHECK-NEXT: 1.00   tst	r0, r1
-# CHECK-NEXT: 1.00   tst.w	r0, r1
-# CHECK-NEXT: 1.00   tst.w	r0, r1, lsl #1
-# CHECK-NEXT: 1.00   uadd16	r0, r1, r2
-# CHECK-NEXT: 1.00   uadd8	r0, r1, r2
-# CHECK-NEXT: 1.00   uasx	r0, r1, r2
-# CHECK-NEXT: 1.00   ubfx	r0, r1, #1, #2
-# CHECK-NEXT: 1.00   udiv	r0, r1, r2
-# CHECK-NEXT: 1.00   uhadd16	r0, r1, r2
-# CHECK-NEXT: 1.00   uhadd8	r0, r1, r2
-# CHECK-NEXT: 1.00   uhasx	r0, r1, r2
-# CHECK-NEXT: 1.00   uhsax	r0, r1, r2
-# CHECK-NEXT: 1.00   uhsub16	r0, r1, r2
-# CHECK-NEXT: 1.00   uhsub8	r0, r1, r2
-# CHECK-NEXT: 2.00   umaal	r0, r1, r2, r3
-# CHECK-NEXT: 2.00   umlal	r0, r1, r2, r3
-# CHECK-NEXT: 2.00   umull	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   uqadd16	r0, r1, r2
-# CHECK-NEXT: 1.00   uqadd8	r0, r1, r2
-# CHECK-NEXT: 1.00   uqasx	r0, r1, r2
-# CHECK-NEXT: 1.00   uqsax	r0, r1, r2
-# CHECK-NEXT: 1.00   uqsub16	r0, r1, r2
-# CHECK-NEXT: 1.00   uqsub8	r0, r1, r2
-# CHECK-NEXT: 1.00   usad8	r0, r1, r2
-# CHECK-NEXT: 1.00   usada8	r0, r1, r2, r3
-# CHECK-NEXT: 1.00   usat	r0, #1, r1
-# CHECK-NEXT: 1.00   usat	r0, #1, r1, lsl #1
-# CHECK-NEXT: 1.00   usat16	r0, #1, r1
-# CHECK-NEXT: 1.00   usax	r0, r1, r2
-# CHECK-NEXT: 1.00   usub16	r0, r1, r2
-# CHECK-NEXT: 1.00   usub8	r0, r1, r2
-# CHECK-NEXT: 1.00   uxtab	r0, r1, r2
-# CHECK-NEXT: 1.00   uxtab	r0, r1, r2, ror #8
-# CHECK-NEXT: 1.00   uxtab16	r0, r1, r2
-# CHECK-NEXT: 1.00   uxtab16	r0, r1, r2, ror #8
-# CHECK-NEXT: 1.00   uxtah	r0, r1, r2
-# CHECK-NEXT: 1.00   uxtah	r0, r1, r2, ror #8
-# CHECK-NEXT: 1.00   uxtb	r0, r1
-# CHECK-NEXT: 1.00   uxtb.w	r0, r1
-# CHECK-NEXT: 1.00   uxtb.w	r0, r1, ror #8
-# CHECK-NEXT: 1.00   uxtb16	r0, r1
-# CHECK-NEXT: 1.00   uxtb16	r0, r1, ror #8
-# CHECK-NEXT: 1.00   uxth	r0, r1
-# CHECK-NEXT: 1.00   uxth.w	r0, r1
-# CHECK-NEXT: 1.00   uxth.w	r0, r1, ror #8
-# CHECK-NEXT: 1.00   wfe
-# CHECK-NEXT: 1.00   wfi
-# CHECK-NEXT: 1.00   yield
+# CHECK-NEXT: [0]    [1]    [2]    Instructions:
+# CHECK-NEXT: 1.00   1.00   1.00   adc	r0, r1, #0
+# CHECK-NEXT: 1.00   1.00   1.00   adcs	r0, r1, #0
+# CHECK-NEXT: 1.00   1.00   1.00   adcs	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   adc.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   adcs.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   adc.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   adcs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	r0, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	sp, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	r0, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   adds.w	r0, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   addw	r0, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   add	r0, sp, r0
+# CHECK-NEXT: 1.00   1.00   1.00   add	sp, r1
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	r0, sp, r1
+# CHECK-NEXT: 1.00   1.00   1.00   adds.w	r0, sp, r1
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   adds.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   adds	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   adds	r0, #42
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   adds.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   addw	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   adds	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   add	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   adds.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   add.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   adds.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   adr.w	r0, #-6
+# CHECK-NEXT: 1.00   1.00   1.00   adr.w	r8, #-6
+# CHECK-NEXT: 1.00   1.00   1.00   adr.w	r0, #-6
+# CHECK-NEXT: 1.00   1.00   1.00   and	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   ands	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   ands	r1, r0
+# CHECK-NEXT: 1.00   1.00   1.00   and.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   ands.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   and.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   ands.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   asrs	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   asr.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   asrs.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   asrs	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   asr.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   asrs.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   bfc	r0, #1, #2
+# CHECK-NEXT: 1.00   1.00   1.00   bfi	r0, r1, #1, #2
+# CHECK-NEXT: 1.00   1.00   1.00   bic	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   bics	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   bics	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   bic.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   bics.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   bic.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   bics.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   bkpt	#1
+# CHECK-NEXT: 1.00   1.00   1.00   clrex
+# CHECK-NEXT: 1.00   1.00   1.00   clz	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   cmn.w	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   cmn	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   cmn.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   cmn.w	r0, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   cmp	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   cmp.w	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   cmp	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   cmp	r0, r10
+# CHECK-NEXT: 1.00   1.00   1.00   cmp.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   cmp.w	r0, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   dmb	sy
+# CHECK-NEXT: 1.00   1.00   1.00   dsb	sy
+# CHECK-NEXT: 1.00   1.00   1.00   eor	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   eors	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   eors	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   eor.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   eors.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   eor.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   eors.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   isb	sy
+# CHECK-NEXT: 2.00    -      -     ldm	r0!, {r1}
+# CHECK-NEXT: 2.00    -      -     ldm.w	r0, {r1}
+# CHECK-NEXT: 2.00    -      -     ldm.w	r0, {r1}
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r1, [r0], #4
+# CHECK-NEXT: 2.00    -      -     ldmdb	r0, {r1}
+# CHECK-NEXT: 2.00    -      -     ldmdb	r0!, {r1}
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [r1, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [sp, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr.w	r0, [r1, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [r1, #-1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [r1], #1
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [r1, #1]!
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [pc, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr.w	r0, [pc, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, next
+# CHECK-NEXT: 1.00   1.00   1.00   ldr.w	r0, next
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr.w	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldr.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb.w	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb	r0, [r1, #-1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb	r0, [r1], #1
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb	r0, [r1, #1]!
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb.w	r0, [pc, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb.w	r0, next
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb.w	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrb.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrbt	r0, [r1, #1]
+# CHECK-NEXT: 3.00    -      -     ldrd	r0, r2, [r1]
+# CHECK-NEXT: 3.00    -      -     ldrd	r0, r2, [r1, #-4]
+# CHECK-NEXT: 3.00    -      -     ldrd	r0, r2, [r1], #4
+# CHECK-NEXT: 3.00    -      -     ldrd	r0, r2, [r1, #4]!
+# CHECK-NEXT: 3.00    -      -     ldrd	r0, r2, next
+# CHECK-NEXT: 1.00   1.00   1.00   ldrex	r0, [r1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrex	r0, [r1, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrexb	r0, [r1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrexh	r0, [r1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh	r0, [r1, #2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh.w	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh	r0, [r1, #-1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh	r0, [r1], #1
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh	r0, [r1, #1]!
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh.w	r0, [pc, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh.w	r0, next
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh.w	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrh.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrht	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb.w	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb	r0, [r1, #-1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb	r0, [r1], #1
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb	r0, [r1, #1]!
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb.w	r0, [pc, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb.w	r0, next
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb.w	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsb.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsbt	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh.w	r0, [r1, #2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh	r0, [r1, #-1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh	r0, [r1], #1
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh	r0, [r1, #1]!
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh.w	r0, [pc, #4]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh.w	r0, next
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh.w	r0, [r1, r2]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsh.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrsht	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   ldrt	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   lsls	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   lsl.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   lsls.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   lsls	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   lsl.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   lsls.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   lsrs	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   lsr.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   lsrs.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   lsrs	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   lsr.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   lsrs.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   mla	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   mls	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   movs	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   mov.w	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   movs.w	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   movw	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   mov	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   mov.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   movs.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   movt	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   mrs	r0, apsr
+# CHECK-NEXT: 1.00   1.00   1.00   msr	apsr_nzcvq, r0
+# CHECK-NEXT: 1.00   1.00   1.00   muls	r1, r2, r1
+# CHECK-NEXT: 1.00   1.00   1.00   mul	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   mvn	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   mvns	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   mvns	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   mvn.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   mvns.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   mvn.w	r0, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   mvns.w	r0, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   nop
+# CHECK-NEXT: 1.00   1.00   1.00   orn	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   orns	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   orn	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   orns	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   orn	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   orns	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   orr	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   orrs	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   orrs	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   orr.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   orrs.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   orr.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   orrs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   pkhbt	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   pkhbt	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   pkhbt	r0, r2, r1
+# CHECK-NEXT: 1.00   1.00   1.00   pkhtb	r0, r1, r2, asr #1
+# CHECK-NEXT: 2.00    -      -     pop	{r0}
+# CHECK-NEXT: 3.00    -      -     pop.w	{r0, r1}
+# CHECK-NEXT: 1.00   1.00   1.00   ldr	r0, [sp], #4
+# CHECK-NEXT: 1.00   1.00   1.00   pssbb
+# CHECK-NEXT: 2.00    -      -     push	{r0}
+# CHECK-NEXT: 3.00    -      -     push.w	{r0, r1}
+# CHECK-NEXT: 1.00    -      -     str	r0, [sp, #-4]!
+# CHECK-NEXT: 1.00   1.00   1.00   qadd	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qadd16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qadd8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qasx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qdadd	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qdsub	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qsax	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qsub	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qsub16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   qsub8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   rbit	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   rev	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   rev.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   rev16	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   rev16.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   revsh	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   revsh.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   ror.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   rors.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   rors	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   ror.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   rors.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   rrx	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   rrxs	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   rsbs	r0, r1, #0
+# CHECK-NEXT: 1.00   1.00   1.00   rsb.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   rsbs.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   rsb	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   rsbs	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   rsb	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   rsbs	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   sadd16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sadd8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sasx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sbc	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   sbcs	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   sbcs	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   sbc.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sbcs.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sbc.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   sbcs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   sbfx	r0, r1, #1, #2
+# CHECK-NEXT: 1.00   1.00   1.00   sdiv	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sel	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sev
+# CHECK-NEXT: 1.00   1.00   1.00   shadd16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   shadd8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   shasx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   shsax	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   shsub16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   shsub8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smlabb	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlabt	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlatb	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlatt	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlad	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smladx	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlal	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlalbb	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlalbt	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlaltb	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlaltt	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlald	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlaldx	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlawb	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlawt	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlsd	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlsdx	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlsld	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smlsldx	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smmla	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smmlar	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smmls	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smmlsr	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smmul	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smmulr	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smuad	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smuadx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smulbb	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smulbt	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smultb	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smultt	r0, r1, r2
+# CHECK-NEXT: 2.00   2.00   2.00   smull	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smulwb	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smulwt	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smusd	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   smusdx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   ssat	r0, #1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   ssat	r0, #1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   ssat16	r0, #1, r1
+# CHECK-NEXT: 1.00   1.00   1.00   ssax	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   ssbb
+# CHECK-NEXT: 1.00   1.00   1.00   ssub16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   ssub8	r0, r1, r2
+# CHECK-NEXT: 2.00    -      -     stm	r0!, {r1}
+# CHECK-NEXT: 2.00    -      -     stm.w	r0, {r1}
+# CHECK-NEXT: 2.00    -      -     stm.w	r0!, {r1}
+# CHECK-NEXT: 2.00    -      -     stmdb	r0, {r1}
+# CHECK-NEXT: 1.00    -      -     str	r1, [r0, #-4]!
+# CHECK-NEXT: 1.00    -      -     str	r0, [r1]
+# CHECK-NEXT: 1.00    -      -     str	r0, [r1, #4]
+# CHECK-NEXT: 1.00    -      -     str	r0, [sp, #4]
+# CHECK-NEXT: 1.00    -      -     str.w	r0, [r1, #1]
+# CHECK-NEXT: 1.00    -      -     str	r0, [r1, #-1]
+# CHECK-NEXT: 1.00    -      -     str	r0, [r1], #1
+# CHECK-NEXT: 2.00    -      -     str	r0, [r1, r2]
+# CHECK-NEXT: 2.00    -      -     str.w	r0, [r1, r2]
+# CHECK-NEXT: 2.00    -      -     str.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00    -      -     strb	r0, [r1]
+# CHECK-NEXT: 1.00    -      -     strb	r0, [r1, #1]
+# CHECK-NEXT: 1.00    -      -     strb.w	r0, [r1, #1]
+# CHECK-NEXT: 1.00    -      -     strb	r0, [r1, #-1]
+# CHECK-NEXT: 1.00    -      -     strb	r0, [r1], #1
+# CHECK-NEXT: 1.00    -      -     strb	r0, [r1, #1]!
+# CHECK-NEXT: 2.00    -      -     strb	r0, [r1, r2]
+# CHECK-NEXT: 2.00    -      -     strb.w	r0, [r1, r2]
+# CHECK-NEXT: 2.00    -      -     strb.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00    -      -     strbt	r0, [r1, #1]
+# CHECK-NEXT: 3.00    -      -     strd	r0, r1, [r2, #4]
+# CHECK-NEXT: 3.00    -      -     strd	r0, r1, [r2], #4
+# CHECK-NEXT: 3.00    -      -     strd	r0, r1, [r2, #4]!
+# CHECK-NEXT: 1.00    -      -     strex	r0, r1, [r2]
+# CHECK-NEXT: 1.00    -      -     strex	r0, r1, [r2, #4]
+# CHECK-NEXT: 1.00    -      -     strexb	r0, r1, [r2]
+# CHECK-NEXT: 1.00    -      -     strexh	r0, r1, [r2]
+# CHECK-NEXT: 1.00    -      -     strh	r0, [r1]
+# CHECK-NEXT: 1.00    -      -     strh	r0, [r1, #2]
+# CHECK-NEXT: 1.00    -      -     strh.w	r0, [r1, #2]
+# CHECK-NEXT: 1.00    -      -     strh	r0, [r1, #-1]
+# CHECK-NEXT: 1.00    -      -     strh	r0, [r1], #1
+# CHECK-NEXT: 1.00    -      -     strh	r0, [r1, #1]!
+# CHECK-NEXT: 2.00    -      -     strh	r0, [r1, r2]
+# CHECK-NEXT: 2.00    -      -     strh.w	r0, [r1, r2]
+# CHECK-NEXT: 2.00    -      -     strh.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT: 1.00    -      -     strht	r0, [r1, #1]
+# CHECK-NEXT: 1.00    -      -     strt	r0, [r1, #1]
+# CHECK-NEXT: 1.00   1.00   1.00   sub	sp, #4
+# CHECK-NEXT: 1.00   1.00   1.00   sub.w	r0, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   subs.w	r0, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   subw	r0, sp, #1
+# CHECK-NEXT: 1.00   1.00   1.00   sub.w	r0, sp, r1
+# CHECK-NEXT: 1.00   1.00   1.00   subs.w	r0, sp, r1
+# CHECK-NEXT: 1.00   1.00   1.00   sub.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   subs.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   subs	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   subs	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   sub.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   subs.w	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   subw	r0, r1, #1
+# CHECK-NEXT: 1.00   1.00   1.00   subs	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sub.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   subs.w	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sub.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   subs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   sxtab	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sxtab	r0, r1, r2, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   sxtab16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sxtab16	r0, r1, r2, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   sxtah	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   sxtah	r0, r1, r2, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   sxtb	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   sxtb.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   sxtb.w	r0, r1, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   sxtb16	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   sxtb16	r0, r1, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   sxth	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   sxth.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   sxth.w	r0, r1, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   tbb	[r0, r1]
+# CHECK-NEXT: 1.00   1.00   1.00   tbh	[r0, r1, lsl #1]
+# CHECK-NEXT: 1.00   1.00   1.00   teq.w	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   teq.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   teq.w	r0, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   tst.w	r0, #1
+# CHECK-NEXT: 1.00   1.00   1.00   tst	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   tst.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   tst.w	r0, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   uadd16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uadd8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uasx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   ubfx	r0, r1, #1, #2
+# CHECK-NEXT: 1.00   1.00   1.00   udiv	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uhadd16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uhadd8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uhasx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uhsax	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uhsub16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uhsub8	r0, r1, r2
+# CHECK-NEXT: 2.00   2.00   2.00   umaal	r0, r1, r2, r3
+# CHECK-NEXT: 2.00   2.00   2.00   umlal	r0, r1, r2, r3
+# CHECK-NEXT: 2.00   2.00   2.00   umull	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   uqadd16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uqadd8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uqasx	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uqsax	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uqsub16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uqsub8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   usad8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   usada8	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   usat	r0, #1, r1
+# CHECK-NEXT: 1.00   1.00   1.00   usat	r0, #1, r1, lsl #1
+# CHECK-NEXT: 1.00   1.00   1.00   usat16	r0, #1, r1
+# CHECK-NEXT: 1.00   1.00   1.00   usax	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   usub16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   usub8	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uxtab	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uxtab	r0, r1, r2, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   uxtab16	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uxtab16	r0, r1, r2, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   uxtah	r0, r1, r2
+# CHECK-NEXT: 1.00   1.00   1.00   uxtah	r0, r1, r2, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   uxtb	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   uxtb.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   uxtb.w	r0, r1, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   uxtb16	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   uxtb16	r0, r1, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   uxth	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   uxth.w	r0, r1
+# CHECK-NEXT: 1.00   1.00   1.00   uxth.w	r0, r1, ror #8
+# CHECK-NEXT: 1.00   1.00   1.00   wfe
+# CHECK-NEXT: 1.00   1.00   1.00   wfi
+# CHECK-NEXT: 1.00   1.00   1.00   yield
