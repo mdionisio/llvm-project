@@ -62,11 +62,7 @@ class M4UnitL1I<dag instr> : InstRW<[M4UnitL1_wr], instr>;
 class M4UnitL2I<dag instr> : InstRW<[M4UnitL2_wr], instr>;
 
 
-// MAC's and DIV all get a higher latency of 2
-def : M4UnitL2<WriteMAC32>;
-def : M4UnitL2<WriteMAC64Hi>;
-def : M4UnitL2<WriteMAC64Lo>;
-def : M4UnitL2<WriteMAC16>;
+// DIV gets a higher latency of 2
 def : M4UnitL2<WriteDIV>;
 
 
@@ -162,7 +158,8 @@ def : InstRW<[M4WriteLSM2, M4ReadAddr], (instregex "VLDRD$")>;
 def : InstRW<[M4WriteLSM2, M4ReadStData, M4ReadAddr], (instregex "VSTRD$")>;
 
 
-// Everything else has a Latency of 1
+// Everything else has a Latency of 1, including all the multiplies and the
+// multiply-accumulates, with 64-bit results too
 
 def : M4UnitL1<WriteALU>;
 def : M4UnitL1<WriteALUsi>;
@@ -175,15 +172,19 @@ def : M4UnitL1<WriteCMPsi>;
 def : M4UnitL1<WriteCMPsr>;
 def : M4UnitL1<WriteCMP>;
 def : M4UnitL1<WriteMUL32>;
-def : M4UnitL1<WriteMUL64Hi>;
 def : M4UnitL1<WriteMUL64Lo>;
 def : M4UnitL1<WriteMUL16>;
+def : M4UnitL1<WriteMAC32>;
+def : M4UnitL1<WriteMAC64Lo>;
+def : M4UnitL1<WriteMAC16>;
+def : WriteRes<WriteMUL64Hi, []> { let NumMicroOps = 0; }
+def : WriteRes<WriteMAC64Hi, []> { let NumMicroOps = 0; }
 def : M4UnitL1<WriteNoop>;
 def : M4UnitL1I<(instregex "(t|t2)MOV")>;
 def : M4UnitL1I<(instrs COPY)>;
 def : M4UnitL1I<(instregex "t2IT", "t2MSR", "t2MRS")>;
 def : M4UnitL1I<(instregex "t2CLREX")>;
-def : M4UnitL1I<(instregex "t2SEL", "t2USAD8", "t2SML[AS]",
+def : M4UnitL1I<(instregex "t2SEL", "t2USAD8", "t2SML[AS]DX?$",
     "t2(S|Q|SH|U|UQ|UH|QD)(ADD|ASX|SAX|SUB)", "t2USADA8", "(t|t2)REV")>;
 
 // These instructions are not of much interest to scheduling as they will not
