@@ -143,9 +143,12 @@ ScheduleHazardRecognizer *ARMBaseInstrInfo::CreateTargetMIHazardRecognizer(
   // track VRegLiveness.
   // Cortex-M7: TRM indicates that there is a single ITCM bank and two DTCM
   //            banks banked on bit 2.  Assume that TCMs are in use.
-  if (Subtarget.isCortexM7() && !DAG->hasVRegLiveness())
+  if (Subtarget.isCortexM7() && !DAG->hasVRegLiveness()) {
     MHR->AddHazardRecognizer(
         std::make_unique<ARMBankConflictHazardRecognizer>(DAG, 0x4, true));
+    MHR->AddHazardRecognizer(
+        std::make_unique<ARMM7FPMACHazardRecognizer>(*DAG));
+  }
 
   // Not inserting ARMHazardRecognizerFPMLx because that would change
   // legacy behavior

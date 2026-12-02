@@ -9,6 +9,7 @@
 #include "ARMHazardRecognizer.h"
 #include "ARMBaseInstrInfo.h"
 #include "ARMSubtarget.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/Analysis/ValueTracking.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineInstr.h"
@@ -266,3 +267,99 @@ void ARMBankConflictHazardRecognizer::EmitInstruction(SUnit *SU) {
 void ARMBankConflictHazardRecognizer::AdvanceCycle() { Accesses.clear(); }
 
 void ARMBankConflictHazardRecognizer::RecedeCycle() { Accesses.clear(); }
+
+///////// Cortex-M7 FP multiply-accumulates //////////////
+
+// Cycles from a single-precision multiply-accumulate to the first cycle in
+// which an FP instruction that has to wait for it can issue.
+static constexpr unsigned M7FPMACWait = 4;
+
+static bool isM7FPMAC(const MachineInstr &MI) {
+  switch (MI.getOpcode()) {
+  default:
+    return false;
+  case ARM::VMLAS:
+  case ARM::VMLSS:
+  case ARM::VNMLAS:
+  case ARM::VNMLSS:
+  case ARM::VFMAS:
+  case ARM::VFMSS:
+  case ARM::VFNMAS:
+  case ARM::VFNMSS:
+    return true;
+  }
+}
+
+// Return true if MI waits for the multiply-accumulates issued in the previous
+// cycles: loads, stores and moves of FP registers, additions, conversions,
+// comparisons, but not multiplications and divisions.
+static bool waitsForM7FPMAC(const MachineInstr &MI) {
+  if ((MI.getDesc().TSFlags & ARMII::DomainMask) == ARMII::DomainGeneral)
+    return false;
+  switch (MI.getOpcode()) {
+  default:
+    return !isM7FPMAC(MI);
+  case ARM::VMULS:
+  case ARM::VNMULS:
+  case ARM::VMULD:
+  case ARM::VNMULD:
+  case ARM::VDIVS:
+  case ARM::VDIVD:
+  case ARM::VSQRTS:
+  case ARM::VSQRTD:
+    return false;
+  }
+}
+
+// Return true if a multiply-accumulate that does not depend on SU is still to
+// be scheduled and can be ready in the next cycle, as far as we know.
+bool ARMM7FPMACHazardRecognizer::canScheduleMACBefore(const SUnit &SU) const {
+  SmallVector<const SUnit *, 8> MACs;
+  for (const SUnit &Other : DAG.SUnits)
+    if (!Other.isScheduled && isM7FPMAC(*Other.getInstr()) &&
+        (Other.NumPredsLeft || Other.TopReadyCycle <= Cycle + 1))
+      MACs.push_back(&Other);
+  if (MACs.empty())
+    return false;
+
+  SmallPtrSet<const SUnit *, 16> Dependent;
+  SmallVector<const SUnit *, 16> Worklist(1, &SU);
+  while (!Worklist.empty())
+    for (const SDep &Succ : Worklist.pop_back_val()->Succs)
+      if (!Succ.getSUnit()->isBoundaryNode() &&
+          Dependent.insert(Succ.getSUnit()).second)
+        Worklist.push_back(Succ.getSUnit());
+  return any_of(MACs, [&](const SUnit *MAC) { return !Dependent.count(MAC); });
+}
+
+ScheduleHazardRecognizer::HazardType
+ARMM7FPMACHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
+  // Only delay the instruction if a multiply-accumulate can go first. Otherwise
+  // nothing is gained, and the wait can overlap with the latency between two
+  // multiply-accumulates.
+  return Wait && waitsForM7FPMAC(*SU->getInstr()) && canScheduleMACBefore(*SU)
+             ? Hazard
+             : NoHazard;
+}
+
+void ARMM7FPMACHazardRecognizer::Reset() {
+  Cycle = Wait = 0;
+  IssuedMAC = false;
+}
+
+void ARMM7FPMACHazardRecognizer::EmitInstruction(SUnit *SU) {
+  IssuedMAC |= isM7FPMAC(*SU->getInstr());
+}
+
+void ARMM7FPMACHazardRecognizer::AdvanceCycle() {
+  ++Cycle;
+  if (IssuedMAC)
+    Wait = M7FPMACWait;
+  IssuedMAC = false;
+  if (Wait)
+    --Wait;
+}
+
+void ARMM7FPMACHazardRecognizer::RecedeCycle() {
+  llvm_unreachable("reverse ARM hazard checking unsupported");
+}
