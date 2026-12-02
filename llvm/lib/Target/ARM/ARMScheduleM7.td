@@ -84,9 +84,11 @@ let Latency = 2 in {
 }
 
 // Divisions.
-// These cannot be dual-issued with any instructions.
+// These cannot be dual-issued with any instructions.  They take 4 cycles plus
+// one every two bits of the quotient, up to 20.  Assume a 15-bit quotient, in
+// the middle of the range.
 def : WriteRes<WriteDIV, [M7UnitALU]> {
-  let Latency = 7;
+  let Latency = 12;
   let SingleIssue = 1;
 }
 
@@ -376,7 +378,7 @@ def : InstRW<[WriteMAC32, ReadMUL, ReadMUL, ReadMAC], (instregex "t2SML[AS]D")>;
 
 // Divides are special because they stall for their latency, and so look like a
 // single-cycle as far as scheduling opportunities go.  By putting WriteALU
-// first, we make the operand latency 1, but keep the instruction latency 7.
+// first, we make the operand latency 1, but keep the instruction latency 12.
 
 def : InstRW<[WriteALU, WriteDIV], (instregex "t2(S|U)DIV")>;
 
