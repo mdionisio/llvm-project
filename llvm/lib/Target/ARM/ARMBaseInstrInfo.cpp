@@ -515,6 +515,12 @@ bool ARMBaseInstrInfo::isCPSRDefined(const MachineInstr &MI) {
   return false;
 }
 
+unsigned ARMBaseInstrInfo::getNumRegsInList(const MachineInstr &MI) {
+  // The descriptor counts the register list as one operand, the last one. Skip
+  // the implicit operands that may follow the list.
+  return MI.getNumExplicitOperands() - MI.getDesc().getNumOperands() + 1;
+}
+
 static bool isEligibleForITBlock(const MachineInstr *MI) {
   switch (MI->getOpcode()) {
   default: return true;

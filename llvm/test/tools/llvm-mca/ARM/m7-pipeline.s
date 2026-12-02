@@ -128,37 +128,37 @@ vmla.f64 d1, d8, d9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      300
-# CHECK-NEXT: Total Cycles:      201
-# CHECK-NEXT: Total uOps:        300
+# CHECK-NEXT: Total Cycles:      501
+# CHECK-NEXT: Total uOps:        1000
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    1.49
-# CHECK-NEXT: IPC:               1.49
-# CHECK-NEXT: Block RThroughput: 1.5
+# CHECK-NEXT: uOps Per Cycle:    2.00
+# CHECK-NEXT: IPC:               0.60
+# CHECK-NEXT: Block RThroughput: 5.0
 
 # CHECK:      [1] Code Region - ldm-use
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
-# CHECK-NEXT: Total uOps:        200
+# CHECK-NEXT: Total Cycles:      501
+# CHECK-NEXT: Total uOps:        900
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 1.0
+# CHECK-NEXT: uOps Per Cycle:    1.80
+# CHECK-NEXT: IPC:               0.40
+# CHECK-NEXT: Block RThroughput: 4.5
 
 # CHECK:      [2] Code Region - memcpy
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      301
-# CHECK-NEXT: Total uOps:        200
+# CHECK-NEXT: Total Cycles:      901
+# CHECK-NEXT: Total uOps:        1600
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    0.66
-# CHECK-NEXT: IPC:               0.66
-# CHECK-NEXT: Block RThroughput: 1.0
+# CHECK-NEXT: uOps Per Cycle:    1.78
+# CHECK-NEXT: IPC:               0.22
+# CHECK-NEXT: Block RThroughput: 8.0
 
 # CHECK:      [3] Code Region - sdiv-alu
 

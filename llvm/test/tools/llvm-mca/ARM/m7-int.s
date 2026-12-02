@@ -514,12 +514,12 @@ yield
 # CHECK-NEXT:  1      2     1.00                        eor.w	r0, r1, r2, lsl #1
 # CHECK-NEXT:  1      2     1.00                        eors.w	r0, r1, r2, lsl #1
 # CHECK-NEXT:  1      3     0.50    *      *      U     isb	sy
-# CHECK-NEXT:  1      2     0.50    *                   ldm	r0!, {r1}
-# CHECK-NEXT:  1      2     0.50    *                   ldm.w	r0, {r1}
-# CHECK-NEXT:  1      2     0.50    *                   ldm.w	r0, {r1}
+# CHECK-NEXT:  2      2     0.50    *                   ldm	r0!, {r1}
+# CHECK-NEXT:  2      2     0.50    *                   ldm.w	r0, {r1}
+# CHECK-NEXT:  2      2     0.50    *                   ldm.w	r0, {r1}
 # CHECK-NEXT:  1      2     0.50    *                   ldr	r1, [r0], #4
-# CHECK-NEXT:  1      2     0.50    *                   ldmdb	r0, {r1}
-# CHECK-NEXT:  1      2     0.50    *                   ldmdb	r0!, {r1}
+# CHECK-NEXT:  2      2     0.50    *                   ldmdb	r0, {r1}
+# CHECK-NEXT:  2      2     0.50    *                   ldmdb	r0!, {r1}
 # CHECK-NEXT:  1      2     0.50    *                   ldr	r0, [r1, #4]
 # CHECK-NEXT:  1      2     0.50    *                   ldr	r0, [sp, #4]
 # CHECK-NEXT:  1      2     0.50    *                   ldr.w	r0, [r1, #4]
@@ -631,11 +631,11 @@ yield
 # CHECK-NEXT:  1      2     1.00                        pkhbt	r0, r1, r2, lsl #1
 # CHECK-NEXT:  1      2     1.00                        pkhbt	r0, r2, r1
 # CHECK-NEXT:  1      2     1.00                        pkhtb	r0, r1, r2, asr #1
-# CHECK-NEXT:  1      2     0.50    *             U     pop	{r0}
-# CHECK-NEXT:  1      2     0.50    *                   pop.w	{r0, r1}
+# CHECK-NEXT:  2      2     0.50    *             U     pop	{r0}
+# CHECK-NEXT:  2      2     0.50    *                   pop.w	{r0, r1}
 # CHECK-NEXT:  1      2     0.50    *                   ldr	r0, [sp], #4
-# CHECK-NEXT:  1      3     1.00           *      U     push	{r0}
-# CHECK-NEXT:  1      3     1.00           *            push.w	{r0, r1}
+# CHECK-NEXT:  2      3     1.00           *      U     push	{r0}
+# CHECK-NEXT:  2      3     1.00           *            push.w	{r0, r1}
 # CHECK-NEXT:  1      3     1.00           *            str	r0, [sp, #-4]!
 # CHECK-NEXT:  1      2     1.00                        qadd	r0, r1, r2
 # CHECK-NEXT:  1      2     1.00                        qadd16	r0, r1, r2
@@ -729,10 +729,10 @@ yield
 # CHECK-NEXT:  1      1     1.00    *      *      U     ssax	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00    *      *      U     ssub16	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00    *      *      U     ssub8	r0, r1, r2
-# CHECK-NEXT:  1      3     1.00           *            stm	r0!, {r1}
-# CHECK-NEXT:  1      3     1.00           *            stm.w	r0, {r1}
-# CHECK-NEXT:  1      3     1.00           *            stm.w	r0!, {r1}
-# CHECK-NEXT:  1      3     1.00           *            stmdb	r0, {r1}
+# CHECK-NEXT:  2      3     1.00           *            stm	r0!, {r1}
+# CHECK-NEXT:  2      3     1.00           *            stm.w	r0, {r1}
+# CHECK-NEXT:  2      3     1.00           *            stm.w	r0!, {r1}
+# CHECK-NEXT:  2      3     1.00           *            stmdb	r0, {r1}
 # CHECK-NEXT:  1      3     1.00           *            str	r1, [r0, #-4]!
 # CHECK-NEXT:  1      3     1.00           *            str	r0, [r1]
 # CHECK-NEXT:  1      3     1.00           *            str	r0, [r1, #4]

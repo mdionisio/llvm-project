@@ -178,6 +178,11 @@ bool ARM_MC::isCPSRDefined(const MCInst &MI, const MCInstrInfo *MCII) {
   return false;
 }
 
+unsigned ARM_MC::getNumRegsInList(const MCInst &MI, const MCInstrInfo *MCII) {
+  // The descriptor counts the register list as one operand, the last one.
+  return MI.getNumOperands() - MCII->get(MI.getOpcode()).getNumOperands() + 1;
+}
+
 uint64_t ARM_MC::evaluateBranchTarget(const MCInstrDesc &InstDesc,
                                       uint64_t Addr, int64_t Imm) {
   // For ARM instructions the PC offset is 8 bytes, for Thumb instructions it

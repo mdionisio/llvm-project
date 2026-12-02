@@ -7,27 +7,27 @@
 
 # M4-LABEL: ldm_stm:%bb.0
 # M4: t2LDMIA
-# M4: Latency            : 2
+# M4: Latency            : 4
 # M4: t2LDMIA
-# M4: Latency            : 2
+# M4: Latency            : 8
 # M4: t2STMIA_UPD
-# M4: Latency            : 1
+# M4: Latency            : 5
 # M4: VLDMDIA
-# M4: Latency            : 2
+# M4: Latency            : 7
 # M4: VSTMSIA
-# M4: Latency            : 1
+# M4: Latency            : 5
 
 # M7-LABEL: ldm_stm:%bb.0
 # M7: t2LDMIA
-# M7: Latency            : 1
+# M7: Latency            : 2
 # M7: t2LDMIA
-# M7: Latency            : 1
+# M7: Latency            : 4
 # M7: t2STMIA_UPD
-# M7: Latency            : 2
+# M7: Latency            : 3
 # M7: VLDMDIA
-# M7: Latency            : 1
+# M7: Latency            : 3
 # M7: VSTMSIA
-# M7: Latency            : 2
+# M7: Latency            : 3
 ---
 name:            ldm_stm
 tracksRegLiveness: true

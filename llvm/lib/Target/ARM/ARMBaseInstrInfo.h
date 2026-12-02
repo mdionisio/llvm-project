@@ -195,6 +195,12 @@ public:
   // CPSR defined in instruction
   static bool isCPSRDefined(const MachineInstr &MI);
 
+  /// Return the number of registers in the list of a load/store multiple.
+  static unsigned getNumRegsInList(const MachineInstr &MI);
+  template <unsigned N> static bool hasNumRegsInList(const MachineInstr &MI) {
+    return getNumRegsInList(MI) == N;
+  }
+
   /// GetInstSize - Returns the size of the specified MachineInstr.
   ///
   unsigned getInstSizeInBytes(const MachineInstr &MI) const override;
