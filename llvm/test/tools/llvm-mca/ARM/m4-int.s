@@ -613,8 +613,8 @@ yield
 # CHECK-NEXT:  1      1     1.00                        lsrs	r0, r1
 # CHECK-NEXT:  1      1     1.00                        lsr.w	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        lsrs.w	r0, r1, r2
-# CHECK-NEXT:  1      2     1.00                        mla	r0, r1, r2, r3
-# CHECK-NEXT:  1      2     1.00                        mls	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        mla	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        mls	r0, r1, r2, r3
 # CHECK-NEXT:  1      1     1.00                        movs	r0, #1
 # CHECK-NEXT:  1      1     1.00                        mov.w	r0, #1
 # CHECK-NEXT:  1      1     1.00                        movs.w	r0, #1
@@ -729,23 +729,23 @@ yield
 # CHECK-NEXT:  1      1     1.00                        smlsdx	r0, r1, r2, r3
 # CHECK-NEXT:  1      1     1.00                        smlsld	r0, r1, r2, r3
 # CHECK-NEXT:  1      1     1.00                        smlsldx	r0, r1, r2, r3
-# CHECK-NEXT:  1      2     1.00                        smmla	r0, r1, r2, r3
-# CHECK-NEXT:  1      2     1.00                        smmlar	r0, r1, r2, r3
-# CHECK-NEXT:  1      2     1.00                        smmls	r0, r1, r2, r3
-# CHECK-NEXT:  1      2     1.00                        smmlsr	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        smmla	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        smmlar	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        smmls	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        smmlsr	r0, r1, r2, r3
 # CHECK-NEXT:  1      1     1.00                        smmul	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        smmulr	r0, r1, r2
-# CHECK-NEXT:  1      2     1.00                        smuad	r0, r1, r2
-# CHECK-NEXT:  1      2     1.00                        smuadx	r0, r1, r2
+# CHECK-NEXT:  1      1     1.00                        smuad	r0, r1, r2
+# CHECK-NEXT:  1      1     1.00                        smuadx	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        smulbb	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        smulbt	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        smultb	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        smultt	r0, r1, r2
-# CHECK-NEXT:  2      1     2.00                        smull	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        smull	r0, r1, r2, r3
 # CHECK-NEXT:  1      1     1.00                        smulwb	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        smulwt	r0, r1, r2
-# CHECK-NEXT:  1      2     1.00                        smusd	r0, r1, r2
-# CHECK-NEXT:  1      2     1.00                        smusdx	r0, r1, r2
+# CHECK-NEXT:  1      1     1.00                        smusd	r0, r1, r2
+# CHECK-NEXT:  1      1     1.00                        smusdx	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        ssat	r0, #1, r2
 # CHECK-NEXT:  1      1     1.00                        ssat	r0, #1, r2, lsl #1
 # CHECK-NEXT:  1      1     1.00                        ssat16	r0, #1, r1
@@ -847,9 +847,9 @@ yield
 # CHECK-NEXT:  1      1     1.00                        uhsax	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        uhsub16	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        uhsub8	r0, r1, r2
-# CHECK-NEXT:  2      2     2.00                        umaal	r0, r1, r2, r3
-# CHECK-NEXT:  2      2     2.00                        umlal	r0, r1, r2, r3
-# CHECK-NEXT:  2      1     2.00                        umull	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        umaal	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        umlal	r0, r1, r2, r3
+# CHECK-NEXT:  1      1     1.00                        umull	r0, r1, r2, r3
 # CHECK-NEXT:  1      1     1.00                        uqadd16	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        uqadd8	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        uqasx	r0, r1, r2
@@ -889,7 +889,7 @@ yield
 
 # CHECK:      Resource pressure per iteration:
 # CHECK-NEXT: [0]    [1]    [2]
-# CHECK-NEXT: 472.00 375.00 375.00
+# CHECK-NEXT: 468.00 371.00 371.00
 
 # CHECK:      Resource pressure by instruction:
 # CHECK-NEXT: [0]    [1]    [2]    Instructions:
@@ -1181,7 +1181,7 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00   smulbt	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   smultb	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   smultt	r0, r1, r2
-# CHECK-NEXT: 2.00   2.00   2.00   smull	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   smull	r0, r1, r2, r3
 # CHECK-NEXT: 1.00   1.00   1.00   smulwb	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   smulwt	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   smusd	r0, r1, r2
@@ -1287,9 +1287,9 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00   uhsax	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uhsub16	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uhsub8	r0, r1, r2
-# CHECK-NEXT: 2.00   2.00   2.00   umaal	r0, r1, r2, r3
-# CHECK-NEXT: 2.00   2.00   2.00   umlal	r0, r1, r2, r3
-# CHECK-NEXT: 2.00   2.00   2.00   umull	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   umaal	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   umlal	r0, r1, r2, r3
+# CHECK-NEXT: 1.00   1.00   1.00   umull	r0, r1, r2, r3
 # CHECK-NEXT: 1.00   1.00   1.00   uqadd16	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uqadd8	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00   uqasx	r0, r1, r2
