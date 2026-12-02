@@ -63,6 +63,33 @@ private:
   inline HazardType CheckOffsets(unsigned O0, unsigned O1);
 };
 
+// Cortex-M7: after a single-precision multiply-accumulate, the other FP
+// instructions wait until it is almost complete, unless they issue in the same
+// cycle or go through the multiplier. Group the multiply-accumulates, so that
+// this happens once per group.
+class ARMM7FPMACHazardRecognizer : public ScheduleHazardRecognizer {
+  const ScheduleDAG &DAG;
+  unsigned Cycle = 0;
+  // Cycles to wait for the multiply-accumulates of the previous cycles.
+  unsigned Wait = 0;
+  // Whether a multiply-accumulate was issued in the current cycle.
+  bool IssuedMAC = false;
+
+public:
+  ARMM7FPMACHazardRecognizer(const ScheduleDAG &DAG) : DAG(DAG) {
+    MaxLookAhead = 1;
+  }
+
+  HazardType getHazardType(SUnit *SU, int Stalls) override;
+  void Reset() override;
+  void EmitInstruction(SUnit *SU) override;
+  void AdvanceCycle() override;
+  void RecedeCycle() override;
+
+private:
+  bool canScheduleMACBefore(const SUnit &SU) const;
+};
+
 } // end namespace llvm
 
 #endif

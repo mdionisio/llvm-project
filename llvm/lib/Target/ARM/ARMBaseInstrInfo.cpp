@@ -148,6 +148,8 @@ ScheduleHazardRecognizer *ARMBaseInstrInfo::CreateTargetMIHazardRecognizer(
     MHR->AddHazardRecognizer(std::make_unique<ARMBankConflictHazardRecognizer>(
         DAG, CLOpts.data_bank_mask.value_or(0x4),
         valueOr(CLOpts.assume_itcm_bankconflict, true)));
+    MHR->AddHazardRecognizer(
+        std::make_unique<ARMM7FPMACHazardRecognizer>(*DAG));
   }
 
   // Not inserting ARMHazardRecognizerFPMLx because that would change
