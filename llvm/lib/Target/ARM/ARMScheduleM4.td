@@ -24,6 +24,52 @@ def CortexM4Model : SchedMachineModel {
 }
 
 
+// The single-precision FPU of the Cortex-M4, also used for the Cortex-M33,
+// which has the same timing. Exec are the resources that any instruction needs
+// for a cycle, FPU is the one that only FP instructions need.
+
+multiclass CortexM4FPU<list<ProcResourceKind> Exec, ProcResourceKind FPU> {
+  defvar Res = !listconcat(Exec, [FPU]);
+  defvar ExecCycles = !listsplat(1, !size(Exec));
+
+  let Latency = 2 in {
+    def : WriteRes<WriteFPCVT, Res>;
+    def : WriteRes<WriteFPALU32, Res>;
+    def : WriteRes<WriteFPALU64, Res>;
+    def : WriteRes<WriteFPMUL32, Res>;
+    def : WriteRes<WriteFPMUL64, Res>;
+  }
+
+  // Multiply-accumulates, divisions and square roots are not pipelined, and the
+  // integer instructions issued after them complete before.
+  let RetireOOO = 1 in {
+    let Latency = 4, ReleaseAtCycles = !listconcat(ExecCycles, [3]) in {
+      def : WriteRes<WriteFPMAC32, Res>;
+      def : WriteRes<WriteFPMAC64, Res>;
+    }
+    let Latency = 15, ReleaseAtCycles = !listconcat(ExecCycles, [14]) in {
+      def : WriteRes<WriteFPDIV32, Res>;
+      def : WriteRes<WriteFPDIV64, Res>;
+      def : WriteRes<WriteFPSQRT32, Res>;
+      def : WriteRes<WriteFPSQRT64, Res>;
+    }
+  }
+
+  // The accumulator is read a cycle later than the multiplied operands.
+  def : ReadAdvance<ReadFPMUL, 0>;
+  def : ReadAdvance<ReadFPMAC, 1>;
+
+  // Instructions without default schedules.
+  def L1 : SchedWriteRes<Res> { let Latency = 1; }
+  def L2 : SchedWriteRes<Res> { let Latency = 2; }
+  def : InstRW<[!cast<SchedWrite>(NAME # "L1")],
+      (instregex "VMOVS", "FCONSTS", "VCMP", "VNEG", "VABS", "VMRS", "VMSR",
+                 "FMSTAT")>;
+  def : InstRW<[!cast<SchedWrite>(NAME # "L2")],
+      (instregex "VMOVD", "VFP_V(MAX|MIN)NMS$", "VRINT(A|M|N|P|R|X|Z)S$",
+                 "VCVT(A|M|N|P)(S|U)S$", "VSEL(EQ|GE|GT|VS)S$")>;
+}
+
 let SchedModel = CortexM4Model in {
 
 // The Cortex-M4 is in-order and single-issue, so every instruction needs M4Unit
@@ -47,19 +93,19 @@ def M4UnitExA : ProcResource<1> { let BufferSize = 1; }
 def M4UnitExB : ProcResource<1> { let BufferSize = 1; }
 def M4UnitEx  : ProcResGroup<[M4UnitExA, M4UnitExB]> { let BufferSize = 1; }
 
+// The FPU. Integer instructions and loads execute while it is busy.
+
+def M4UnitFP : ProcResource<1> { let BufferSize = 0; }
+
 defvar M4Exec = [M4Unit, M4UnitExA, M4UnitExB];
+defvar M4ExecFP = !listconcat(M4Exec, [M4UnitFP]);
 
 
 // Some definitions of latencies we apply to different instructions
 
 class M4UnitL1<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 1; }
-class M4UnitL2<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 2; }
-class M4UnitL3<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 3; }
-class M4UnitL14<SchedWrite write> : WriteRes<write, M4Exec> { let Latency = 14; }
 def M4UnitL1_wr : SchedWriteRes<M4Exec> { let Latency = 1; }
-def M4UnitL2_wr : SchedWriteRes<M4Exec> { let Latency = 2; }
 class M4UnitL1I<dag instr> : InstRW<[M4UnitL1_wr], instr>;
-class M4UnitL2I<dag instr> : InstRW<[M4UnitL2_wr], instr>;
 
 
 // A division takes 2 cycles if the dividend or the divisor is zero, otherwise 4
@@ -82,10 +128,11 @@ def : WriteRes<WriteLd, [M4Unit, M4UnitEx]> {
   let Latency = 2;
   let ReleaseAtCycles = [1, 2];
 }
-def M4WriteVLDR : SchedWriteRes<[M4Unit, M4UnitEx]> {
+def M4WriteVLDR : SchedWriteRes<[M4Unit, M4UnitEx, M4UnitFP]> {
   let Latency = 2;
-  let ReleaseAtCycles = [1, 2];
+  let ReleaseAtCycles = [1, 2, 1];
 }
+def M4WriteVSTR : SchedWriteRes<[M4Unit, M4UnitFP]>;
 def : WriteRes<WritePreLd, [M4Unit]>;
 def : WriteRes<WriteST, [M4Unit]>;
 
@@ -140,8 +187,8 @@ def : InstRW<[M4WriteVLDR, M4ReadAddr], (instregex "VLDR(S|H)$")>;
 def M4ReadStData : SchedReadAdvance<1, [WriteLd, M4WriteVLDR]>;
 
 def : InstRW<[WriteST, M4ReadStData, M4ReadAddr],
-    (instregex "t2STR(B|H)?(i8|i12|T)$", "tSTR(B|H)?i$", "tSTRspi$",
-               "VSTR(S|H)$")>;
+    (instregex "t2STR(B|H)?(i8|i12|T)$", "tSTR(B|H)?i$", "tSTRspi$")>;
+def : InstRW<[M4WriteVSTR, M4ReadStData, M4ReadAddr], (instregex "VSTR(S|H)$")>;
 def : InstRW<[M4BaseUpdate, WriteST, M4ReadStData, M4ReadAddr],
     (instregex "t2STR(B|H)?_(PRE|POST|preidx)$")>;
 
@@ -212,21 +259,13 @@ def : ReadAdvance<ReadALUsr, 0>;
 def : ReadAdvance<ReadMUL, 0>;
 def : ReadAdvance<ReadMAC, 0>;
 
-// Most FP instructions are single-cycle latency, except MAC's, Div's and
-// Sqrt's.
+// FP instructions.
 
-def : M4UnitL1<WriteFPCVT>;
-def : M4UnitL1<WriteFPMOV>;
-def : M4UnitL1<WriteFPALU32>;
-def : M4UnitL1<WriteFPALU64>;
-def : M4UnitL1<WriteFPMUL32>;
-def : M4UnitL1<WriteFPMUL64>;
-def : M4UnitL3<WriteFPMAC32>;
-def : M4UnitL3<WriteFPMAC64>;
-def : M4UnitL14<WriteFPDIV32>;
-def : M4UnitL14<WriteFPDIV64>;
-def : M4UnitL14<WriteFPSQRT32>;
-def : M4UnitL14<WriteFPSQRT64>;
+defm M4FPU : CortexM4FPU<M4Exec, M4UnitFP>;
+def : WriteRes<WriteFPMOV, M4ExecFP>;
+
+// Not available on the Cortex-M4.
+
 def : M4UnitL1<WriteVLD1>;
 def : M4UnitL1<WriteVLD2>;
 def : M4UnitL1<WriteVLD3>;
@@ -235,11 +274,5 @@ def : M4UnitL1<WriteVST1>;
 def : M4UnitL1<WriteVST2>;
 def : M4UnitL1<WriteVST3>;
 def : M4UnitL1<WriteVST4>;
-def : M4UnitL1I<(instregex "VMOVS", "FCONSTS", "VCMP", "VNEG", "VABS")>;
-def : M4UnitL2I<(instregex "VMOVD")>;
-def : M4UnitL1I<(instregex "VMRS", "VMSR", "FMSTAT")>;
-
-def : ReadAdvance<ReadFPMUL, 0>;
-def : ReadAdvance<ReadFPMAC, 0>;
 
 }

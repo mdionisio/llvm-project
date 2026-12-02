@@ -13,19 +13,20 @@ vadd.f64 d0, d2, d2
 # CHECK-NEXT: [6]: HasSideEffects (U)
 
 # CHECK:      [1]    [2]    [3]    [4]    [5]    [6]    Instructions:
-# CHECK-NEXT:  1      1     1.00                        vadd.f32	s0, s2, s2
-# CHECK-NEXT:  1      1     1.00                        vadd.f64	d0, d2, d2
+# CHECK-NEXT:  1      2     1.00                        vadd.f32	s0, s2, s2
+# CHECK-NEXT:  1      2     1.00                        vadd.f64	d0, d2, d2
 
 # CHECK:      Resources:
 # CHECK-NEXT: [0]   - M4Unit
 # CHECK-NEXT: [1]   - M4UnitExA
 # CHECK-NEXT: [2]   - M4UnitExB
+# CHECK-NEXT: [3]   - M4UnitFP
 
 # CHECK:      Resource pressure per iteration:
-# CHECK-NEXT: [0]    [1]    [2]
-# CHECK-NEXT: 2.00   2.00   2.00
+# CHECK-NEXT: [0]    [1]    [2]    [3]
+# CHECK-NEXT: 2.00   2.00   2.00   2.00
 
 # CHECK:      Resource pressure by instruction:
-# CHECK-NEXT: [0]    [1]    [2]    Instructions:
-# CHECK-NEXT: 1.00   1.00   1.00   vadd.f32	s0, s2, s2
-# CHECK-NEXT: 1.00   1.00   1.00   vadd.f64	d0, d2, d2
+# CHECK-NEXT: [0]    [1]    [2]    [3]    Instructions:
+# CHECK-NEXT: 1.00   1.00   1.00   1.00   vadd.f32	s0, s2, s2
+# CHECK-NEXT: 1.00   1.00   1.00   1.00   vadd.f64	d0, d2, d2
