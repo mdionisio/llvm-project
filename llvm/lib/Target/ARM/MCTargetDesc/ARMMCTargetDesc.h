@@ -44,6 +44,33 @@ void initLLVMToCVRegMapping(MCRegisterInfo *MRI);
 bool isPredicated(const MCInst &MI, const MCInstrInfo *MCII);
 bool isCPSRDefined(const MCInst &MI, const MCInstrInfo *MCII);
 
+/// On the Cortex-M7, cycles from a multiply-accumulate to the first cycle in
+/// which an FP instruction that has to wait for it can issue.
+constexpr unsigned M7FPMACWait = 4;
+constexpr unsigned M7FPMACWaitDP = 10;
+
+/// Return true for the single-precision multiply-accumulates.
+bool isM7FPMAC(unsigned Opcode);
+
+/// Return true for the double-precision multiply-accumulates.
+bool isM7FPMACDP(unsigned Opcode);
+
+/// Return the number of cycles for which an instruction of the Cortex-M7 with
+/// the given latency stalls the pipeline, or 0 if it does not.
+unsigned getM7StallCycles(unsigned Opcode, unsigned Latency);
+
+/// Return true for the FP instructions.
+bool isM7FP(const MCInstrDesc &Desc);
+
+/// Return true for the FP instructions that go through the FP pipeline of the
+/// Cortex-M7, that is all but loads, stores and moves.
+bool usesM7FPPipeline(const MCInstrDesc &Desc);
+
+/// Return true for the instructions that wait for the multiply-accumulates
+/// issued in the previous cycles: loads, stores and moves of FP registers,
+/// additions, conversions, comparisons, but not multiplications and divisions.
+bool waitsForM7FPMAC(const MCInstrDesc &Desc);
+
 template<class Inst>
 bool isLDMBaseRegInList(const Inst &MI) {
   auto BaseReg = MI.getOperand(0).getReg();
