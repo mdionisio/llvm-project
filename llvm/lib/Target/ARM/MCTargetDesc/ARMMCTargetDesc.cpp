@@ -183,6 +183,96 @@ unsigned ARM_MC::getNumRegsInList(const MCInst &MI, const MCInstrInfo *MCII) {
   return MI.getNumOperands() - MCII->get(MI.getOpcode()).getNumOperands() + 1;
 }
 
+bool ARM_MC::isM7FPMAC(unsigned Opcode) {
+  switch (Opcode) {
+  default:
+    return false;
+  case ARM::VMLAS:
+  case ARM::VMLSS:
+  case ARM::VNMLAS:
+  case ARM::VNMLSS:
+  case ARM::VFMAS:
+  case ARM::VFMSS:
+  case ARM::VFNMAS:
+  case ARM::VFNMSS:
+    return true;
+  }
+}
+
+bool ARM_MC::isM7FPMACDP(unsigned Opcode) {
+  switch (Opcode) {
+  default:
+    return false;
+  case ARM::VMLAD:
+  case ARM::VMLSD:
+  case ARM::VNMLAD:
+  case ARM::VNMLSD:
+  case ARM::VFMAD:
+  case ARM::VFMSD:
+  case ARM::VFNMAD:
+  case ARM::VFNMSD:
+    return true;
+  }
+}
+
+unsigned ARM_MC::getM7StallCycles(unsigned Opcode, unsigned Latency) {
+  switch (Opcode) {
+  default:
+    return isM7FPMACDP(Opcode) ? Latency - 2 : 0;
+  case ARM::VMULD:
+  case ARM::VNMULD:
+  case ARM::VDIVS:
+  case ARM::VDIVD:
+  case ARM::VSQRTS:
+  case ARM::VSQRTD:
+    // An instruction can still issue in the same cycle.
+    return Latency - 2;
+  case ARM::t2SDIV:
+  case ARM::t2UDIV:
+    return Latency;
+  }
+}
+
+bool ARM_MC::isM7FP(const MCInstrDesc &Desc) {
+  // The moves of an immediate do not have a domain.
+  return (Desc.TSFlags & ARMII::DomainMask) != ARMII::DomainGeneral ||
+         Desc.getOpcode() == ARM::FCONSTS || Desc.getOpcode() == ARM::FCONSTD;
+}
+
+bool ARM_MC::usesM7FPPipeline(const MCInstrDesc &Desc) {
+  if (!isM7FP(Desc) || Desc.mayLoad() || Desc.mayStore())
+    return false;
+  switch (Desc.getOpcode()) {
+  default:
+    return true;
+  case ARM::VMOVS:
+  case ARM::VMOVD:
+  case ARM::VMOVRS:
+  case ARM::VMOVSR:
+  case ARM::VMOVRRD:
+  case ARM::VMOVDRR:
+    return false;
+  }
+}
+
+bool ARM_MC::waitsForM7FPMAC(const MCInstrDesc &Desc) {
+  if (!isM7FP(Desc))
+    return false;
+  switch (Desc.getOpcode()) {
+  default:
+    return !isM7FPMAC(Desc.getOpcode()) && !isM7FPMACDP(Desc.getOpcode());
+  case ARM::VMULS:
+  case ARM::VNMULS:
+  case ARM::VMULD:
+  case ARM::VNMULD:
+  case ARM::VDIVS:
+  case ARM::VDIVD:
+  case ARM::VSQRTS:
+  case ARM::VSQRTD:
+    return false;
+  }
+}
+
 uint64_t ARM_MC::evaluateBranchTarget(const MCInstrDesc &InstDesc,
                                       uint64_t Addr, int64_t Imm) {
   // For ARM instructions the PC offset is 8 bytes, for Thumb instructions it
