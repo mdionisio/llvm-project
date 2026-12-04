@@ -215,7 +215,6 @@ def : ReadAdvance<ReadALUsr, 0>;
 def : ReadAdvance<ReadMAC, 1>;
 def : ReadAdvance<ReadALU, 0>;
 def : ReadAdvance<ReadFPMUL, 0>;
-def : ReadAdvance<ReadFPMAC, 3, [WriteFPMAC32]>; // Only from another MAC.
 def M7Read_ISS : SchedReadAdvance<-1>;     // operands needed at EX1
 def M7Read_EX2   : SchedReadAdvance<1>;    // operands needed at EX3
 def M7Read_EX3   : SchedReadAdvance<2>;    // operands needed at EX4
@@ -571,7 +570,9 @@ def M7WriteVMOVRS : SchedWriteRes<[M7UnitVPort]> {
   let Latency = 1;
   let RetireOOO = 1;
 }
-def : InstRW<[M7WriteVMOVRS], (instregex "VMOVR(H|S)$")>;
+// A value just loaded by VLDR reaches VMOV r,s one cycle late.
+def M7ReadVMOVRS : SchedReadAdvance<0, [M7LoadSP], [-1]>;
+def : InstRW<[M7WriteVMOVRS, M7ReadVMOVRS], (instregex "VMOVR(H|S)$")>;
 def M7WriteVMOVSR : SchedWriteRes<[M7UnitRead, M7UnitVPort]> {
   let Latency = 3;
   let RetireOOO = 1;
@@ -618,8 +619,18 @@ def M7WriteVFPLatOverride5 : SchedWriteRes<[]> {
   let Latency = 5;
   let NumMicroOps = 0;
 }
-def M7ReadFPMAC2   : SchedReadAdvance<2, [M7WriteVFPLatOverride5,
-                                          WriteFPMAC32]>;
+// The accumulator of VFMA is read 2 cycles after the other operands when it
+// comes from another MAC, but a value just loaded by VLDR reaches it 2 cycles
+// late: latency 3 from VFMA, 4 from VMLA, 3 from VMUL/VADD/VMOV and from VLDR.
+def M7ReadFPMAC2   : SchedReadAdvance<0, [M7WriteVFPLatOverride5, WriteFPMAC32,
+                                          M7LoadSP], [2, 2, -2]>;
+
+// VMLA, VMLS, VNMLA and VNMLS read their accumulator one cycle later than VFMA,
+// and 3 cycles after the other operands from another MAC: latency 2 from VFMA,
+// 3 from VMLA, 2 from VMUL/VADD/VMOV and from VLDR.
+def : ReadAdvance<ReadFPMAC, 0, [M7WriteVFPLatOverride5, WriteFPMAC32,
+                                 M7LoadSP, WriteFPMUL32, WriteFPALU32,
+                                 WriteFPMOV], [3, 3, -1, 1, 1, 1]>;
 
 def : InstRW<[M7WriteVFPLatOverride5, WriteFPMAC32,
               M7ReadFPMAC2, ReadFPMUL, ReadFPMUL],

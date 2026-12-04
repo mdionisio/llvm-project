@@ -320,12 +320,12 @@ vmla.f64 d1, d8, d9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      406
+# CHECK-NEXT: Total Cycles:      306
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    0.49
-# CHECK-NEXT: IPC:               0.49
+# CHECK-NEXT: uOps Per Cycle:    0.65
+# CHECK-NEXT: IPC:               0.65
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [17] Code Region - vadd-f64-chain
