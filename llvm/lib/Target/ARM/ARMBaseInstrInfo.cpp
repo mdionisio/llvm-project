@@ -518,6 +518,14 @@ bool ARMBaseInstrInfo::isCPSRDefined(const MachineInstr &MI) {
   return false;
 }
 
+bool ARMBaseInstrInfo::isUnalignedWordLoad(const MachineInstr &MI) {
+  if (!MI.hasOneMemOperand())
+    return false;
+  const MachineMemOperand &MMO = **MI.memoperands_begin();
+  return MMO.isLoad() && MMO.getSize().hasValue() &&
+         MMO.getSize().getValue() == 4 && MMO.getAlign() < Align(4);
+}
+
 unsigned ARMBaseInstrInfo::getNumRegsInList(const MachineInstr &MI) {
   // The descriptor counts the register list as one operand, the last one. Skip
   // the implicit operands that may follow the list.

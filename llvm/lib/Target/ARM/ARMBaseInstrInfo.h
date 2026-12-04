@@ -195,6 +195,10 @@ public:
   // CPSR defined in instruction
   static bool isCPSRDefined(const MachineInstr &MI);
 
+  /// Return true for a load of a word whose memory operand is known not to be
+  /// aligned to 4 bytes.
+  static bool isUnalignedWordLoad(const MachineInstr &MI);
+
   /// Return the number of registers in the list of a load/store multiple.
   static unsigned getNumRegsInList(const MachineInstr &MI);
   template <unsigned N> static bool hasNumRegsInList(const MachineInstr &MI) {
