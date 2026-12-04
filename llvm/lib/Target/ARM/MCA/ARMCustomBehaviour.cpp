@@ -11,12 +11,138 @@
 //===----------------------------------------------------------------------===//
 
 #include "ARMCustomBehaviour.h"
+#include "MCTargetDesc/ARMAddressingModes.h"
+#include "MCTargetDesc/ARMBaseInfo.h"
 #include "MCTargetDesc/ARMMCTargetDesc.h"
 #include "TargetInfo/ARMTargetInfo.h"
 #include "llvm/MC/TargetRegistry.h"
 
 namespace llvm {
 namespace mca {
+
+namespace {
+struct LoadAddress {
+  MCRegister Base;
+  int64_t Offset = 0;
+  bool WriteBack = false;
+};
+} // namespace
+
+// The address of a load of up to 4 bytes, if it is a base register plus an
+// immediate offset, or a literal.
+static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
+                                                 const MCInstrDesc &Desc) {
+  if (!Desc.mayLoad() || Desc.mayStore())
+    return std::nullopt;
+  auto Op = [&](unsigned I) -> const MCOperand * {
+    return I < MCI.getNumOperands() ? &MCI.getOperand(I) : nullptr;
+  };
+  auto RegImm = [&](unsigned BaseIdx, unsigned ImmIdx, int64_t Scale,
+                    bool WriteBack) -> std::optional<LoadAddress> {
+    const MCOperand *B = Op(BaseIdx), *O = Op(ImmIdx);
+    if (!B || !B->isReg() || !O)
+      return std::nullopt;
+    if (B->getReg() == ARM::PC || O->isExpr())
+      return LoadAddress{ARM::PC, 0, false};
+    if (!O->isImm())
+      return std::nullopt;
+    return LoadAddress{B->getReg(), O->getImm() * Scale, WriteBack};
+  };
+
+  uint64_t TSFlags = Desc.TSFlags;
+  unsigned IndexMode = (TSFlags & ARMII::IndexModeMask) >> ARMII::IndexModeShift;
+  switch (TSFlags & ARMII::AddrModeMask) {
+  case ARMII::AddrModeT2_i12:
+  case ARMII::AddrModeT2_i8:
+  case ARMII::AddrModeT2_i8pos:
+  case ARMII::AddrModeT2_i8neg:
+    if (IndexMode == ARMII::IndexModePre)
+      return RegImm(2, 3, 1, true);
+    if (IndexMode == ARMII::IndexModePost) {
+      std::optional<LoadAddress> A = RegImm(2, 3, 1, true);
+      if (A)
+        A->Offset = 0;
+      return A;
+    }
+    return RegImm(1, 2, 1, false);
+  case ARMII::AddrModeT2_pc:
+    return LoadAddress{ARM::PC, 0, false};
+  case ARMII::AddrModeT1_1:
+    return RegImm(1, 2, 1, false);
+  case ARMII::AddrModeT1_2:
+    return RegImm(1, 2, 2, false);
+  case ARMII::AddrModeT1_4:
+    return RegImm(1, 2, 4, false);
+  case ARMII::AddrModeT1_s:
+    if (MCI.getOpcode() == ARM::tLDRpci)
+      return LoadAddress{ARM::PC, 0, false};
+    return RegImm(1, 2, 4, false);
+  case ARMII::AddrMode5:
+  case ARMII::AddrMode5FP16: {
+    if (MCI.getOpcode() != ARM::VLDRS && MCI.getOpcode() != ARM::VLDRH)
+      return std::nullopt;
+    const MCOperand *B = Op(1), *O = Op(2);
+    if (!B || !B->isReg() || !O)
+      return std::nullopt;
+    if (B->getReg() == ARM::PC || O->isExpr())
+      return LoadAddress{ARM::PC, 0, false};
+    if (!O->isImm())
+      return std::nullopt;
+    bool FP16 = (TSFlags & ARMII::AddrModeMask) == ARMII::AddrMode5FP16;
+    int64_t Imm = O->getImm();
+    int64_t Offset = FP16 ? ARM_AM::getAM5FP16Offset(Imm) * 2
+                          : ARM_AM::getAM5Offset(Imm) * 4;
+    ARM_AM::AddrOpc Sign =
+        FP16 ? ARM_AM::getAM5FP16Op(Imm) : ARM_AM::getAM5Op(Imm);
+    return LoadAddress{B->getReg(), Sign == ARM_AM::sub ? -Offset : Offset,
+                       false};
+  }
+  default:
+    return std::nullopt;
+  }
+}
+
+void ARMInstrPostProcess::postProcessInstruction(Instruction &Inst,
+                                                 const MCInst &MCI) {
+  if (!STI.hasFeature(ARM::ProcM7))
+    return;
+  std::optional<LoadAddress> A = getLoadAddress(MCI, MCII.get(MCI.getOpcode()));
+  if (!A)
+    return;
+  MCAOperand Ops[] = {MCAOperand::createReg(A->Base),
+                      MCAOperand::createImm(A->Offset),
+                      MCAOperand::createImm(A->WriteBack)};
+  for (unsigned I = 0; I < std::size(Ops); ++I) {
+    Ops[I].setIndex(I);
+    Inst.addOperand(Ops[I]);
+  }
+}
+
+// The data TCM has two 32-bit interfaces, D0TCM and D1TCM, selected on bit 2 of
+// the address, and each can perform one access per cycle (Cortex-M7 TRM, 5.7).
+// Two loads only issue together if they are known to use different ones: same
+// base register and offsets with a different bit 2. As in the post-RA
+// scheduler, the TCM is assumed to be in use, literals are assumed to be in the
+// ITCM, which has one interface, and loads from unrelated addresses are assumed
+// not to conflict.
+bool ARMCustomBehaviour::sameM7DTCMPort(const Instruction &First,
+                                        const Instruction &Second) const {
+  if (First.getNumOperands() != 3 || Second.getNumOperands() != 3)
+    return false;
+  MCRegister Base1 = First.getOperand(0)->getReg();
+  MCRegister Base2 = Second.getOperand(0)->getReg();
+  if (Base1 != Base2 || First.getOperand(2)->getImm())
+    return false;
+  if (Base1 == ARM::PC)
+    return true;
+  // The first load must not change the base register.
+  for (const WriteState &Def : First.getDefs())
+    if (Def.getRegisterID() == Base1)
+      return false;
+  int64_t Offset1 = First.getOperand(1)->getImm();
+  int64_t Offset2 = Second.getOperand(1)->getImm();
+  return ((Offset1 ^ Offset2) & 4) == 0;
+}
 
 // Fetch the next block, if there is room for all its instructions. The code is
 // assumed to start at the beginning of a block. If it ends with a branch, this
@@ -140,9 +266,15 @@ unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
       return Stall - Elapsed;
   }
 
-  // The second instruction of a pair has been checked with the first one.
-  if (any_of(IssuedInst, IssuedInThisCycle))
+  // The second instruction of a pair has been checked with the first one,
+  // except for the data TCM interfaces used by two loads.
+  if (any_of(IssuedInst, IssuedInThisCycle)) {
+    for (const InstRef &Issued : IssuedInst)
+      if (IssuedInThisCycle(Issued) &&
+          sameM7DTCMPort(*Issued.getInstruction(), Inst))
+        return 1;
     return 0;
+  }
 
   // Whether an instruction of the pair waits, after a single-precision and
   // after a double-precision multiply-accumulate.
@@ -189,6 +321,11 @@ unsigned ARMCustomBehaviour::checkCustomHazard(ArrayRef<InstRef> IssuedInst,
 using namespace llvm;
 using namespace mca;
 
+static InstrPostProcess *createARMInstrPostProcess(const MCSubtargetInfo &STI,
+                                                   const MCInstrInfo &MCII) {
+  return new ARMInstrPostProcess(STI, MCII);
+}
+
 static CustomBehaviour *createARMCustomBehaviour(const MCSubtargetInfo &STI,
                                                  const mca::SourceMgr &SrcMgr,
                                                  const MCInstrInfo &MCII) {
@@ -200,5 +337,8 @@ static CustomBehaviour *createARMCustomBehaviour(const MCSubtargetInfo &STI,
 extern "C" LLVM_C_ABI void LLVMInitializeARMTargetMCA() {
   for (Target *T : {&getTheARMLETarget(), &getTheARMBETarget(),
                     &getTheThumbLETarget(), &getTheThumbBETarget()})
+  {
     TargetRegistry::RegisterCustomBehaviour(*T, createARMCustomBehaviour);
+    TargetRegistry::RegisterInstrPostProcess(*T, createARMInstrPostProcess);
+  }
 }
