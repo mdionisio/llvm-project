@@ -6695,6 +6695,26 @@ bool ARMPipelinerLoopInfo::tooMuchRegisterPressure(SwingSchedulerDAG &SSD,
   RPTracker.init(MF, &RegClassInfo, nullptr, EndLoop->getParent(),
                  EndLoop->getParent()->end(), false, false);
 
+  // The registers defined outside of the loop are live throughout it, also after
+  // the last use. Look at the whole block: the instructions that control the
+  // loop are not in the schedule.
+  const MachineBasicBlock *LoopBB = EndLoop->getParent();
+  const MachineRegisterInfo &MRI = MF->getRegInfo();
+  SmallVector<VRegMaskOrUnit, 8> LoopInvariants;
+  SmallSet<Register, 8> Seen;
+  for (const MachineInstr &MI : *LoopBB) {
+    if (MI.isPHI())
+      continue;
+    for (const MachineOperand &MO : MI.all_uses()) {
+      Register Reg = MO.getReg();
+      if (!Reg.isVirtual() || MRI.getVRegDef(Reg)->getParent() == LoopBB)
+        continue;
+      if (Seen.insert(Reg).second)
+        LoopInvariants.emplace_back(VirtRegOrUnit(Reg), LaneBitmask::getAll());
+    }
+  }
+  RPTracker.addLiveRegs(LoopInvariants);
+
   bumpCrossIterationPressure(RPTracker, CrossIterationNeeds);
 
   for (auto *SU : ProposedSchedule) {
