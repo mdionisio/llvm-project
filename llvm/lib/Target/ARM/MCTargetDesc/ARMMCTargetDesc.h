@@ -44,6 +44,11 @@ void initLLVMToCVRegMapping(MCRegisterInfo *MRI);
 bool isPredicated(const MCInst &MI, const MCInstrInfo *MCII);
 bool isCPSRDefined(const MCInst &MI, const MCInstrInfo *MCII);
 
+/// The alignment of the address is not known in an MCInst.
+inline bool isUnalignedWordLoad(const MCInst &MI, const MCInstrInfo *MCII) {
+  return false;
+}
+
 /// Return the number of registers in the list of a load/store multiple.
 unsigned getNumRegsInList(const MCInst &MI, const MCInstrInfo *MCII);
 template <unsigned N>

@@ -189,6 +189,10 @@ let FunctionMapper = "ARM_AM::getAM3Op" in {
 // LDM, base reg in list
 def IsLDMBaseRegInListPred : MCSchedPredicate<IsLDMBaseRegInList>;
 
+// A word load that the compiler knows not to be aligned to 4 bytes.
+def IsUnalignedWordLoadPred : MCSchedPredicate<CheckFunctionPredicateWithTII<
+  "ARM_MC::isUnalignedWordLoad", "ARMBaseInstrInfo::isUnalignedWordLoad">>;
+
 // Load/store multiple: check the number of registers in the list.
 class CheckNumRegsInList<int N> : CheckFunctionPredicateWithTII<
   "ARM_MC::hasNumRegsInList<" # N # ">",
