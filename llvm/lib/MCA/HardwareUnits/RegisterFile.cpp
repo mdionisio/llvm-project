@@ -124,18 +124,22 @@ void RegisterFile::onInstructionExecuted(Instruction *IS) {
            "The number of cycles should be known at this point!");
     assert(WS.getCyclesLeft() <= 0 && "Invalid cycles left for this write!");
 
+    // The instruction is executed when its last write completes. A write with a
+    // shorter latency completed earlier: its CyclesLeft is negative.
+    unsigned WriteBackCycle = CurrentCycle + WS.getCyclesLeft();
+
     MCPhysReg RenameAs = RegisterMappings[RegID].second.RenameAs;
     if (RenameAs && RenameAs != RegID)
       RegID = RenameAs;
 
     WriteRef &WR = RegisterMappings[RegID].first;
     if (WR.getWriteState() == &WS)
-      WR.notifyExecuted(CurrentCycle);
+      WR.notifyExecuted(WriteBackCycle);
 
     for (MCPhysReg I : MRI.subregs(RegID)) {
       WriteRef &OtherWR = RegisterMappings[I].first;
       if (OtherWR.getWriteState() == &WS)
-        OtherWR.notifyExecuted(CurrentCycle);
+        OtherWR.notifyExecuted(WriteBackCycle);
     }
 
     if (!WS.clearsSuperRegisters())
@@ -144,7 +148,7 @@ void RegisterFile::onInstructionExecuted(Instruction *IS) {
     for (MCPhysReg I : MRI.superregs(RegID)) {
       WriteRef &OtherWR = RegisterMappings[I].first;
       if (OtherWR.getWriteState() == &WS)
-        OtherWR.notifyExecuted(CurrentCycle);
+        OtherWR.notifyExecuted(WriteBackCycle);
     }
   }
 }
