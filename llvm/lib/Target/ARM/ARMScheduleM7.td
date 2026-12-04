@@ -118,9 +118,11 @@ def : WriteRes<WriteST,    [M7UnitStore, M7UnitMAC, M7UnitRead]> {
 }
 
 // Branches.
-// No instruction issues in the same cycle after a taken branch.
+// A branch can issue in the same cycle as the first instruction of its target.
+// This has not been measured for calls and table branches.
+let Latency = 2, RetireOOO = 1 in
+def : WriteRes<WriteBr,    [M7UnitBranch]>;
 let Latency = 2, RetireOOO = 1, EndGroup = 1 in {
-  def : WriteRes<WriteBr,    [M7UnitBranch]>;
   def : WriteRes<WriteBrL,   [M7UnitBranch]>;
   def : WriteRes<WriteBrTbl, [M7UnitBranch]>;
 }
