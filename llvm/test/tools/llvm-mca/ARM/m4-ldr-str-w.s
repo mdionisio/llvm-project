@@ -19,12 +19,12 @@ ldrsh.w r1, [r0, 16]!
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      1600
-# CHECK-NEXT: Total Cycles:      4200
+# CHECK-NEXT: Total Cycles:      3201
 # CHECK-NEXT: Total uOps:        1600
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.38
-# CHECK-NEXT: IPC:               0.38
+# CHECK-NEXT: uOps Per Cycle:    0.50
+# CHECK-NEXT: IPC:               0.50
 # CHECK-NEXT: Block RThroughput: 16.0
 
 # CHECK:      Instruction Info:
