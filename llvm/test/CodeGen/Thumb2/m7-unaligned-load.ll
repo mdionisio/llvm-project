@@ -2,11 +2,11 @@
 ; REQUIRES: asserts
 
 ; On the Cortex-M7, a word load that is not aligned to 4 bytes issues alone and
-; its result is available a cycle later.
+; its result is available 3 cycles later.
 
 ; CHECK-LABEL: Machine code for function unaligned
 ; CHECK:      t2LDRi12 {{.*}} align 2)
-; CHECK:      Data Latency=2
+; CHECK:      Data Latency=4
 ; CHECK:      Single Issue       : true;
 define i32 @unaligned(ptr %p, i32 %a) {
   %x = load i32, ptr %p, align 2
