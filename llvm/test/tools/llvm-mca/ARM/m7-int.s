@@ -476,12 +476,12 @@ yield
 # CHECK-NEXT:  1      1     0.50                        ands.w	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        and.w	r0, r1, r2, lsl #1
 # CHECK-NEXT:  1      1     1.00                        ands.w	r0, r1, r2, lsl #1
-# CHECK-NEXT:  1      1     1.00                        asrs	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        asr.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        asrs.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        asrs	r0, r1
-# CHECK-NEXT:  1      1     1.00                        asr.w	r0, r1, r2
-# CHECK-NEXT:  1      1     1.00                        asrs.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        asrs	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        asr.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        asrs.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        asrs	r0, r1
+# CHECK-NEXT:  1      1     0.50                        asr.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        asrs.w	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        bfc	r0, #1, #2
 # CHECK-NEXT:  1      2     1.00                        bfi	r0, r1, #1, #2
 # CHECK-NEXT:  1      1     0.50                        bic	r0, r1, #1
@@ -579,18 +579,18 @@ yield
 # CHECK-NEXT:  1      3     0.50    *                   ldrsh.w	r0, [r1, r2, lsl #1]
 # CHECK-NEXT:  1      3     0.50                  U     ldrsht	r0, [r1, #1]
 # CHECK-NEXT:  1      2     0.50                  U     ldrt	r0, [r1, #1]
-# CHECK-NEXT:  1      1     1.00                        lsls	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        lsl.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        lsls.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        lsls	r0, r1
-# CHECK-NEXT:  1      1     1.00                        lsl.w	r0, r1, r2
-# CHECK-NEXT:  1      1     1.00                        lsls.w	r0, r1, r2
-# CHECK-NEXT:  1      1     1.00                        lsrs	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        lsr.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        lsrs.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        lsrs	r0, r1
-# CHECK-NEXT:  1      1     1.00                        lsr.w	r0, r1, r2
-# CHECK-NEXT:  1      1     1.00                        lsrs.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        lsls	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        lsl.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        lsls.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        lsls	r0, r1
+# CHECK-NEXT:  1      1     0.50                        lsl.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        lsls.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        lsrs	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        lsr.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        lsrs.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        lsrs	r0, r1
+# CHECK-NEXT:  1      1     0.50                        lsr.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        lsrs.w	r0, r1, r2
 # CHECK-NEXT:  1      2     1.00                        mla	r0, r1, r2, r3
 # CHECK-NEXT:  1      2     1.00                        mls	r0, r1, r2, r3
 # CHECK-NEXT:  1      1     0.50                        movs	r0, #1
@@ -654,11 +654,11 @@ yield
 # CHECK-NEXT:  1      1     1.00                        rev16.w	r0, r1
 # CHECK-NEXT:  1      1     1.00                        revsh	r0, r1
 # CHECK-NEXT:  1      1     1.00                        revsh.w	r0, r1
-# CHECK-NEXT:  1      1     1.00                        ror.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        rors.w	r0, r1, #1
-# CHECK-NEXT:  1      1     1.00                        rors	r0, r1
-# CHECK-NEXT:  1      1     1.00                        ror.w	r0, r1, r2
-# CHECK-NEXT:  1      1     1.00                        rors.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        ror.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        rors.w	r0, r1, #1
+# CHECK-NEXT:  1      1     0.50                        rors	r0, r1
+# CHECK-NEXT:  1      1     0.50                        ror.w	r0, r1, r2
+# CHECK-NEXT:  1      1     0.50                        rors.w	r0, r1, r2
 # CHECK-NEXT:  1      2     1.00                        rrx	r0, r1
 # CHECK-NEXT:  1      2     1.00                        rrxs	r0, r1
 # CHECK-NEXT:  1      1     0.50                        rsbs	r0, r1, #0
@@ -865,435 +865,436 @@ yield
 # CHECK-NEXT: [2]   - M7UnitLoadH
 # CHECK-NEXT: [3]   - M7UnitLoadL
 # CHECK-NEXT: [4]   - M7UnitMAC
-# CHECK-NEXT: [5]   - M7UnitSIMD
-# CHECK-NEXT: [6]   - M7UnitShift1
-# CHECK-NEXT: [7]   - M7UnitShift2
-# CHECK-NEXT: [8]   - M7UnitStore
-# CHECK-NEXT: [9]   - M7UnitVFP
-# CHECK-NEXT: [10]  - M7UnitVPortH
-# CHECK-NEXT: [11]  - M7UnitVPortL
+# CHECK-NEXT: [5]   - M7UnitRead
+# CHECK-NEXT: [6]   - M7UnitSIMD
+# CHECK-NEXT: [7]   - M7UnitShift1
+# CHECK-NEXT: [8]   - M7UnitShift2
+# CHECK-NEXT: [9]   - M7UnitStore
+# CHECK-NEXT: [10]  - M7UnitVFP
+# CHECK-NEXT: [11]  - M7UnitVPortH
+# CHECK-NEXT: [12]  - M7UnitVPortL
 
 # CHECK:      Resource pressure per iteration:
-# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]
-# CHECK-NEXT: 125.00 125.00  -     35.00  35.00  43.00  90.00  88.00  2.00   45.00   -      -      -
+# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]
+# CHECK-NEXT: 125.00 125.00  -     35.00  35.00  83.00  66.00  90.00  65.00  2.00   45.00   -      -      -
 
 # CHECK:      Resource pressure by instruction:
-# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   Instructions:
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adc	r0, r1, #0
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adcs	r0, r1, #0
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adcs	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adc.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adcs.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     adc.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     adcs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adds	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adds	r0, #42
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     addw	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adds	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     add.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     adds.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add.w	r0, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add.w	sp, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add.w	r0, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     addw	r0, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add	r0, sp, r0
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add	sp, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     add.w	r0, sp, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, sp, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     add.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     adds.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     adr.w	r0, #-6
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     and	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     ands	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     ands	r1, r0
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     and.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     ands.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     and.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     ands.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     asrs	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     asr.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     asrs.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     asrs	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     asr.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     asrs.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     bfc	r0, #1, #2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     bfi	r0, r1, #1, #2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     bic	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     bics	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     bics	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     bic.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     bics.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     bic.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     bics.w	r0, r1, r2, lsl #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     bkpt	#1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     clrex
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     clz	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmn.w	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmn	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmn.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     cmn.w	r0, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmp	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmp.w	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmp	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmp	r0, r10
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     cmp.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     cmp.w	r0, r1, lsl #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     dmb	sy
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     dsb	sy
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     eor	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     eors	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     eors	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     eor.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     eors.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     eor.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     eors.w	r0, r1, r2, lsl #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     isb	sy
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldm	r0!, {r1}
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldm.w	r0, {r1}
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldm.w	r0, {r1}
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r1, [r0], #4
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldmdb	r0, {r1}
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldmdb	r0!, {r1}
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [r1, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [sp, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr.w	r0, [r1, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [r1], #1
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [r1, #1]!
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [pc, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr.w	r0, [pc, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb.w	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb	r0, [r1], #1
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb	r0, [r1, #1]!
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb.w	r0, [pc, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrb.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrbt	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1, #-4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1], #4
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1, #4]!
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrd	r0, r2, next
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrex	r0, [r1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrex	r0, [r1, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrexb	r0, [r1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrexh	r0, [r1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh	r0, [r1, #2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh.w	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh	r0, [r1], #1
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh	r0, [r1, #1]!
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh.w	r0, [pc, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrh.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrht	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb.w	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb	r0, [r1], #1
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb	r0, [r1, #1]!
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb.w	r0, [pc, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsb.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsbt	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh.w	r0, [r1, #2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh	r0, [r1], #1
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh	r0, [r1, #1]!
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh.w	r0, [pc, #4]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsh.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrsht	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldrt	r0, [r1, #1]
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsls	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsl.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsls.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsls	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsl.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsls.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsrs	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsr.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsrs.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsrs	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsr.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     lsrs.w	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     mla	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     mls	r0, r1, r2, r3
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     movs	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mov.w	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     movs.w	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     movw	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mov	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mov.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     movs.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     movt	r0, #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     mrs	r0, apsr
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     msr	apsr_nzcvq, r0
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     muls	r1, r2, r1
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     mul	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mvn	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mvns	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mvns	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mvn.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     mvns.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     mvn.w	r0, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     mvns.w	r0, r1, lsl #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     nop
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     nop.w
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orn	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orns	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orn	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orns	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     orn	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     orns	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orr	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orrs	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orrs	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orr.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     orrs.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     orr.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     orrs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     pkhbt	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     pkhbt	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     pkhbt	r0, r2, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     pkhtb	r0, r1, r2, asr #1
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     pop	{r0}
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     pop.w	{r0, r1}
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     ldr	r0, [sp], #4
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     push	{r0}
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     push.w	{r0, r1}
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r0, [sp, #-4]!
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qadd	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qadd16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qadd8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qasx	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     qdadd	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     qdsub	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qsax	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qsub	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qsub16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     qsub8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     rbit	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     rev	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     rev.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     rev16	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     rev16.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     revsh	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     revsh.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     ror.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     rors.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     rors	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     ror.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     rors.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -     rrx	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -     rrxs	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     rsbs	r0, r1, #0
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     rsb.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     rsbs.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     rsb	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     rsbs	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     rsb	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     rsbs	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sadd16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sadd8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sasx	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sbc	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sbcs	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sbcs	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sbc.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sbcs.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     sbc.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     sbcs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     sbfx	r0, r1, #1, #2
-# CHECK-NEXT: 1.00   1.00    -      -      -      -      -      -      -      -      -      -      -     sdiv	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sel	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     shadd16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     shadd8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     shasx	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     shsax	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     shsub16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     shsub8	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlabb	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlabt	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlatb	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlatt	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlad	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smladx	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlal	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlalbb	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlalbt	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlaltb	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlaltt	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlald	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlaldx	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlawb	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlawt	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlsd	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlsdx	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlsld	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smlsldx	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smmla	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smmlar	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smmls	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smmlsr	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smmul	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smmulr	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smuad	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smuadx	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smulbb	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smulbt	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smultb	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smultt	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smull	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smulwb	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smulwt	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smusd	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     smusdx	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     ssat	r0, #1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     ssat	r0, #1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     ssat16	r0, #1, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     ssax	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     ssub16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     ssub8	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     stm	r0!, {r1}
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     stm.w	r0, {r1}
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     stm.w	r0!, {r1}
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     stmdb	r0, {r1}
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r1, [r0, #-4]!
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r0, [r1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r0, [r1, #4]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r0, [sp, #4]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str.w	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r0, [r1], #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     str.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb	r0, [r1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb.w	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb	r0, [r1], #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb	r0, [r1, #1]!
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strb.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strbt	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strd	r0, r1, [r2, #4]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strd	r0, r1, [r2], #4
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strd	r0, r1, [r2, #4]!
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strex	r0, r1, [r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strex	r0, r1, [r2, #4]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strexb	r0, r1, [r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strexh	r0, r1, [r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh	r0, [r1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh	r0, [r1, #2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh.w	r0, [r1, #2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh	r0, [r1, #-1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh	r0, [r1], #1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh	r0, [r1, #1]!
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh.w	r0, [r1, r2]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strh.w	r0, [r1, r2, lsl #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strht	r0, [r1, #1]
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -     1.00    -      -      -     strt	r0, [r1, #1]
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subs	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subs	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subw	r0, r1, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subs	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     sub.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     subs.w	r0, r1, r2, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sub	sp, #4
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subw	r0, sp, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, sp, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, sp, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     sub.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     subs.w	r0, sp, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab	r0, r1, r2, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab16	r0, r1, r2, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     sxtah	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     sxtah	r0, r1, r2, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxtb	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxtb.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxtb.w	r0, r1, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxtb16	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxtb16	r0, r1, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxth	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxth.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     sxth.w	r0, r1, ror #8
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     tbb	[r0, r1]
-# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -     tbh	[r0, r1, lsl #1]
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     teq.w	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     teq.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     teq.w	r0, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     tst.w	r0, #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     tst	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -     tst.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -     tst.w	r0, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uadd16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uadd8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uasx	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     ubfx	r0, r1, #1, #2
-# CHECK-NEXT: 1.00   1.00    -      -      -      -      -      -      -      -      -      -      -     udiv	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uhadd16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uhadd8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uhasx	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uhsax	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uhsub16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uhsub8	r0, r1, r2
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     umaal	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     umlal	r0, r1, r2, r3
-# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -     umull	r0, r1, r2, r3
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uqadd16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uqadd8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uqasx	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uqsax	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uqsub16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uqsub8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     usad8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     usada8	r0, r1, r2, r3
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     usat	r0, #1, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     usat	r0, #1, r1, lsl #1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     usat16	r0, #1, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     usax	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     usub16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     usub8	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab	r0, r1, r2, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab16	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab16	r0, r1, r2, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     uxtah	r0, r1, r2
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00   1.00    -      -      -      -      -     uxtah	r0, r1, r2, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxtb	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxtb.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxtb.w	r0, r1, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxtb16	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxtb16	r0, r1, ror #8
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxth	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxth.w	r0, r1
-# CHECK-NEXT: 0.50   0.50    -      -      -      -     1.00    -      -      -      -      -      -     uxth.w	r0, r1, ror #8
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     wfe
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     wfi
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -     yield
+# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   Instructions:
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adc	r0, r1, #0
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adcs	r0, r1, #0
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adcs	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adc.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adcs.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     adc.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     adcs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adds	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adds	r0, #42
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     addw	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adds	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     add.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     adds.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add.w	r0, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add.w	sp, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add.w	r0, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     addw	r0, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add	r0, sp, r0
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add	sp, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     add.w	r0, sp, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adds.w	r0, sp, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     add.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     adds.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     adr.w	r0, #-6
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     and	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     ands	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     ands	r1, r0
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     and.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     ands.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     and.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     ands.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     asrs	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     asr.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     asrs.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     asrs	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     asr.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     asrs.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     bfc	r0, #1, #2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     bfi	r0, r1, #1, #2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     bic	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     bics	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     bics	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     bic.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     bics.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     bic.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     bics.w	r0, r1, r2, lsl #1
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     bkpt	#1
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     clrex
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     clz	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmn.w	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmn	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmn.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     cmn.w	r0, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmp	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmp.w	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmp	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmp	r0, r10
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     cmp.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     cmp.w	r0, r1, lsl #1
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     dmb	sy
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     dsb	sy
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     eor	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     eors	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     eors	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     eor.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     eors.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     eor.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     eors.w	r0, r1, r2, lsl #1
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     isb	sy
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldm	r0!, {r1}
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldm.w	r0, {r1}
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldm.w	r0, {r1}
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r1, [r0], #4
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldmdb	r0, {r1}
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldmdb	r0!, {r1}
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [r1, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [sp, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr.w	r0, [r1, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [r1], #1
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [r1, #1]!
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [pc, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr.w	r0, [pc, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb.w	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb	r0, [r1], #1
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb	r0, [r1, #1]!
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb.w	r0, [pc, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrb.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrbt	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1, #-4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1], #4
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrd	r0, r2, [r1, #4]!
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrd	r0, r2, next
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrex	r0, [r1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrex	r0, [r1, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrexb	r0, [r1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrexh	r0, [r1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh	r0, [r1, #2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh.w	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh	r0, [r1], #1
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh	r0, [r1, #1]!
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh.w	r0, [pc, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrh.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrht	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb.w	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb	r0, [r1], #1
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb	r0, [r1, #1]!
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb.w	r0, [pc, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsb.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsbt	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh.w	r0, [r1, #2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh	r0, [r1], #1
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh	r0, [r1, #1]!
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh.w	r0, [pc, #4]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsh.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrsht	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldrt	r0, [r1, #1]
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsls	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsl.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsls.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsls	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsl.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsls.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsrs	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsr.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsrs.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsrs	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsr.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     lsrs.w	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     mla	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     mls	r0, r1, r2, r3
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     movs	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mov.w	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     movs.w	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     movw	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mov	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mov.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     movs.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     movt	r0, #1
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     mrs	r0, apsr
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     msr	apsr_nzcvq, r0
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     muls	r1, r2, r1
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     mul	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mvn	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mvns	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mvns	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mvn.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     mvns.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     mvn.w	r0, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     mvns.w	r0, r1, lsl #1
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     nop
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     nop.w
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orn	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orns	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orn	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orns	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     orn	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     orns	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orr	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orrs	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orrs	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orr.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     orrs.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     orr.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     orrs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     pkhbt	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     pkhbt	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     pkhbt	r0, r2, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     pkhtb	r0, r1, r2, asr #1
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     pop	{r0}
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     pop.w	{r0, r1}
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     ldr	r0, [sp], #4
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -     1.00    -      -      -     push	{r0}
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -     1.00    -      -      -     push.w	{r0, r1}
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r0, [sp, #-4]!
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qadd	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qadd16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qadd8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qasx	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     qdadd	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     qdsub	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qsax	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qsub	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qsub16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     qsub8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     rbit	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     rev	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     rev.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     rev16	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     rev16.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     revsh	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     revsh.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     ror.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rors.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rors	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     ror.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rors.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -     1.00    -      -      -      -     rrx	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -     1.00    -      -      -      -     rrxs	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rsbs	r0, r1, #0
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rsb.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rsbs.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rsb	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     rsbs	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     rsb	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     rsbs	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sadd16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sadd8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sasx	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sbc	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sbcs	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sbcs	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sbc.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sbcs.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     sbc.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     sbcs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     sbfx	r0, r1, #1, #2
+# CHECK-NEXT: 1.00   1.00    -      -      -      -      -      -      -      -      -      -      -      -     sdiv	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sel	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     shadd16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     shadd8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     shasx	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     shsax	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     shsub16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     shsub8	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlabb	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlabt	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlatb	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlatt	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlad	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smladx	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlal	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlalbb	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlalbt	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlaltb	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlaltt	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlald	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlaldx	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlawb	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlawt	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlsd	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlsdx	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlsld	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smlsldx	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smmla	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smmlar	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smmls	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     smmlsr	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smmul	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smmulr	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smuad	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smuadx	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smulbb	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smulbt	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smultb	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smultt	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smull	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smulwb	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smulwt	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smusd	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     smusdx	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     ssat	r0, #1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     ssat	r0, #1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     ssat16	r0, #1, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     ssax	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     ssub16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     ssub8	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -     1.00    -      -      -     stm	r0!, {r1}
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -     1.00    -      -      -     stm.w	r0, {r1}
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -     1.00    -      -      -     stm.w	r0!, {r1}
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -     1.00    -      -      -     stmdb	r0, {r1}
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r1, [r0, #-4]!
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r0, [r1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r0, [r1, #4]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r0, [sp, #4]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str.w	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r0, [r1], #1
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     str.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb	r0, [r1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb.w	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb	r0, [r1], #1
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb	r0, [r1, #1]!
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strb.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strbt	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strd	r0, r1, [r2, #4]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strd	r0, r1, [r2], #4
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strd	r0, r1, [r2, #4]!
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strex	r0, r1, [r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strex	r0, r1, [r2, #4]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strexb	r0, r1, [r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strexh	r0, r1, [r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh	r0, [r1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh	r0, [r1, #2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh.w	r0, [r1, #2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh	r0, [r1, #-1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh	r0, [r1], #1
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh	r0, [r1, #1]!
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh.w	r0, [r1, r2]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strh.w	r0, [r1, r2, lsl #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strht	r0, [r1, #1]
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -     1.00    -      -      -     strt	r0, [r1, #1]
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subs	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subs	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subw	r0, r1, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subs	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     sub.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     subs.w	r0, r1, r2, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sub	sp, #4
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subw	r0, sp, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     sub.w	r0, sp, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     subs.w	r0, sp, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     sub.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     subs.w	r0, sp, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab	r0, r1, r2, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     sxtab16	r0, r1, r2, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     sxtah	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     sxtah	r0, r1, r2, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxtb	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxtb.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxtb.w	r0, r1, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxtb16	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxtb16	r0, r1, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxth	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxth.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     sxth.w	r0, r1, ror #8
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     tbb	[r0, r1]
+# CHECK-NEXT:  -      -      -     0.50   0.50    -      -      -      -      -      -      -      -      -     tbh	[r0, r1, lsl #1]
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     teq.w	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     teq.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     teq.w	r0, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     tst.w	r0, #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     tst	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -      -      -      -      -      -      -     tst.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -      -     1.00    -      -      -      -      -     tst.w	r0, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uadd16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uadd8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uasx	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     ubfx	r0, r1, #1, #2
+# CHECK-NEXT: 1.00   1.00    -      -      -      -      -      -      -      -      -      -      -      -     udiv	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uhadd16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uhadd8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uhasx	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uhsax	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uhsub16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uhsub8	r0, r1, r2
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     umaal	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00   1.00    -      -      -      -      -      -      -     umlal	r0, r1, r2, r3
+# CHECK-NEXT:  -      -      -      -      -     1.00    -      -      -      -      -      -      -      -     umull	r0, r1, r2, r3
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uqadd16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uqadd8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uqasx	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uqsax	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uqsub16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uqsub8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     usad8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -     1.00    -     1.00    -      -      -      -      -      -     usada8	r0, r1, r2, r3
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     usat	r0, #1, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     usat	r0, #1, r1, lsl #1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     usat16	r0, #1, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     usax	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     usub16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     usub8	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab	r0, r1, r2, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab16	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     uxtab16	r0, r1, r2, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     uxtah	r0, r1, r2
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00   1.00    -      -      -      -      -     uxtah	r0, r1, r2, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxtb	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxtb.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxtb.w	r0, r1, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxtb16	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxtb16	r0, r1, ror #8
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxth	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxth.w	r0, r1
+# CHECK-NEXT: 0.50   0.50    -      -      -      -      -     1.00    -      -      -      -      -      -     uxth.w	r0, r1, ror #8
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     wfe
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     wfi
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -      -      -      -     yield

@@ -43,6 +43,9 @@ def M7UnitALU    : ProcResource<2>;
 def M7UnitShift1 : ProcResource<1> { let BufferSize = 0; }
 def M7UnitShift2 : ProcResource<1> { let BufferSize = 0; }
 def M7UnitMAC    : ProcResource<1> { let BufferSize = 0; }
+// The path that reads the value of an integer store, the accumulator of an
+// integer multiply-accumulate and the operand of a move to an FP register.
+def M7UnitRead   : ProcResource<1> { let BufferSize = 0; }
 def M7UnitBranch : ProcResource<1> { let BufferSize = 0; }
 def M7UnitVFP    : ProcResource<1> { let BufferSize = 0; }
 def M7UnitVPortL : ProcResource<1> { let BufferSize = 0; }
@@ -88,9 +91,9 @@ let Latency = 2, RetireOOO = 1 in {
 
 // Multiply-accumulates.
 let Latency = 2, RetireOOO = 1 in {
-  def : WriteRes<WriteMAC16,   [M7UnitMAC]>;
-  def : WriteRes<WriteMAC32,   [M7UnitMAC]>;
-  def : WriteRes<WriteMAC64Lo, [M7UnitMAC]> { let Latency = 2; }
+  def : WriteRes<WriteMAC16,   [M7UnitMAC, M7UnitRead]>;
+  def : WriteRes<WriteMAC32,   [M7UnitMAC, M7UnitRead]>;
+  def : WriteRes<WriteMAC64Lo, [M7UnitMAC, M7UnitRead]>;
   def : WriteRes<WriteMAC64Hi, []> { let NumMicroOps = 0; }
 }
 
@@ -108,7 +111,8 @@ let RetireOOO = 1 in {
   def : WriteRes<WriteLd,    [M7UnitLoad]> { let Latency = 1; }
   def : WriteRes<WritePreLd, [M7UnitLoad]> { let Latency = 2; }
 }
-def : WriteRes<WriteST,    [M7UnitStore]> {
+// A store cannot issue with a multiply.
+def : WriteRes<WriteST,    [M7UnitStore, M7UnitMAC, M7UnitRead]> {
   let Latency = 2;
   let RetireOOO = 1;
 }
@@ -373,7 +377,7 @@ def M7LoadDP  : SchedWriteRes<[M7UnitLoadL, M7UnitLoadH, M7UnitVPortL, M7UnitVPo
   let SingleIssue = 1;
   let RetireOOO = 1;
 }
-def M7StoreSP : SchedWriteRes<[M7UnitStore, M7UnitVPort]> {
+def M7StoreSP : SchedWriteRes<[M7UnitStore, M7UnitMAC, M7UnitVPort]> {
   let RetireOOO = 1;
 }
 def M7StoreDP : SchedWriteRes<[M7UnitStore, M7UnitVPortL, M7UnitVPortH]> {
@@ -421,13 +425,11 @@ def : InstRW<[WriteALUsi, M7Ex1ReadNoFastBypass, M7Read_ISS],
 def : InstRW<[WriteALUsi, M7Read_ISS],
              (instregex "t2MVNs")>;
 
-// Treat pure shift operations (except for RRX) as if they used the EX1
-// shifter but have timing as if they used the EX2 shifter as they usually
-// can choose the EX2 shifter when needed.  Will miss a few dual-issue cases,
-// but the results prove to be better than trying to get them exact.
+// Pure shift operations (except for RRX) use either the EX1 or the EX2 shifter
+// and can issue with any other shift.
 
 def : InstRW<[M7WriteShift2, M7Read_ISS], (instregex "t2RRX$")>;
-def : InstRW<[WriteALUsi], (instregex "(t|t2)(LSL|LSR|ASR|ROR)r", "tROR")>;
+def : InstRW<[WriteALU], (instregex "(t|t2)(LSL|LSR|ASR|ROR)r", "tROR")>;
 
 // Instructions that use the shifter, but have normal timing, except that BFI
 // reads the inserted value early.
@@ -443,6 +445,8 @@ def : InstRW<[WriteALU, M7Slot0Only], (instregex "t2CLZ")>;
 // MAC operations that don't have SchedRW set.
 
 def : InstRW<[WriteMAC32, ReadMUL, ReadMUL, ReadMAC], (instregex "t2SML[AS]D")>;
+// The dual multiplies do not have an accumulator.
+def : InstRW<[WriteMUL32, ReadMUL, ReadMUL], (instregex "t2SMU(A|S)D")>;
 
 // Divides are special because they stall for their latency, and so look like a
 // single-cycle as far as scheduling opportunities go.  By putting WriteALU
@@ -494,7 +498,13 @@ def : InstRW<[M7WriteShSIMD1, M7Read_ISS],
              (instregex "t2(SBFX|UBFX)")>;
 def : InstRW<[M7WriteShSIMD1, M7Ex1ReadNoFastBypass, M7Read_ISS],
              (instregex "t2PKH(BT|TB)", "t2(S|U)XTA")>;
-def : InstRW<[M7WriteSIMD2, ReadALU, ReadALU, M7Read_EX2],
+// USADA8 also uses the multiplier.
+def M7WriteUSADA8 : SchedWriteRes<[M7UnitSIMD, M7UnitALU, M7UnitMAC]> {
+  let Latency = 2;
+  let BeginGroup = 1;
+  let RetireOOO = 1;
+}
+def : InstRW<[M7WriteUSADA8, ReadALU, ReadALU, M7Read_EX2],
              (instregex "t2USADA8")>;
 
 // MSR/MRS
@@ -523,11 +533,11 @@ def : InstRW<[M7WriteVFPLatOverride, WriteFPALU64],
 
 // VCMP
 def M7WriteVCMPS : SchedWriteRes<[M7UnitVFP, M7UnitVPort]> {
-  let Latency = 0;
+  let Latency = 4;
   let RetireOOO = 1;
 }
 def M7WriteVCMPD : SchedWriteRes<[M7UnitVFP, M7UnitVPort, M7UnitVPort]> {
-  let Latency = 0;
+  let Latency = 4;
   let BeginGroup = 1;
   let RetireOOO = 1;
 }
@@ -535,7 +545,13 @@ def : InstRW<[M7WriteVCMPS], (instregex "VCMPS$")>;
 def : InstRW<[M7WriteVCMPD], (instregex "VCMPD$")>;
 
     // VMRS/VMSR
-def M7VMRS : SchedWriteRes<[M7UnitVFP, M7UnitVPort]> { let SingleIssue = 1; }
+// VMRS issues alone and takes 2 cycles, and waits for the result of the compare.
+def M7VMRS : SchedWriteRes<[M7UnitVFP, M7UnitVPort]> {
+  let Latency = 2;
+  let RetireOOO = 1;
+  let NumMicroOps = 4;
+  let SingleIssue = 1;
+}
 def M7VMSR : SchedWriteRes<[M7UnitVFP, M7UnitVPort]> { let SingleIssue = 1; }
 def : InstRW<[M7VMRS], (instregex "FMSTAT")>;
 def : InstRW<[M7VMSR], (instregex "VMSR")>;
@@ -549,6 +565,16 @@ def : InstRW<[M7WriteVFPLatOverride, WriteFPALU64, M7Slot0Only,
 
 // VMOV
 def : InstRW<[WriteFPMOV], (instregex "VMOV(H|S)$")>;
+def M7WriteVMOVRS : SchedWriteRes<[M7UnitVPort]> {
+  let Latency = 1;
+  let RetireOOO = 1;
+}
+def : InstRW<[M7WriteVMOVRS], (instregex "VMOVR(H|S)$")>;
+def M7WriteVMOVSR : SchedWriteRes<[M7UnitRead, M7UnitVPort]> {
+  let Latency = 3;
+  let RetireOOO = 1;
+}
+def : InstRW<[M7WriteVMOVSR], (instregex "VMOV(H|S)R$")>;
 // The moves of an immediate go through the FP pipeline.
 def : InstRW<[WriteFPALU32], (instregex "FCONST(H|S)")>;
 def : InstRW<[WriteFPMOV, M7WriteVFPExtraVPort, M7Slot0Only],
