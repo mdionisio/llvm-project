@@ -176,25 +176,25 @@ vmla.f64 d1, d8, d9
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      101
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 2.0
+# CHECK-NEXT: uOps Per Cycle:    1.98
+# CHECK-NEXT: IPC:               1.98
+# CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [5] Code Region - shift-alu-shift
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      101
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
-# CHECK-NEXT: Block RThroughput: 2.0
+# CHECK-NEXT: uOps Per Cycle:    1.98
+# CHECK-NEXT: IPC:               1.98
+# CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [6] Code Region - alu-shift-alu-shift
 
