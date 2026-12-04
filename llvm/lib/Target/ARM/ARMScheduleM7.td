@@ -325,12 +325,12 @@ def : InstRW<[WriteLd, M7LoadLatency1, M7SingleIssue, M7Read_ISS],
       (instregex "t2LDRDi")>;
 
 // Word load / preload. A word load that crosses a word boundary issues alone and
-// takes 2 cycles, and the result is available a cycle later. The instructions
-// that follow it are delayed even more, unless they are loads that cross a word
-// boundary too: keep these together. The address is not known, but the compiler
-// knows whether the data is aligned.
+// takes 2 cycles, and the result is available 3 cycles later than that of an
+// aligned one. The instructions that follow it are delayed even more, unless
+// they are loads: this is not modeled, because the compiler only knows that the
+// data may not be aligned. The address is not known in an MCInst.
 def M7WriteLdUnaligned : SchedWriteRes<[M7UnitLoad]> {
-  let Latency = 2;
+  let Latency = 4;
   let ReleaseAtCycles = [2];
   let NumMicroOps = 4;
   let SingleIssue = 1;
