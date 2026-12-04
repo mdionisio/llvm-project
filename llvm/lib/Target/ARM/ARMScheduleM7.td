@@ -319,14 +319,30 @@ def : InstRW<[WriteLd, M7LoadLatency1, M7SingleIssue, M7BaseUpdate, M7Read_ISS],
 def : InstRW<[WriteLd, M7LoadLatency1, M7SingleIssue, M7Read_ISS],
       (instregex "t2LDRDi")>;
 
-// Word load / preload
+// Word load / preload. A word load that crosses a word boundary issues alone and
+// takes 2 cycles, and the result is available a cycle later. The instructions
+// that follow it are delayed even more, unless they are loads that cross a word
+// boundary too: keep these together. The address is not known, but the compiler
+// knows whether the data is aligned.
+def M7WriteLdUnaligned : SchedWriteRes<[M7UnitLoad]> {
+  let Latency = 2;
+  let ReleaseAtCycles = [2];
+  let NumMicroOps = 4;
+  let SingleIssue = 1;
+}
+def M7WriteLdWord : SchedWriteVariant<[
+  SchedVar<IsUnalignedWordLoadPred, [M7WriteLdUnaligned]>,
+  SchedVar<NoSchedPred,             [WriteLd]>]>;
+
 def : InstRW<[WriteLd],
       (instregex "t2LDRpc", "t2PL[DI]pci", "tLDRpci")>;
-def : InstRW<[WriteLd, M7Read_ISS],
-      (instregex "t2LDR(i|T)", "t2PL[DI](W)?i", "tLDRi", "tLDRspi")>;
-def : InstRW<[WriteLd, M7Read_ISS, M7Read_ISS],
-      (instregex "t2LDRs", "t2PL[DI](w)?s", "tLDRr")>;
-def : InstRW<[WriteLd, M7BaseUpdate, M7Read_ISS],
+def : InstRW<[WriteLd, M7Read_ISS], (instregex "t2PL[DI](W)?i")>;
+def : InstRW<[M7WriteLdWord, M7Read_ISS],
+      (instregex "t2LDR(i|T)", "tLDRi", "tLDRspi")>;
+def : InstRW<[WriteLd, M7Read_ISS, M7Read_ISS], (instregex "t2PL[DI](w)?s")>;
+def : InstRW<[M7WriteLdWord, M7Read_ISS, M7Read_ISS],
+      (instregex "t2LDRs", "tLDRr")>;
+def : InstRW<[M7WriteLdWord, M7BaseUpdate, M7Read_ISS],
       (instregex "t2LDR_(POST|PRE)")>;
 
 // Stores
