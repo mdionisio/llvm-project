@@ -37,23 +37,24 @@ vldr d0, [r1]
 # CHECK-NEXT: [2]   - M7UnitLoadH
 # CHECK-NEXT: [3]   - M7UnitLoadL
 # CHECK-NEXT: [4]   - M7UnitMAC
-# CHECK-NEXT: [5]   - M7UnitSIMD
-# CHECK-NEXT: [6]   - M7UnitShift1
-# CHECK-NEXT: [7]   - M7UnitShift2
-# CHECK-NEXT: [8]   - M7UnitStore
-# CHECK-NEXT: [9]   - M7UnitVFP
-# CHECK-NEXT: [10]  - M7UnitVPortH
-# CHECK-NEXT: [11]  - M7UnitVPortL
+# CHECK-NEXT: [5]   - M7UnitRead
+# CHECK-NEXT: [6]   - M7UnitSIMD
+# CHECK-NEXT: [7]   - M7UnitShift1
+# CHECK-NEXT: [8]   - M7UnitShift2
+# CHECK-NEXT: [9]   - M7UnitStore
+# CHECK-NEXT: [10]  - M7UnitVFP
+# CHECK-NEXT: [11]  - M7UnitVPortH
+# CHECK-NEXT: [12]  - M7UnitVPortL
 
 # CHECK:      Resource pressure per iteration:
-# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]
-# CHECK-NEXT: 1.00   1.00    -     1.00   1.00    -      -      -      -      -      -     1.00   1.00
+# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]
+# CHECK-NEXT: 1.00   1.00    -     1.00   1.00    -      -      -      -      -      -      -     1.00   1.00
 
 # CHECK:      Resource pressure by instruction:
-# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   Instructions:
-# CHECK-NEXT:  -     1.00    -      -      -      -      -      -      -      -      -      -      -     add.w	r1, r1, #1
-# CHECK-NEXT: 1.00    -      -      -      -      -      -      -      -      -      -      -      -     add.w	r1, r1, #2
-# CHECK-NEXT:  -      -      -     1.00   1.00    -      -      -      -      -      -     1.00   1.00   vldr	d0, [r1]
+# CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   Instructions:
+# CHECK-NEXT:  -     1.00    -      -      -      -      -      -      -      -      -      -      -      -     add.w	r1, r1, #1
+# CHECK-NEXT: 1.00    -      -      -      -      -      -      -      -      -      -      -      -      -     add.w	r1, r1, #2
+# CHECK-NEXT:  -      -      -     1.00   1.00    -      -      -      -      -      -      -     1.00   1.00   vldr	d0, [r1]
 
 # CHECK:      Timeline view:
 # CHECK-NEXT: Index     012345
