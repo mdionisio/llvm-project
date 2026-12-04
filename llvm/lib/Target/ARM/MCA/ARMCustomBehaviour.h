@@ -20,6 +20,17 @@
 namespace llvm {
 namespace mca {
 
+// Record the address of the loads of up to 4 bytes as operands of the
+// mca::Instruction: base register (PC for a literal), byte offset, and 1 if the
+// base register is written back.
+class ARMInstrPostProcess : public InstrPostProcess {
+public:
+  ARMInstrPostProcess(const MCSubtargetInfo &STI, const MCInstrInfo &MCII)
+      : InstrPostProcess(STI, MCII) {}
+
+  void postProcessInstruction(Instruction &Inst, const MCInst &MCI) override;
+};
+
 class ARMCustomBehaviour : public CustomBehaviour {
   // The instructions are fetched in aligned blocks of 8 bytes, one per cycle,
   // and they can issue in the cycle after. These are source indices.
@@ -36,6 +47,10 @@ class ARMCustomBehaviour : public CustomBehaviour {
   void fetchM7Block();
 
   unsigned checkM7Hazard(ArrayRef<InstRef> IssuedInst, const InstRef &IR);
+
+  // Return true if the two loads, the first issued in this cycle, use the same
+  // 32-bit port of the data TCM.
+  bool sameM7DTCMPort(const Instruction &First, const Instruction &Second) const;
 
   // Return true if Second can issue in the same cycle as First, just before it
   // in program order, on the Cortex-M7. Only used if one of them is an FP
