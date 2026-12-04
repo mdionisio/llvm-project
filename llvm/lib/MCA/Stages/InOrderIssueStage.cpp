@@ -402,6 +402,7 @@ llvm::Error InOrderIssueStage::cycleStart() {
 
   PRF.cycleStart();
   LSU.cycleEvent();
+  CB.cycleStart();
 
   // Release consumed resources.
   SmallVector<ResourceRef, 4> Freed;
