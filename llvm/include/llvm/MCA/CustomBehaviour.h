@@ -76,6 +76,11 @@ public:
 
   virtual ~CustomBehaviour();
 
+  /// Invoked by the in-order pipeline at the start of every cycle, before it
+  /// issues any instruction. Targets can use it to model a state that changes
+  /// with time, like the instructions that have been fetched.
+  virtual void cycleStart() {}
+
   /// Before the llvm-mca pipeline dispatches an instruction, it first checks
   /// for any register or resource dependencies / hazards. If it doesn't find
   /// any, this method will be invoked to determine if there are any custom
