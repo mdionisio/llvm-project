@@ -210,7 +210,7 @@ vstr.f32 s0, [r0]
 # CHECK-NEXT:  1      3     1.00                        vmov	r0, r1, d1
 # CHECK-NEXT:  1      3     1.00                        vmov	s0, s1, r0, r1
 # CHECK-NEXT:  1      3     1.00                        vmov	r0, r1, s0, s1
-# CHECK-NEXT:  1      3     0.50                        vmov.f32	s0, #1.000000e+00
+# CHECK-NEXT:  1      3     1.00                        vmov.f32	s0, #1.000000e+00
 # CHECK-NEXT:  1      3     1.00                        vmov.f64	d0, #1.000000e+00
 # CHECK-NEXT:  1      3     0.50                        vmov.f32	s0, s1
 # CHECK-NEXT:  1      3     1.00                        vmov.f64	d0, d1
@@ -266,7 +266,7 @@ vstr.f32 s0, [r0]
 
 # CHECK:      Resource pressure per iteration:
 # CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]
-# CHECK-NEXT:  -      -      -     1.50   1.50    -      -      -      -     2.00   104.00 81.00  81.00
+# CHECK-NEXT:  -      -      -     1.50   1.50    -      -      -      -     2.00   105.00 81.00  81.00
 
 # CHECK:      Resource pressure by instruction:
 # CHECK-NEXT: [0.0]  [0.1]  [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   Instructions:
@@ -350,7 +350,7 @@ vstr.f32 s0, [r0]
 # CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -     1.00   1.00   vmov	r0, r1, d1
 # CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -     1.00   1.00   vmov	s0, s1, r0, r1
 # CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -     1.00   1.00   vmov	r0, r1, s0, s1
-# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -     0.50   0.50   vmov.f32	s0, #1.000000e+00
+# CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -     1.00   0.50   0.50   vmov.f32	s0, #1.000000e+00
 # CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -     1.00   1.00   vmov.f64	d0, #1.000000e+00
 # CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -     0.50   0.50   vmov.f32	s0, s1
 # CHECK-NEXT:  -      -      -      -      -      -      -      -      -      -      -     1.00   1.00   vmov.f64	d0, d1

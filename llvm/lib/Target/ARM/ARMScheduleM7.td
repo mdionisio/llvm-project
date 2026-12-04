@@ -53,19 +53,24 @@ def M7UnitSIMD   : ProcResource<1> { let BufferSize = 0; }
 //===---------------------------------------------------------------------===//
 // Subtarget-specific SchedWrite types with map ProcResources and set latency.
 
-def : WriteRes<WriteALU, [M7UnitALU]> { let Latency = 1; }
+def : WriteRes<WriteALU, [M7UnitALU]> {
+  let Latency = 1;
+  let RetireOOO = 1;
+}
 
 // Basic ALU with shifts.
-let Latency = 1 in {
+let Latency = 1, RetireOOO = 1 in {
   def : WriteRes<WriteALUsi,  [M7UnitALU, M7UnitShift1]>;
   def : WriteRes<WriteALUsr,  [M7UnitALU, M7UnitShift1]>;
   def : WriteRes<WriteALUSsr, [M7UnitALU, M7UnitShift1]>;
 }
 
 // Compares.
-def : WriteRes<WriteCMP,   [M7UnitALU]> { let Latency = 1; }
-def : WriteRes<WriteCMPsi, [M7UnitALU, M7UnitShift1]> { let Latency = 2; }
-def : WriteRes<WriteCMPsr, [M7UnitALU, M7UnitShift1]> { let Latency = 2; }
+let RetireOOO = 1 in {
+  def : WriteRes<WriteCMP,   [M7UnitALU]> { let Latency = 1; }
+  def : WriteRes<WriteCMPsi, [M7UnitALU, M7UnitShift1]> { let Latency = 2; }
+  def : WriteRes<WriteCMPsr, [M7UnitALU, M7UnitShift1]> { let Latency = 2; }
+}
 
 // The Cortex-M7 completes instructions out of order.  RetireOOO has no effect
 // on scheduling, but without it llvm-mca delays the instructions that complete
@@ -99,17 +104,22 @@ def : WriteRes<WriteDIV, [M7UnitALU]> {
 }
 
 // Loads/Stores.
-def : WriteRes<WriteLd,    [M7UnitLoad]> { let Latency = 1; }
-def : WriteRes<WritePreLd, [M7UnitLoad]> { let Latency = 2; }
+let RetireOOO = 1 in {
+  def : WriteRes<WriteLd,    [M7UnitLoad]> { let Latency = 1; }
+  def : WriteRes<WritePreLd, [M7UnitLoad]> { let Latency = 2; }
+}
 def : WriteRes<WriteST,    [M7UnitStore]> {
   let Latency = 2;
   let RetireOOO = 1;
 }
 
 // Branches.
-def : WriteRes<WriteBr,    [M7UnitBranch]> { let Latency = 2; }
-def : WriteRes<WriteBrL,   [M7UnitBranch]> { let Latency = 2; }
-def : WriteRes<WriteBrTbl, [M7UnitBranch]> { let Latency = 2; }
+// No instruction issues in the same cycle after a taken branch.
+let Latency = 2, RetireOOO = 1, EndGroup = 1 in {
+  def : WriteRes<WriteBr,    [M7UnitBranch]>;
+  def : WriteRes<WriteBrL,   [M7UnitBranch]>;
+  def : WriteRes<WriteBrTbl, [M7UnitBranch]>;
+}
 
 // Noop.
 def : WriteRes<WriteNoop, []> { let Latency = 0; }
@@ -196,7 +206,6 @@ def M7Slot0Only   : SchedWriteRes<[]> {
 // What pipeline stage operands need to be ready for depending on
 // where they come from.
 def : ReadAdvance<ReadALUsr, 0>;
-def : ReadAdvance<ReadMUL, 0>;
 def : ReadAdvance<ReadMAC, 1>;
 def : ReadAdvance<ReadALU, 0>;
 def : ReadAdvance<ReadFPMUL, 0>;
@@ -204,6 +213,12 @@ def : ReadAdvance<ReadFPMAC, 3, [WriteFPMAC32]>; // Only from another MAC.
 def M7Read_ISS : SchedReadAdvance<-1>;     // operands needed at EX1
 def M7Read_EX2   : SchedReadAdvance<1>;    // operands needed at EX3
 def M7Read_EX3   : SchedReadAdvance<2>;    // operands needed at EX4
+
+// Conditional branches are predicted: they can issue in the same cycle as the
+// instruction that sets the flags.
+def M7ReadBrFlags : SchedReadAdvance<1>;
+def : InstRW<[WriteBr, M7ReadBrFlags, M7ReadBrFlags, M7ReadBrFlags],
+             (instregex "(t|t2)Bcc$")>;
 
 // Non general purpose instructions may not be dual issued. These
 // use both issue units.
@@ -236,6 +251,9 @@ def M7LoadLatency1 : SchedWriteRes<[]> {
     let Latency = 1;
     let NumMicroOps = 0;
 }
+
+// Loaded values reach the multiplier a cycle later than the ALUs.
+def : ReadAdvance<ReadMUL, -1, [WriteLd, M7LoadLatency1]>;
 def M7SlowLoad : SchedWriteRes<[M7UnitLoad]> {
   let Latency = 2;
   let RetireOOO = 1;
@@ -330,13 +348,18 @@ def : InstRW<[M7TableLoad, M7Read_ISS, M7Read_ISS], (instregex "t2TB")>;
 
 // VFP loads and stores
 
-def M7LoadSP  : SchedWriteRes<[M7UnitLoad, M7UnitVPort]> { let Latency = 1; }
+def M7LoadSP  : SchedWriteRes<[M7UnitLoad, M7UnitVPort]> {
+  let Latency = 1;
+  let RetireOOO = 1;
+}
 def M7LoadDP  : SchedWriteRes<[M7UnitLoadL, M7UnitLoadH, M7UnitVPortL, M7UnitVPortH]> {
   let Latency = 2;
   let SingleIssue = 1;
   let RetireOOO = 1;
 }
-def M7StoreSP : SchedWriteRes<[M7UnitStore, M7UnitVPort]>;
+def M7StoreSP : SchedWriteRes<[M7UnitStore, M7UnitVPort]> {
+  let RetireOOO = 1;
+}
 def M7StoreDP : SchedWriteRes<[M7UnitStore, M7UnitVPortL, M7UnitVPortH]> {
   let SingleIssue = 1;
 }
@@ -437,7 +460,8 @@ def M7WriteShSIMD2 : SchedWriteRes<[M7UnitSIMD, M7UnitALU, M7UnitShift1]> {
   let RetireOOO = 1;
 }
 
-def : InstRW<[M7WriteShSIMD2, M7Read_ISS],
+// The first operand is the immediate.
+def : InstRW<[M7WriteShSIMD2, M7Read_ISS, M7Read_ISS],
              (instregex "t2(S|U)SAT")>;
 def : InstRW<[M7WriteSIMD1, ReadALU],
              (instregex "(t|t2)(S|U)XT(B|H)")>;
@@ -452,7 +476,7 @@ def : InstRW<[M7WriteShSIMD0, M7Read_ISS],
              (instregex "t2(RBIT|REV)", "tREV")>;
 def : InstRW<[M7WriteShSIMD1, M7Read_ISS],
              (instregex "t2(SBFX|UBFX)")>;
-def : InstRW<[M7WriteShSIMD1, ReadALU, M7Read_ISS],
+def : InstRW<[M7WriteShSIMD1, M7Ex1ReadNoFastBypass, M7Read_ISS],
              (instregex "t2PKH(BT|TB)", "t2(S|U)XTA")>;
 def : InstRW<[M7WriteSIMD2, ReadALU, ReadALU, M7Read_EX2],
              (instregex "t2USADA8")>;
@@ -508,8 +532,9 @@ def : InstRW<[M7WriteVFPLatOverride, WriteFPALU64, M7Slot0Only,
              (instregex "VSEL.*D$")>;
 
 // VMOV
-def : InstRW<[WriteFPMOV],
-             (instregex "VMOV(H|S)$", "FCONST(H|S)")>;
+def : InstRW<[WriteFPMOV], (instregex "VMOV(H|S)$")>;
+// The moves of an immediate go through the FP pipeline.
+def : InstRW<[WriteFPALU32], (instregex "FCONST(H|S)")>;
 def : InstRW<[WriteFPMOV, M7WriteVFPExtraVPort, M7Slot0Only],
              (instregex "VMOVD$")>;
 def : InstRW<[WriteFPMOV, M7WriteVFPExtraVPort, M7Slot0Only],
