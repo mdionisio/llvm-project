@@ -86,6 +86,11 @@ class ARMM7FPMACHazardRecognizer : public ScheduleHazardRecognizer {
   unsigned Wait = 0;
   // Whether a multiply-accumulate was issued in the current cycle.
   bool IssuedMAC = false;
+  // The instructions issued in the current and in the previous cycle.
+  SmallVector<const MachineInstr *, 2> Current, Previous;
+  // Set if a multiply-accumulate issued first in the current cycle does not
+  // pair with a following instruction that writes this register.
+  Register NoPairReg;
 
 public:
   ARMM7FPMACHazardRecognizer(const ScheduleDAG *DAG) : DAG(DAG) {
@@ -110,6 +115,8 @@ public:
 private:
   bool canScheduleMACBefore(const SUnit &SU) const;
   bool canPair(const MachineInstr &First, const MachineInstr &Second) const;
+  Register getLoadedRegister(const MachineInstr &MI) const;
+  bool breaksPair(const MachineInstr &MI) const;
 };
 
 } // end namespace llvm
