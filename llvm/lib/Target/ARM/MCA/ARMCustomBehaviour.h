@@ -41,6 +41,15 @@ class ARMCustomBehaviour : public CustomBehaviour {
   unsigned NumAvailable = 0;
   // The first instruction that has not issued yet.
   unsigned NextToIssue = 0;
+  // The cycle, and the issue cycle of the recent instructions, by source index.
+  static constexpr unsigned M7IssueHistory = 64;
+  unsigned Cycle = 0;
+  unsigned IssueIndex[M7IssueHistory] = {};
+  unsigned IssueCycle[M7IssueHistory] = {};
+  // A multiply-accumulate issued in this cycle that does not pair with a
+  // following instruction that writes NoPairReg.
+  unsigned NoPairIndex = ~0u;
+  MCRegister NoPairReg;
   // Offset of the next instruction to fetch from the start of the next block.
   // It is negative if the instruction starts in the previous one.
   int FetchOffset = 0;
@@ -57,6 +66,16 @@ class ARMCustomBehaviour : public CustomBehaviour {
   // in program order, on the Cortex-M7. Only used if one of them is an FP
   // instruction.
   bool canPairOnM7(const Instruction &First, const Instruction &Second) const;
+
+  void recordM7Issue(unsigned Index);
+
+  // Return true if the instruction issued in the previous cycle, without
+  // another one.
+  bool issuedAloneInPreviousCycle(unsigned Index) const;
+
+  // Return an operand of Inst written by a load issued alone in the previous
+  // cycle, or no register.
+  MCRegister getM7LoadedRegister(unsigned Index, const Instruction &Inst) const;
 
   // Return true if no instruction in flight delays the operands of Inst.
   bool hasOperandsReady(ArrayRef<InstRef> IssuedInst,
