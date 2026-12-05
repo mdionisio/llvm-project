@@ -1,0 +1,200 @@
+//===- ARMSchedScore.cpp - Estimated cycles of the final code -------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+/// \file
+/// EXPERIMENT. Estimate the cycles of a function after register allocation and
+/// scheduling: simulate the in-order issue of each block with the scheduling
+/// model and the hazards of the target (the hazard recognizer for code that is
+/// already scheduled), and weigh it with the block frequency. Nothing here is
+/// specific to a target. A loop of one block is
+/// simulated over several iterations. Print the result with
+/// -arm-print-sched-score.
+//
+//===----------------------------------------------------------------------===//
+
+#include "ARM.h"
+#include "ARMSubtarget.h"
+#include "llvm/CodeGen/MachineBlockFrequencyInfo.h"
+#include "llvm/CodeGen/MachineFunctionPass.h"
+#include "llvm/CodeGen/ScheduleHazardRecognizer.h"
+#include "llvm/CodeGen/TargetInstrInfo.h"
+#include "llvm/CodeGen/TargetSchedule.h"
+#include "llvm/Support/Debug.h"
+#include "llvm/Support/raw_ostream.h"
+
+using namespace llvm;
+
+#define DEBUG_TYPE "arm-sched-score"
+
+namespace {
+class ARMSchedScore : public MachineFunctionPass {
+public:
+  static char ID;
+  ARMSchedScore() : MachineFunctionPass(ID) {}
+  StringRef getPassName() const override { return "ARM schedule score"; }
+  void getAnalysisUsage(AnalysisUsage &AU) const override {
+    AU.setPreservesAll();
+    AU.addRequired<MachineBlockFrequencyInfoWrapperPass>();
+    MachineFunctionPass::getAnalysisUsage(AU);
+  }
+  bool runOnMachineFunction(MachineFunction &MF) override;
+};
+
+struct Def {
+  const MachineInstr *MI = nullptr;
+  unsigned OpIdx = 0;
+  unsigned Cycle = 0;
+};
+} // namespace
+
+char ARMSchedScore::ID = 0;
+
+// Cycles to issue the block, or of an iteration of it in steady state if it is
+// a loop.
+static unsigned simulate(const MachineBasicBlock &MBB,
+                         const TargetSchedModel &SM,
+                         const TargetRegisterInfo &TRI,
+                         ScheduleHazardRecognizer *HR) {
+  unsigned HRCycle = 0;
+  if (HR)
+    HR->Reset();
+  auto AdvanceTo = [&](unsigned C) {
+    for (; HR && HRCycle < C; ++HRCycle)
+      HR->AdvanceCycle();
+  };
+  const unsigned NumIter = MBB.isSuccessor(&MBB) ? 4 : 1;
+  const unsigned Width = SM.getIssueWidth();
+  SmallVector<SmallVector<unsigned, 2>, 16> Free(SM.getNumProcResourceKinds());
+  for (unsigned I = 1, E = SM.getNumProcResourceKinds(); I < E; ++I)
+    Free[I].assign(SM.getProcResource(I)->NumUnits, 0);
+  auto FindUnit = [&](unsigned PIdx) -> unsigned & {
+    const MCProcResourceDesc &PR = *SM.getProcResource(PIdx);
+    if (!PR.SubUnitsIdxBegin)
+      return *min_element(Free[PIdx]);
+    unsigned *Best = nullptr;
+    for (unsigned U = 0; U != PR.NumUnits; ++U)
+      for (unsigned &F : Free[PR.SubUnitsIdxBegin[U]])
+        if (!Best || F < *Best)
+          Best = &F;
+    return *Best;
+  };
+
+  DenseMap<unsigned, Def> Defs; // By register unit.
+  unsigned Cycle = 0, MOps = 0, Start = 0, LastStart = 0;
+  for (unsigned Iter = 0; Iter != NumIter; ++Iter) {
+    LastStart = Start;
+    Start = Cycle;
+    for (MachineInstr &MI : const_cast<MachineBasicBlock &>(MBB)) {
+      if (MI.isMetaInstruction() || MI.isDebugInstr())
+        continue;
+      unsigned Ready = Cycle;
+      for (const MachineOperand &MO : MI.all_uses()) {
+        if (!MO.getReg().isPhysical())
+          continue;
+        for (MCRegUnit U : TRI.regunits(MO.getReg().asMCReg())) {
+          auto It = Defs.find(static_cast<unsigned>(U));
+          if (It == Defs.end())
+            continue;
+          const Def &D = It->second;
+          // The latencies of the implicit operands are not in the model.
+          unsigned Lat =
+              D.OpIdx < D.MI->getDesc().getNumOperands() &&
+                      MO.getOperandNo() < MI.getDesc().getNumOperands()
+                  ? SM.computeOperandLatency(D.MI, D.OpIdx, &MI,
+                                             MO.getOperandNo())
+                  : SM.computeInstrLatency(D.MI);
+          Ready = std::max(Ready, D.Cycle + Lat);
+        }
+      }
+      const MCSchedClassDesc *SC = SM.resolveSchedClass(&MI);
+      SmallVector<std::pair<unsigned *, unsigned>, 4> Uses;
+      if (SC && SC->isValid()) {
+        auto ProcRes =
+            make_range(SM.getWriteProcResBegin(SC), SM.getWriteProcResEnd(SC));
+        for (const MCWriteProcResEntry &PE : ProcRes) {
+          const MCProcResourceDesc &PR =
+              *SM.getProcResource(PE.ProcResourceIdx);
+          if (PR.SubUnitsIdxBegin &&
+              any_of(ProcRes, [&](const MCWriteProcResEntry &Other) {
+                return is_contained(ArrayRef(PR.SubUnitsIdxBegin, PR.NumUnits),
+                                    Other.ProcResourceIdx);
+              }))
+            continue;
+          if (PR.BufferSize != 0 && PR.BufferSize != -1)
+            continue;
+          unsigned &F = FindUnit(PE.ProcResourceIdx);
+          Ready = std::max(Ready, F);
+          Uses.push_back({&F, PE.ReleaseAtCycle});
+        }
+      }
+      unsigned N = SC && SC->isValid() ? SM.getNumMicroOps(&MI, SC) : 1;
+      bool Alone = SC && SC->isValid() && SM.mustBeginGroup(&MI, SC);
+      if (Ready > Cycle) {
+        Cycle = Ready;
+        MOps = 0;
+      } else if (MOps && (Alone || MOps + N > Width)) {
+        ++Cycle;
+        MOps = 0;
+      }
+      AdvanceTo(Cycle);
+      if (unsigned Stalls = HR ? HR->PreEmitNoops(&MI) : 0) {
+        Cycle += Stalls;
+        MOps = 0;
+        AdvanceTo(Cycle);
+      }
+      if (HR)
+        HR->EmitInstruction(&MI);
+      for (auto [F, Release] : Uses)
+        *F = std::max(*F, Cycle + Release);
+      for (const MachineOperand &MO : MI.all_defs()) {
+        if (!MO.getReg().isPhysical())
+          continue;
+        for (MCRegUnit U : TRI.regunits(MO.getReg().asMCReg()))
+          Defs[static_cast<unsigned>(U)] = {&MI, MO.getOperandNo(), Cycle};
+      }
+      MOps += N;
+      if (MOps >= Width || (SC && SC->isValid() && SM.mustEndGroup(&MI, SC))) {
+        Cycle += std::max(1u, MOps / Width);
+        MOps = 0;
+      }
+    }
+    if (MOps)
+      ++Cycle;
+    MOps = 0;
+  }
+  return NumIter == 1 ? Cycle : Start - LastStart;
+}
+
+bool ARMSchedScore::runOnMachineFunction(MachineFunction &MF) {
+  TargetSchedModel SM;
+  SM.init(&MF.getSubtarget());
+  const MachineBlockFrequencyInfo &MBFI =
+      getAnalysis<MachineBlockFrequencyInfoWrapperPass>().getMBFI();
+  std::unique_ptr<ScheduleHazardRecognizer> HR(
+      MF.getSubtarget().getInstrInfo()->CreateTargetPostRAHazardRecognizer(
+          MF, nullptr));
+  double Score = 0;
+  for (const MachineBasicBlock &MBB : MF) {
+    double Freq = MBFI.getBlockFreqRelativeToEntryBlock(&MBB);
+    unsigned Cycles =
+        simulate(MBB, SM, *MF.getSubtarget().getRegisterInfo(), HR.get());
+    LLVM_DEBUG(dbgs() << printMBBReference(MBB) << " freq " << Freq
+                      << " cycles " << Cycles << " size " << MBB.size()
+                      << " loop " << MBB.isSuccessor(&MBB) << " first "
+                      << (MBB.empty() ? StringRef("-")
+                                      : MF.getSubtarget().getInstrInfo()->getName(
+                                            MBB.front().getOpcode()))
+                      << "\n");
+    Score += Freq * Cycles;
+  }
+  errs() << "arm-sched-score " << MF.getName() << " " << format("%.1f", Score)
+         << "\n";
+  return false;
+}
+
+FunctionPass *llvm::createARMSchedScorePass() { return new ARMSchedScore(); }

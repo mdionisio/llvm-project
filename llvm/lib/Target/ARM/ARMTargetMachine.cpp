@@ -544,6 +544,8 @@ void ARMPassConfig::addPreEmitPass() {
   if (getOptLevel() != CodeGenOptLevel::None) {
     addPass(createARMBlockPlacementPass());
     addPass(createARMOptimizeBarriersPass());
+    if (CLOpts.print_sched_score)
+      addPass(createARMSchedScorePass());
   }
 }
 

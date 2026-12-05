@@ -149,7 +149,7 @@ ScheduleHazardRecognizer *ARMBaseInstrInfo::CreateTargetMIHazardRecognizer(
         DAG, CLOpts.data_bank_mask.value_or(0x4),
         valueOr(CLOpts.assume_itcm_bankconflict, true)));
     MHR->AddHazardRecognizer(
-        std::make_unique<ARMM7FPMACHazardRecognizer>(*DAG));
+        std::make_unique<ARMM7FPMACHazardRecognizer>(DAG));
   }
 
   // Not inserting ARMHazardRecognizerFPMLx because that would change
@@ -157,6 +157,20 @@ ScheduleHazardRecognizer *ARMBaseInstrInfo::CreateTargetMIHazardRecognizer(
 
   auto BHR = TargetInstrInfo::CreateTargetMIHazardRecognizer(II, DAG);
   MHR->AddHazardRecognizer(std::unique_ptr<ScheduleHazardRecognizer>(BHR));
+  return MHR;
+}
+
+// The rules of the post-RA scheduler, for code that is already scheduled.
+ScheduleHazardRecognizer *
+ARMBaseInstrInfo::CreateTargetPostRAHazardRecognizer(const MachineFunction &MF,
+                                                     MachineLoopInfo *) const {
+  if (!Subtarget.isCortexM7())
+    return nullptr;
+  MultiHazardRecognizer *MHR = new MultiHazardRecognizer();
+  MHR->AddHazardRecognizer(
+      std::make_unique<ARMBankConflictHazardRecognizer>(MF, 0x4, true));
+  MHR->AddHazardRecognizer(
+      std::make_unique<ARMM7FPMACHazardRecognizer>(MF.getSubtarget()));
   return MHR;
 }
 

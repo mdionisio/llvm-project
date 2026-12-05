@@ -98,6 +98,8 @@ defm : BoolField<"arm-use-mulops", "true", "">;
 def : AliasOf<"arm-default-it", "arm-restrict-it=false">;
 
 // ARMTargetMachine.cpp
+defm : BoolField<"arm-print-sched-score", "false",
+  "Print the estimated cycles of each function after scheduling">;
 defm : BoolField<"arm-a15-sd-optimization", "true",
   "Enable optimization of S->D register accesses on A15">;
 defm : BoolField<"arm-atomic-cfg-tidy", "true",

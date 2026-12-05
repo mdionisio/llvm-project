@@ -17,6 +17,7 @@
 #include "llvm/ADT/BitmaskEnum.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/ScheduleHazardRecognizer.h"
+#include "llvm/CodeGen/TargetSchedule.h"
 #include "llvm/Support/DataTypes.h"
 #include <initializer_list>
 
@@ -53,14 +54,20 @@ class ARMBankConflictHazardRecognizer : public ScheduleHazardRecognizer {
 public:
   ARMBankConflictHazardRecognizer(const ScheduleDAG *DAG, int64_t DDM,
                                   bool ABC);
+  ARMBankConflictHazardRecognizer(const MachineFunction &MF, int64_t DDM,
+                                  bool ABC);
   HazardType getHazardType(SUnit *SU, int Stalls) override;
   void Reset() override;
   void EmitInstruction(SUnit *SU) override;
+  // For code that is already scheduled.
+  unsigned PreEmitNoops(MachineInstr *MI) override;
+  void EmitInstruction(MachineInstr *MI) override;
   void AdvanceCycle() override;
   void RecedeCycle() override;
 
 private:
   inline HazardType CheckOffsets(unsigned O0, unsigned O1);
+  HazardType checkLoad(MachineInstr &L0);
 };
 
 // Cortex-M7: after a single-precision multiply-accumulate, the other FP
@@ -68,7 +75,12 @@ private:
 // cycle or go through the multiplier. Group the multiply-accumulates, so that
 // this happens once per group.
 class ARMM7FPMACHazardRecognizer : public ScheduleHazardRecognizer {
-  const ScheduleDAG &DAG;
+  // Null for code that is already scheduled.
+  const ScheduleDAG *DAG;
+  // For code that is already scheduled.
+  TargetSchedModel SchedModelStorage;
+  const TargetSchedModel *SchedModel = nullptr;
+  unsigned NumIssued = 0;
   unsigned Cycle = 0;
   // Cycles to wait for the multiply-accumulates of the previous cycles.
   unsigned Wait = 0;
@@ -76,18 +88,28 @@ class ARMM7FPMACHazardRecognizer : public ScheduleHazardRecognizer {
   bool IssuedMAC = false;
 
 public:
-  ARMM7FPMACHazardRecognizer(const ScheduleDAG &DAG) : DAG(DAG) {
+  ARMM7FPMACHazardRecognizer(const ScheduleDAG *DAG) : DAG(DAG) {
+    MaxLookAhead = 1;
+  }
+  // For code that is already scheduled.
+  ARMM7FPMACHazardRecognizer(const TargetSubtargetInfo &STI) : DAG(nullptr) {
+    SchedModelStorage.init(&STI);
+    SchedModel = &SchedModelStorage;
     MaxLookAhead = 1;
   }
 
   HazardType getHazardType(SUnit *SU, int Stalls) override;
   void Reset() override;
   void EmitInstruction(SUnit *SU) override;
+  // For code that is already scheduled.
+  unsigned PreEmitNoops(MachineInstr *MI) override;
+  void EmitInstruction(MachineInstr *MI) override;
   void AdvanceCycle() override;
   void RecedeCycle() override;
 
 private:
   bool canScheduleMACBefore(const SUnit &SU) const;
+  bool canPair(const MachineInstr &First, const MachineInstr &Second) const;
 };
 
 } // end namespace llvm
