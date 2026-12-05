@@ -483,7 +483,7 @@ yield
 # CHECK-NEXT:  1      1     1.00                        asr.w	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        asrs.w	r0, r1, r2
 # CHECK-NEXT:  1      1     1.00                        bfc	r0, #1, #2
-# CHECK-NEXT:  1      2     1.00                        bfi	r0, r1, #1, #2
+# CHECK-NEXT:  1      1     1.00                        bfi	r0, r1, #1, #2
 # CHECK-NEXT:  1      1     0.50                        bic	r0, r1, #1
 # CHECK-NEXT:  1      1     0.50                        bics	r0, r1, #1
 # CHECK-NEXT:  1      1     0.50                        bics	r0, r1
