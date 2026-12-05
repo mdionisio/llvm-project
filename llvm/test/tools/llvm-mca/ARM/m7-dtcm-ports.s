@@ -3,8 +3,10 @@
 
 # The data TCM of the Cortex-M7 has two 32-bit interfaces selected on bit 2 of
 # the address. Two loads with the same base register only issue together if
-# bit 2 of their offsets differs. Loads with different base registers, and a
-# load and a store, are assumed not to conflict.
+# bit 2 of their offsets differs. Two loads with the same index register and
+# shift are assumed to read two arrays aligned to 8 bytes, on the same
+# interface. Loads with different base registers, and a load and a store, are
+# assumed not to conflict.
 
 # LLVM-MCA-BEGIN different-ports
 ldr r2, [r0, #4]
@@ -39,6 +41,21 @@ ldr r3, [r1, #4]
 # LLVM-MCA-BEGIN load-store
 ldr r2, [r0, #4]
 str r3, [r0, #12]
+# LLVM-MCA-END
+
+# LLVM-MCA-BEGIN same-index
+ldr.w r2, [r0, r4, lsl #2]
+ldr.w r3, [r1, r4, lsl #2]
+# LLVM-MCA-END
+
+# LLVM-MCA-BEGIN different-index
+ldr.w r2, [r0, r4, lsl #2]
+ldr.w r3, [r1, r5, lsl #2]
+# LLVM-MCA-END
+
+# LLVM-MCA-BEGIN different-shift
+ldr.w r2, [r0, r4, lsl #2]
+ldr.w r3, [r1, r4, lsl #1]
 # LLVM-MCA-END
 
 # CHECK:      [0] Code Region - different-ports
@@ -123,4 +140,40 @@ str r3, [r0, #12]
 # CHECK:      Dispatch Width:    2
 # CHECK-NEXT: uOps Per Cycle:    1.96
 # CHECK-NEXT: IPC:               1.96
+# CHECK-NEXT: Block RThroughput: 1.0
+
+# CHECK:      [7] Code Region - same-index
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      200
+# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total uOps:        200
+
+# CHECK:      Dispatch Width:    2
+# CHECK-NEXT: uOps Per Cycle:    1.00
+# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: Block RThroughput: 1.0
+
+# CHECK:      [8] Code Region - different-index
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      200
+# CHECK-NEXT: Total Cycles:      101
+# CHECK-NEXT: Total uOps:        200
+
+# CHECK:      Dispatch Width:    2
+# CHECK-NEXT: uOps Per Cycle:    1.98
+# CHECK-NEXT: IPC:               1.98
+# CHECK-NEXT: Block RThroughput: 1.0
+
+# CHECK:      [9] Code Region - different-shift
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      200
+# CHECK-NEXT: Total Cycles:      101
+# CHECK-NEXT: Total uOps:        200
+
+# CHECK:      Dispatch Width:    2
+# CHECK-NEXT: uOps Per Cycle:    1.98
+# CHECK-NEXT: IPC:               1.98
 # CHECK-NEXT: Block RThroughput: 1.0
