@@ -163,26 +163,6 @@ static bool getBaseOffset(const MachineInstr &MI, const MachineOperand *&BaseOp,
   return false;
 }
 
-// The index register and its shift of a load with a register offset.
-static bool getIndex(const MachineInstr &MI, Register &Index, int64_t &Shift) {
-  switch (MI.getDesc().TSFlags & ARMII::AddrModeMask) {
-  case ARMII::AddrModeT2_so:
-    Index = MI.getOperand(2).getReg();
-    Shift = MI.getOperand(3).getImm();
-    return true;
-  case ARMII::AddrModeT1_1:
-  case ARMII::AddrModeT1_2:
-  case ARMII::AddrModeT1_4:
-    if (!MI.getOperand(2).isReg())
-      return false;
-    Index = MI.getOperand(2).getReg();
-    Shift = 0;
-    return true;
-  default:
-    return false;
-  }
-}
-
 ARMBankConflictHazardRecognizer::ARMBankConflictHazardRecognizer(
     const ScheduleDAG *DAG, int64_t CPUBankMask, bool CPUAssumeITCMConflict)
     : MF(DAG->MF), DL(DAG->MF.getDataLayout()),
@@ -232,34 +212,40 @@ ARMBankConflictHazardRecognizer::checkLoad(MachineInstr &L0) {
   if (!MO0->getSize().hasValue() || MO0->getSize().getValue() > 4)
     return NoHazard;
 
-  bool SPvalid = false;
-  const MachineOperand *SP = nullptr;
-  int64_t SPOffset0 = 0;
+  const MachineOperand *Base0 = nullptr;
+  int64_t BaseOffset0 = 0;
+  bool HasBase0 = getBaseOffset(L0, Base0, BaseOffset0);
+  bool IsLiteral0 = BasePseudoVal0 && BasePseudoVal0->isConstantPool();
 
-  Register Index0;
-  int64_t Shift0 = 0;
-  bool HasIndex0 = getIndex(L0, Index0, Shift0);
+  // The loads are assumed to use the same bank unless they are known not to.
+  // Loads from unrelated addresses usually read arrays that are aligned to 8
+  // bytes, at the same offset.
   for (auto L1 : Accesses) {
-    // The same index in two arrays: assume that the arrays are aligned to 8
-    // bytes, and so on the same bank.
-    Register Index1;
-    int64_t Shift1;
-    if (HasIndex0 && getIndex(*L1, Index1, Shift1) && Index0 == Index1 &&
-        Shift0 == Shift1 && !L1->modifiesRegister(Index0, nullptr))
-      return Hazard;
-
     auto MO1 = *L1->memoperands().begin();
     auto BaseVal1 = MO1->getValue();
     auto BasePseudoVal1 = MO1->getPseudoValue();
     int64_t Offset1 = 0;
+
+    // Constant pools (likely in ITCM, which has one bank) and data.
+    bool IsLiteral1 = BasePseudoVal1 && BasePseudoVal1->isConstantPool();
+    if (IsLiteral0 != IsLiteral1)
+      continue;
+    if (IsLiteral0) {
+      if (AssumeITCMBankConflict)
+        return Hazard;
+      continue;
+    }
 
     // Pointers to the same object
     if (BaseVal0 && BaseVal1) {
       const Value *Ptr0, *Ptr1;
       Ptr0 = GetPointerBaseWithConstantOffset(BaseVal0, Offset0, DL, true);
       Ptr1 = GetPointerBaseWithConstantOffset(BaseVal1, Offset1, DL, true);
-      if (Ptr0 == Ptr1 && Ptr0)
-        return CheckOffsets(Offset0, Offset1);
+      if (Ptr0 == Ptr1 && Ptr0) {
+        if (CheckOffsets(Offset0, Offset1) == Hazard)
+          return Hazard;
+        continue;
+      }
     }
 
     if (BasePseudoVal0 && BasePseudoVal1 &&
@@ -270,31 +256,24 @@ ARMBankConflictHazardRecognizer::checkLoad(MachineInstr &L0) {
       auto FS1 = cast<FixedStackPseudoSourceValue>(BasePseudoVal1);
       Offset0 = MF.getFrameInfo().getObjectOffset(FS0->getFrameIndex());
       Offset1 = MF.getFrameInfo().getObjectOffset(FS1->getFrameIndex());
-      return CheckOffsets(Offset0, Offset1);
+      if (CheckOffsets(Offset0, Offset1) == Hazard)
+        return Hazard;
+      continue;
     }
 
-    // Constant pools (likely in ITCM)
-    if (BasePseudoVal0 && BasePseudoVal1 &&
-        BasePseudoVal0->kind() == BasePseudoVal1->kind() &&
-        BasePseudoVal0->isConstantPool() && AssumeITCMBankConflict)
-      return Hazard;
+    // The same base register, not changed by the first load, such as SP for
+    // different objects in the stack frame.
+    const MachineOperand *Base1;
+    int64_t BaseOffset1;
+    if (HasBase0 && getBaseOffset(*L1, Base1, BaseOffset1) &&
+        Base0->getReg() == Base1->getReg() &&
+        !L1->modifiesRegister(Base1->getReg(), nullptr)) {
+      if (CheckOffsets(BaseOffset0, BaseOffset1) == Hazard)
+        return Hazard;
+      continue;
+    }
 
-    // Is this a stack pointer-relative access?  We could in general try to
-    // use "is this the same register and is it unchanged?", but the
-    // memory operand tracking is highly likely to have already found that.
-    // What we're after here is bank conflicts between different objects in
-    // the stack frame.
-    if (!SPvalid) { // set up SP
-      if (!getBaseOffset(L0, SP, SPOffset0) || SP->getReg().id() != ARM::SP)
-        SP = nullptr;
-      SPvalid = true;
-    }
-    if (SP) {
-      int64_t SPOffset1;
-      const MachineOperand *SP1;
-      if (getBaseOffset(*L1, SP1, SPOffset1) && SP1->getReg().id() == ARM::SP)
-        return CheckOffsets(SPOffset0, SPOffset1);
-    }
+    return Hazard;
   }
 
   return NoHazard;
