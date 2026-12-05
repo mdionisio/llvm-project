@@ -1715,6 +1715,19 @@ bool MachineCopyPropagation::eliminateRoundTrip(MachineInstr &Back) {
   if (!Written)
     return false;
 
+  // When optimizing for size, do not use registers that cost more between the
+  // copies, such as the ones that need a longer encoding.
+  MachineFunction &MF = *MBB.getParent();
+  if (MF.getFunction().hasOptSize()) {
+    ArrayRef<uint8_t> Costs = TRI->getRegisterCosts(MF);
+    int Delta = 0;
+    for (auto [MO, New] : Changes)
+      if (!MO->getParent()->isDebugInstr())
+        Delta += int(Costs[New.id()]) - int(Costs[MO->getReg().id()]);
+    if (Delta > 0)
+      return false;
+  }
+
   LLVM_DEBUG(dbgs() << "MCP: Eliminating round trip\n  " << *First << "  "
                     << Back);
   for (auto [MO, New] : Changes) {
