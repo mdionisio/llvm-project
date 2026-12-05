@@ -179,9 +179,28 @@ ARMBankConflictHazardRecognizer::CheckOffsets(unsigned O0, unsigned O1) {
   return (((O0 ^ O1) & DataMask) != 0) ? NoHazard : Hazard;
 }
 
+ARMBankConflictHazardRecognizer::ARMBankConflictHazardRecognizer(
+    const MachineFunction &MF, int64_t CPUBankMask, bool CPUAssumeITCMConflict)
+    : MF(MF), DL(MF.getDataLayout()),
+      DataMask(DataBankMask.getNumOccurrences() ? int64_t(DataBankMask)
+                                                : CPUBankMask),
+      AssumeITCMBankConflict(AssumeITCMConflict.getNumOccurrences()
+                                 ? AssumeITCMConflict
+                                 : CPUAssumeITCMConflict) {
+  MaxLookAhead = 1;
+}
+
 ScheduleHazardRecognizer::HazardType
 ARMBankConflictHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
-  MachineInstr &L0 = *SU->getInstr();
+  return checkLoad(*SU->getInstr());
+}
+
+unsigned ARMBankConflictHazardRecognizer::PreEmitNoops(MachineInstr *MI) {
+  return checkLoad(*MI) == Hazard ? 1 : 0;
+}
+
+ScheduleHazardRecognizer::HazardType
+ARMBankConflictHazardRecognizer::checkLoad(MachineInstr &L0) {
   if (!L0.mayLoad() || L0.mayStore() || L0.getNumMemOperands() != 1)
     return NoHazard;
 
@@ -253,7 +272,11 @@ ARMBankConflictHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
 void ARMBankConflictHazardRecognizer::Reset() { Accesses.clear(); }
 
 void ARMBankConflictHazardRecognizer::EmitInstruction(SUnit *SU) {
-  MachineInstr &MI = *SU->getInstr();
+  EmitInstruction(SU->getInstr());
+}
+
+void ARMBankConflictHazardRecognizer::EmitInstruction(MachineInstr *MIP) {
+  MachineInstr &MI = *MIP;
   if (!MI.mayLoad() || MI.mayStore() || MI.getNumMemOperands() != 1)
     return;
 
@@ -270,15 +293,11 @@ void ARMBankConflictHazardRecognizer::RecedeCycle() { Accesses.clear(); }
 
 ///////// Cortex-M7 FP multiply-accumulates //////////////
 
-// Cycles from a single-precision multiply-accumulate to the first cycle in
-// which an FP instruction that has to wait for it can issue.
-static constexpr unsigned M7FPMACWait = 4;
-
 // Return true if a multiply-accumulate that does not depend on SU is still to
 // be scheduled and can be ready in the next cycle, as far as we know.
 bool ARMM7FPMACHazardRecognizer::canScheduleMACBefore(const SUnit &SU) const {
   SmallVector<const SUnit *, 8> MACs;
-  for (const SUnit &Other : DAG.SUnits)
+  for (const SUnit &Other : DAG->SUnits)
     if (!Other.isScheduled &&
         ARM_MC::isM7FPMAC(Other.getInstr()->getOpcode()) &&
         (Other.NumPredsLeft || Other.TopReadyCycle <= Cycle + 1))
@@ -302,22 +321,73 @@ ARMM7FPMACHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
   // nothing is gained, and the wait can overlap with the latency between two
   // multiply-accumulates.
   return Wait && ARM_MC::waitsForM7FPMAC(SU->getInstr()->getDesc()) &&
-                 canScheduleMACBefore(*SU)
+                 (!DAG || canScheduleMACBefore(*SU))
              ? Hazard
              : NoHazard;
 }
 
 void ARMM7FPMACHazardRecognizer::Reset() {
-  Cycle = Wait = 0;
+  Cycle = Wait = NumIssued = 0;
   IssuedMAC = false;
 }
 
 void ARMM7FPMACHazardRecognizer::EmitInstruction(SUnit *SU) {
-  IssuedMAC |= ARM_MC::isM7FPMAC(SU->getInstr()->getOpcode());
+  EmitInstruction(SU->getInstr());
+}
+
+// Whether Second can issue together with First, just before it, as in
+// llvm-mca (ARMCustomBehaviour::canPairOnM7).
+bool ARMM7FPMACHazardRecognizer::canPair(const MachineInstr &First,
+                                         const MachineInstr &Second) const {
+  const MCSchedClassDesc *SC1 = SchedModel->resolveSchedClass(&First);
+  const MCSchedClassDesc *SC2 = SchedModel->resolveSchedClass(&Second);
+  if (SchedModel->mustEndGroup(&First, SC1) ||
+      SchedModel->mustBeginGroup(&Second, SC2) ||
+      SchedModel->getNumMicroOps(&First, SC1) +
+              SchedModel->getNumMicroOps(&Second, SC2) >
+          2)
+    return false;
+  const MCInstrDesc &D1 = First.getDesc(), &D2 = Second.getDesc();
+  if (ARM_MC::usesM7FPPipeline(D1) && ARM_MC::usesM7FPPipeline(D2))
+    return false;
+  if (D1.mayStore() && D2.mayStore())
+    return false;
+  const TargetRegisterInfo *TRI =
+      First.getMF()->getSubtarget().getRegisterInfo();
+  for (const MachineOperand &Def : First.all_defs())
+    if (Def.getReg() && Second.readsRegister(Def.getReg(), TRI))
+      return false;
+  return true;
+}
+
+// The same rule as llvm-mca (ARMCustomBehaviour::checkM7Hazard): the
+// instructions of a pair are checked together, with the first one.
+unsigned ARMM7FPMACHazardRecognizer::PreEmitNoops(MachineInstr *MI) {
+  if (!Wait || !SchedModel || NumIssued)
+    return 0;
+  const MCInstrDesc &Desc = MI->getDesc();
+  const MCSchedClassDesc *SC = SchedModel->resolveSchedClass(MI);
+  bool Waits = ARM_MC::waitsForM7FPMAC(Desc) &&
+               (ARM_MC::usesM7FPPipeline(Desc) ||
+                (SchedModel->mustBeginGroup(MI, SC) &&
+                 SchedModel->mustEndGroup(MI, SC)));
+  const MachineInstr *Next = MI->getNextNode();
+  while (Next && Next->isMetaInstruction())
+    Next = Next->getNextNode();
+  if (Next && ARM_MC::isM7FP(Next->getDesc()) && canPair(*MI, *Next))
+    Waits |= ARM_MC::waitsForM7FPMAC(Next->getDesc()) ||
+             ARM_MC::waitsForM7FPMAC(Desc);
+  return Waits ? Wait : 0;
+}
+
+void ARMM7FPMACHazardRecognizer::EmitInstruction(MachineInstr *MI) {
+  IssuedMAC |= ARM_MC::isM7FPMAC(MI->getOpcode());
+  ++NumIssued;
 }
 
 void ARMM7FPMACHazardRecognizer::AdvanceCycle() {
   ++Cycle;
+  NumIssued = 0;
   if (IssuedMAC)
     Wait = ARM_MC::M7FPMACWait;
   IssuedMAC = false;
