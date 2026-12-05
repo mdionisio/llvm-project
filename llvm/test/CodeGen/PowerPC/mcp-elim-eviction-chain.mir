@@ -50,10 +50,8 @@ body: |
     ; CHECK: liveins: $x4, $x5, $x20, $x21, $x22
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: renamable $x24 = COPY $x4
-    ; CHECK-NEXT: $x23 = COPY renamable $x20
-    ; CHECK-NEXT: renamable $x20 = ADD8 $x4, $x5
-    ; CHECK-NEXT: renamable $x4 = COPY renamable $x20
-    ; CHECK-NEXT: renamable $x20 = COPY $x23
+    ; CHECK-NEXT: renamable $x23 = ADD8 $x4, $x5
+    ; CHECK-NEXT: renamable $x4 = COPY renamable $x23
     ; CHECK-NEXT: renamable $x23 = COPY renamable $x24
     ; CHECK-NEXT: $x3 = COPY renamable $x4
     ; CHECK-NEXT: BLR8 implicit $lr8, implicit undef $rm, implicit $x3, implicit $x20, implicit $x21, implicit $x22, implicit $x23

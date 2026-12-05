@@ -1863,46 +1863,45 @@ define <2 x i64> @clmulr_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, %xmm0
-; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm0
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, %xmm13
+; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm13
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm3
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm7
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm0, %xmm4
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm13, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm3
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm4, %xmm3
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pand %xmm6, %xmm0
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pand %xmm6, %xmm13
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm6
 ; SSE2-NOPCLMUL-NEXT:    pand %xmm10, %xmm6
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm9
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm9
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm0, %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm10
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm13, %xmm1
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, %xmm10
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm10
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm10, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm14
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm0, %xmm14
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm13, %xmm14
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm4, %xmm14
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm3, %xmm14
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{.*#+}} xmm2 = [9838263505978427528,9838263505978427528]
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm12
 ; SSE2-NOPCLMUL-NEXT:    pand %xmm2, %xmm12
-; SSE2-NOPCLMUL-NEXT:    movdqa {{.*#+}} xmm0 = [4919131752989213764,4919131752989213764]
+; SSE2-NOPCLMUL-NEXT:    movdqa {{.*#+}} xmm13 = [4919131752989213764,4919131752989213764]
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm11
-; SSE2-NOPCLMUL-NEXT:    pand %xmm0, %xmm11
+; SSE2-NOPCLMUL-NEXT:    pand %xmm13, %xmm11
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm1, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
@@ -1916,7 +1915,7 @@ define <2 x i64> @clmulr_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm3, %xmm15
-; SSE2-NOPCLMUL-NEXT:    pand %xmm0, %xmm5
+; SSE2-NOPCLMUL-NEXT:    pand %xmm13, %xmm5
 ; SSE2-NOPCLMUL-NEXT:    pand %xmm2, %xmm8
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm1
@@ -1924,27 +1923,27 @@ define <2 x i64> @clmulr_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm3
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm3
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm3, %xmm0
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm0
-; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm3, %xmm13
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm13
+; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm1
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm0, %xmm1
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm13, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm15, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm14, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pand {{\.?LCPI[0-9]+_[0-9]+}}(%rip), %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm4, %xmm2
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm0, %xmm2
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm13, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm2
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm0
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm13
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm7 # 16-byte Reload
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm7, %xmm9
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm14
@@ -1954,16 +1953,16 @@ define <2 x i64> @clmulr_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm7, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm14, %xmm15
-; SSE2-NOPCLMUL-NEXT:    pxor %xmm0, %xmm15
-; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm0 # 16-byte Reload
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm0
+; SSE2-NOPCLMUL-NEXT:    pxor %xmm13, %xmm15
+; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm13 # 16-byte Reload
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm3, %xmm2
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm0, %xmm2
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm13, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm2
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm0
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm13
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm7 # 16-byte Reload
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm9 # 16-byte Reload
@@ -1975,11 +1974,10 @@ define <2 x i64> @clmulr_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm14, %xmm2
-; SSE2-NOPCLMUL-NEXT:    pxor %xmm0, %xmm2
+; SSE2-NOPCLMUL-NEXT:    pxor %xmm13, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm15, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pand {{\.?LCPI[0-9]+_[0-9]+}}(%rip), %xmm2
 ; SSE2-NOPCLMUL-NEXT:    por %xmm1, %xmm2
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm15 # 16-byte Reload
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm10, %xmm15
@@ -3412,46 +3410,45 @@ define <2 x i64> @clmulh_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, %xmm0
-; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm0
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, %xmm13
+; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm13
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm3
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm2, %xmm7
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm0, %xmm4
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm13, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm3
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm4, %xmm3
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pand %xmm6, %xmm0
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pand %xmm6, %xmm13
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm6
 ; SSE2-NOPCLMUL-NEXT:    pand %xmm10, %xmm6
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm9
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm9
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm9, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm0, %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm10
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm13, %xmm1
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, %xmm10
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm10
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm10, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm4
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm14
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm0, %xmm14
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm13, %xmm14
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm4, %xmm14
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm3, %xmm14
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{.*#+}} xmm2 = [9838263505978427528,9838263505978427528]
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm12
 ; SSE2-NOPCLMUL-NEXT:    pand %xmm2, %xmm12
-; SSE2-NOPCLMUL-NEXT:    movdqa {{.*#+}} xmm0 = [4919131752989213764,4919131752989213764]
+; SSE2-NOPCLMUL-NEXT:    movdqa {{.*#+}} xmm13 = [4919131752989213764,4919131752989213764]
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm11
-; SSE2-NOPCLMUL-NEXT:    pand %xmm0, %xmm11
+; SSE2-NOPCLMUL-NEXT:    pand %xmm13, %xmm11
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm1, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
@@ -3465,7 +3462,7 @@ define <2 x i64> @clmulh_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm3, %xmm15
-; SSE2-NOPCLMUL-NEXT:    pand %xmm0, %xmm5
+; SSE2-NOPCLMUL-NEXT:    pand %xmm13, %xmm5
 ; SSE2-NOPCLMUL-NEXT:    pand %xmm2, %xmm8
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm1
@@ -3473,27 +3470,27 @@ define <2 x i64> @clmulh_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm5, %xmm3
 ; SSE2-NOPCLMUL-NEXT:    psrlq $32, %xmm3
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm3, %xmm0
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm0
-; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm3, %xmm13
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm1, %xmm13
+; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm1
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm0, %xmm1
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm13, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm15, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm14, %xmm1
 ; SSE2-NOPCLMUL-NEXT:    pand {{\.?LCPI[0-9]+_[0-9]+}}(%rip), %xmm1
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm0, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm4, %xmm2
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm0, %xmm2
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm13, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm2
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm0
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm12, %xmm13
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm7 # 16-byte Reload
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm7, %xmm9
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm14
@@ -3503,16 +3500,16 @@ define <2 x i64> @clmulh_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm6, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm7, %xmm15
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm14, %xmm15
-; SSE2-NOPCLMUL-NEXT:    pxor %xmm0, %xmm15
-; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm0 # 16-byte Reload
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm0
+; SSE2-NOPCLMUL-NEXT:    pxor %xmm13, %xmm15
+; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm13 # 16-byte Reload
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm3, %xmm2
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm0, %xmm2
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm13, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    psllq $32, %xmm2
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm0
-; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm0
-; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm0
+; SSE2-NOPCLMUL-NEXT:    movdqa %xmm11, %xmm13
+; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm5, %xmm13
+; SSE2-NOPCLMUL-NEXT:    paddq %xmm2, %xmm13
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm7 # 16-byte Reload
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm7, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm9 # 16-byte Reload
@@ -3524,11 +3521,10 @@ define <2 x i64> @clmulh_v2i64(<2 x i64> %a, <2 x i64> %b) nounwind {
 ; SSE2-NOPCLMUL-NEXT:    movdqa %xmm8, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    paddq %xmm14, %xmm2
-; SSE2-NOPCLMUL-NEXT:    pxor %xmm0, %xmm2
+; SSE2-NOPCLMUL-NEXT:    pxor %xmm13, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pxor %xmm15, %xmm2
 ; SSE2-NOPCLMUL-NEXT:    pand {{\.?LCPI[0-9]+_[0-9]+}}(%rip), %xmm2
 ; SSE2-NOPCLMUL-NEXT:    por %xmm1, %xmm2
-; SSE2-NOPCLMUL-NEXT:    movdqa %xmm13, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm9, %xmm0
 ; SSE2-NOPCLMUL-NEXT:    movdqa {{[-0-9]+}}(%r{{[sb]}}p), %xmm15 # 16-byte Reload
 ; SSE2-NOPCLMUL-NEXT:    pmuludq %xmm10, %xmm15

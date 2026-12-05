@@ -75,26 +75,20 @@ define dso_local void @run_test() local_unnamed_addr uwtable {
 ; CHECK-NEXT:    ldr x16, [x9]
 ; CHECK-NEXT:    ldr x14, [x14, #8]
 ; CHECK-NEXT:    stp q15, q26, [sp] // 32-byte Folded Spill
-; CHECK-NEXT:    mov v26.16b, v23.16b
-; CHECK-NEXT:    mov v23.16b, v18.16b
+; CHECK-NEXT:    mov v26.16b, v5.16b
+; CHECK-NEXT:    add x11, x11, #8
 ; CHECK-NEXT:    mul x18, x15, x15
 ; CHECK-NEXT:    stp q24, q16, [sp, #32] // 32-byte Folded Spill
-; CHECK-NEXT:    mov v24.16b, v20.16b
-; CHECK-NEXT:    mov v20.16b, v6.16b
-; CHECK-NEXT:    mov v6.16b, v1.16b
-; CHECK-NEXT:    mov v18.16b, v19.16b
-; CHECK-NEXT:    mul x4, x2, x15
-; CHECK-NEXT:    mov v19.16b, v5.16b
+; CHECK-NEXT:    mov v24.16b, v1.16b
 ; CHECK-NEXT:    stp q21, q4, [sp, #64] // 32-byte Folded Spill
-; CHECK-NEXT:    fmov d14, x1
 ; CHECK-NEXT:    mov v21.16b, v2.16b
-; CHECK-NEXT:    mov v16.16b, v17.16b
-; CHECK-NEXT:    mul x20, x2, x5
-; CHECK-NEXT:    mov v17.16b, v3.16b
-; CHECK-NEXT:    add x11, x11, #8
-; CHECK-NEXT:    fmov d15, x18
+; CHECK-NEXT:    mov v16.16b, v3.16b
+; CHECK-NEXT:    mul x4, x2, x15
 ; CHECK-NEXT:    cmp x11, #64
 ; CHECK-NEXT:    add x12, x12, #1
+; CHECK-NEXT:    fmov d14, x1
+; CHECK-NEXT:    mul x20, x2, x5
+; CHECK-NEXT:    fmov d15, x18
 ; CHECK-NEXT:    mul x17, x16, x15
 ; CHECK-NEXT:    mov v0.16b, v14.16b
 ; CHECK-NEXT:    fmov d1, x4
@@ -113,10 +107,8 @@ define dso_local void @run_test() local_unnamed_addr uwtable {
 ; CHECK-NEXT:    mul x18, x14, x5
 ; CHECK-NEXT:    fmov d4, x6
 ; CHECK-NEXT:    add v10.2d, v10.2d, v1.2d
-; CHECK-NEXT:    mov v1.16b, v6.16b
+; CHECK-NEXT:    mov v1.16b, v24.16b
 ; CHECK-NEXT:    mul x19, x16, x5
-; CHECK-NEXT:    mov v6.16b, v20.16b
-; CHECK-NEXT:    mov v20.16b, v24.16b
 ; CHECK-NEXT:    fmov d3, x7
 ; CHECK-NEXT:    mul x15, x16, x0
 ; CHECK-NEXT:    mov v4.d[1], x6
@@ -126,28 +118,24 @@ define dso_local void @run_test() local_unnamed_addr uwtable {
 ; CHECK-NEXT:    mov v2.d[1], x19
 ; CHECK-NEXT:    mul x14, x14, x0
 ; CHECK-NEXT:    add v8.2d, v8.2d, v4.2d
-; CHECK-NEXT:    add v6.2d, v6.2d, v4.2d
+; CHECK-NEXT:    add v23.2d, v23.2d, v4.2d
 ; CHECK-NEXT:    add v27.2d, v27.2d, v5.2d
-; CHECK-NEXT:    mov v5.16b, v19.16b
-; CHECK-NEXT:    mov v19.16b, v18.16b
-; CHECK-NEXT:    mov v18.16b, v23.16b
-; CHECK-NEXT:    mov v23.16b, v26.16b
+; CHECK-NEXT:    mov v5.16b, v26.16b
 ; CHECK-NEXT:    mov v14.d[1], x15
-; CHECK-NEXT:    fmov d0, x16
 ; CHECK-NEXT:    ldp q15, q26, [sp] // 32-byte Folded Reload
 ; CHECK-NEXT:    add v29.2d, v29.2d, v3.2d
-; CHECK-NEXT:    mov v3.16b, v17.16b
-; CHECK-NEXT:    mov v17.16b, v16.16b
+; CHECK-NEXT:    fmov d0, x16
+; CHECK-NEXT:    mov v3.16b, v16.16b
 ; CHECK-NEXT:    add v28.2d, v28.2d, v2.2d
 ; CHECK-NEXT:    mov v2.16b, v21.16b
-; CHECK-NEXT:    add v23.2d, v23.2d, v4.2d
-; CHECK-NEXT:    mov v0.d[1], x14
 ; CHECK-NEXT:    ldp q24, q16, [sp, #32] // 32-byte Folded Reload
 ; CHECK-NEXT:    add v26.2d, v26.2d, v4.2d
 ; CHECK-NEXT:    add v18.2d, v18.2d, v4.2d
+; CHECK-NEXT:    add v6.2d, v6.2d, v4.2d
+; CHECK-NEXT:    mov v0.d[1], x14
 ; CHECK-NEXT:    add v1.2d, v1.2d, v4.2d
-; CHECK-NEXT:    ldp q21, q4, [sp, #64] // 32-byte Folded Reload
 ; CHECK-NEXT:    add v9.2d, v9.2d, v14.2d
+; CHECK-NEXT:    ldp q21, q4, [sp, #64] // 32-byte Folded Reload
 ; CHECK-NEXT:    add v31.2d, v31.2d, v14.2d
 ; CHECK-NEXT:    add v15.2d, v15.2d, v14.2d
 ; CHECK-NEXT:    add v24.2d, v24.2d, v14.2d
