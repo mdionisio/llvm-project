@@ -225,7 +225,7 @@ defm : BoolField<"machine-combiner-verify-pattern-order", "MachineCombinerVerify
   "Verify that the generated patterns are ordered by increasing latency">;
 
 // MachineCopyPropagation.cpp
-defm : BoolField<"mcp-round-trip", "false",
+defm : BoolField<"mcp-round-trip", "true",
   "Eliminate the copies of a register to another one and back">;
 defm : ValueField<"mcp-round-trip-limit", "unsigned", "128",
   "Maximum number of instructions between the two copies">;

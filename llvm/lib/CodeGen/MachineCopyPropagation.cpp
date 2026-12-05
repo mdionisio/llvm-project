@@ -1759,12 +1759,13 @@ bool MachineCopyPropagation::run(MachineFunction &MF) {
   MRI = &MF.getRegInfo();
 
   for (MachineBasicBlock &MBB : MF) {
-    if (Opts.mcp_round_trip && MRI->tracksLiveness())
-      eliminateRoundTripCopies(MBB);
     if (IsSpillageCopyElimEnabled)
       eliminateSpillageCopies(MBB);
     backwardCopyPropagateBlock(MBB);
     forwardCopyPropagateBlock(MBB);
+    // Only the round trips that the other transformations leave.
+    if (Opts.mcp_round_trip && MRI->tracksLiveness())
+      eliminateRoundTripCopies(MBB);
   }
 
   return Changed;
