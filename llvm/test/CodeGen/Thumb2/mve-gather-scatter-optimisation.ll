@@ -718,12 +718,10 @@ define dso_local void @arm_mat_mult_q15(ptr noalias nocapture readonly %A, ptr n
 ; CHECK-NEXT:  .LBB10_13: @ %for.body8.us.us.preheader
 ; CHECK-NEXT:    @ in Loop: Header=BB10_8 Depth=2
 ; CHECK-NEXT:    mla r3, r7, r0, r8
-; CHECK-NEXT:    mov r2, r7
 ; CHECK-NEXT:    add.w r4, r12, r0
-; CHECK-NEXT:    ldr r7, [sp, #24] @ 4-byte Reload
+; CHECK-NEXT:    ldr r2, [sp, #24] @ 4-byte Reload
 ; CHECK-NEXT:    sub.w lr, r9, r0
-; CHECK-NEXT:    add.w r4, r7, r4, lsl #1
-; CHECK-NEXT:    mov r7, r2
+; CHECK-NEXT:    add.w r4, r2, r4, lsl #1
 ; CHECK-NEXT:    add.w r3, r1, r3, lsl #1
 ; CHECK-NEXT:  .LBB10_14: @ %for.body8.us.us
 ; CHECK-NEXT:    @ Parent Loop BB10_5 Depth=1
