@@ -92,7 +92,7 @@ DEBUG_COUNTER(FwdCounter, "machine-cp-fwd",
               "Controls which register COPYs are forwarded");
 
 static cl::opt<bool> EnableRoundTripElim(
-    "mcp-round-trip", cl::Hidden, cl::init(false),
+    "mcp-round-trip", cl::Hidden, cl::init(true),
     cl::desc("Eliminate the copies of a register to another one and back"));
 static cl::opt<unsigned> RoundTripLimit(
     "mcp-round-trip-limit", cl::Hidden, cl::init(128),
@@ -1765,12 +1765,13 @@ bool MachineCopyPropagation::run(MachineFunction &MF) {
   MRI = &MF.getRegInfo();
 
   for (MachineBasicBlock &MBB : MF) {
-    if (EnableRoundTripElim && MRI->tracksLiveness())
-      eliminateRoundTripCopies(MBB);
     if (IsSpillageCopyElimEnabled)
       eliminateSpillageCopies(MBB);
     backwardCopyPropagateBlock(MBB);
     forwardCopyPropagateBlock(MBB);
+    // Only the round trips that the other transformations leave.
+    if (EnableRoundTripElim && MRI->tracksLiveness())
+      eliminateRoundTripCopies(MBB);
   }
 
   return Changed;
