@@ -21,8 +21,9 @@ namespace llvm {
 namespace mca {
 
 // Record the address of the loads of up to 4 bytes as operands of the
-// mca::Instruction: base register (PC for a literal), byte offset, and 1 if the
-// base register is written back.
+// mca::Instruction: base register (PC for a literal), byte offset, 1 if the
+// base register is written back, and the index register and its shift for a
+// register offset.
 class ARMInstrPostProcess : public InstrPostProcess {
 public:
   ARMInstrPostProcess(const MCSubtargetInfo &STI, const MCInstrInfo &MCII)

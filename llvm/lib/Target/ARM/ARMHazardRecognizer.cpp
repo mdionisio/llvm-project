@@ -163,6 +163,26 @@ static bool getBaseOffset(const MachineInstr &MI, const MachineOperand *&BaseOp,
   return false;
 }
 
+// The index register and its shift of a load with a register offset.
+static bool getIndex(const MachineInstr &MI, Register &Index, int64_t &Shift) {
+  switch (MI.getDesc().TSFlags & ARMII::AddrModeMask) {
+  case ARMII::AddrModeT2_so:
+    Index = MI.getOperand(2).getReg();
+    Shift = MI.getOperand(3).getImm();
+    return true;
+  case ARMII::AddrModeT1_1:
+  case ARMII::AddrModeT1_2:
+  case ARMII::AddrModeT1_4:
+    if (!MI.getOperand(2).isReg())
+      return false;
+    Index = MI.getOperand(2).getReg();
+    Shift = 0;
+    return true;
+  default:
+    return false;
+  }
+}
+
 ARMBankConflictHazardRecognizer::ARMBankConflictHazardRecognizer(
     const ScheduleDAG *DAG, int64_t CPUBankMask, bool CPUAssumeITCMConflict)
     : MF(DAG->MF), DL(DAG->MF.getDataLayout()),
@@ -216,7 +236,18 @@ ARMBankConflictHazardRecognizer::checkLoad(MachineInstr &L0) {
   const MachineOperand *SP = nullptr;
   int64_t SPOffset0 = 0;
 
+  Register Index0;
+  int64_t Shift0 = 0;
+  bool HasIndex0 = getIndex(L0, Index0, Shift0);
   for (auto L1 : Accesses) {
+    // The same index in two arrays: assume that the arrays are aligned to 8
+    // bytes, and so on the same bank.
+    Register Index1;
+    int64_t Shift1;
+    if (HasIndex0 && getIndex(*L1, Index1, Shift1) && Index0 == Index1 &&
+        Shift0 == Shift1 && !L1->modifiesRegister(Index0, nullptr))
+      return Hazard;
+
     auto MO1 = *L1->memoperands().begin();
     auto BaseVal1 = MO1->getValue();
     auto BasePseudoVal1 = MO1->getPseudoValue();

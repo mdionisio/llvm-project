@@ -25,6 +25,9 @@ struct LoadAddress {
   MCRegister Base;
   int64_t Offset = 0;
   bool WriteBack = false;
+  // The index register and its shift, for a register offset.
+  MCRegister Index;
+  int64_t Shift = 0;
 };
 } // namespace
 
@@ -42,11 +45,14 @@ static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
     const MCOperand *B = Op(BaseIdx), *O = Op(ImmIdx);
     if (!B || !B->isReg() || !O)
       return std::nullopt;
+    if (O->isReg() && B->getReg() != ARM::PC)
+      return LoadAddress{B->getReg(), 0, false, O->getReg(), 0};
     if (B->getReg() == ARM::PC || O->isExpr())
-      return LoadAddress{ARM::PC, 0, false};
+      return LoadAddress{ARM::PC, 0, false, MCRegister(), 0};
     if (!O->isImm())
       return std::nullopt;
-    return LoadAddress{B->getReg(), O->getImm() * Scale, WriteBack};
+    return LoadAddress{B->getReg(), O->getImm() * Scale, WriteBack,
+                       MCRegister(), 0};
   };
 
   uint64_t TSFlags = Desc.TSFlags;
@@ -65,8 +71,14 @@ static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
       return A;
     }
     return RegImm(1, 2, 1, false);
+  case ARMII::AddrModeT2_so: {
+    const MCOperand *B = Op(1), *R = Op(2), *Sh = Op(3);
+    if (!B || !B->isReg() || !R || !R->isReg() || !Sh || !Sh->isImm())
+      return std::nullopt;
+    return LoadAddress{B->getReg(), 0, false, R->getReg(), Sh->getImm()};
+  }
   case ARMII::AddrModeT2_pc:
-    return LoadAddress{ARM::PC, 0, false};
+    return LoadAddress{ARM::PC, 0, false, MCRegister(), 0};
   case ARMII::AddrModeT1_1:
     return RegImm(1, 2, 1, false);
   case ARMII::AddrModeT1_2:
@@ -75,7 +87,7 @@ static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
     return RegImm(1, 2, 4, false);
   case ARMII::AddrModeT1_s:
     if (MCI.getOpcode() == ARM::tLDRpci)
-      return LoadAddress{ARM::PC, 0, false};
+      return LoadAddress{ARM::PC, 0, false, MCRegister(), 0};
     return RegImm(1, 2, 4, false);
   case ARMII::AddrMode5:
   case ARMII::AddrMode5FP16: {
@@ -85,7 +97,7 @@ static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
     if (!B || !B->isReg() || !O)
       return std::nullopt;
     if (B->getReg() == ARM::PC || O->isExpr())
-      return LoadAddress{ARM::PC, 0, false};
+      return LoadAddress{ARM::PC, 0, false, MCRegister(), 0};
     if (!O->isImm())
       return std::nullopt;
     bool FP16 = (TSFlags & ARMII::AddrModeMask) == ARMII::AddrMode5FP16;
@@ -95,7 +107,7 @@ static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
     ARM_AM::AddrOpc Sign =
         FP16 ? ARM_AM::getAM5FP16Op(Imm) : ARM_AM::getAM5Op(Imm);
     return LoadAddress{B->getReg(), Sign == ARM_AM::sub ? -Offset : Offset,
-                       false};
+                       false, MCRegister(), 0};
   }
   default:
     return std::nullopt;
@@ -109,9 +121,10 @@ void ARMInstrPostProcess::postProcessInstruction(Instruction &Inst,
   std::optional<LoadAddress> A = getLoadAddress(MCI, MCII.get(MCI.getOpcode()));
   if (!A)
     return;
-  MCAOperand Ops[] = {MCAOperand::createReg(A->Base),
-                      MCAOperand::createImm(A->Offset),
-                      MCAOperand::createImm(A->WriteBack)};
+  MCAOperand Ops[] = {
+      MCAOperand::createReg(A->Base), MCAOperand::createImm(A->Offset),
+      MCAOperand::createImm(A->WriteBack), MCAOperand::createReg(A->Index),
+      MCAOperand::createImm(A->Shift)};
   for (unsigned I = 0; I < std::size(Ops); ++I) {
     Ops[I].setIndex(I);
     Inst.addOperand(Ops[I]);
@@ -124,14 +137,27 @@ void ARMInstrPostProcess::postProcessInstruction(Instruction &Inst,
 // base register and offsets with a different bit 2. As in the post-RA
 // scheduler, the TCM is assumed to be in use, literals are assumed to be in the
 // ITCM, which has one interface, and loads from unrelated addresses are assumed
-// not to conflict.
+// not to conflict, except two loads with the same index register: they are
+// assumed to read two arrays aligned to 8 bytes, on the same interface.
 bool ARMCustomBehaviour::sameM7DTCMPort(const Instruction &First,
                                         const Instruction &Second) const {
-  if (First.getNumOperands() != 3 || Second.getNumOperands() != 3)
+  if (First.getNumOperands() != 5 || Second.getNumOperands() != 5)
     return false;
   MCRegister Base1 = First.getOperand(0)->getReg();
   MCRegister Base2 = Second.getOperand(0)->getReg();
-  if (Base1 != Base2 || First.getOperand(2)->getImm())
+  if (First.getOperand(2)->getImm())
+    return false;
+  // The same index in two arrays: assume that the arrays are on the same port,
+  // as they are if both are aligned to 8 bytes.
+  MCRegister Index1 = First.getOperand(3)->getReg();
+  if (Index1 && Index1 == Second.getOperand(3)->getReg() &&
+      First.getOperand(4)->getImm() == Second.getOperand(4)->getImm()) {
+    for (const WriteState &Def : First.getDefs())
+      if (Def.getRegisterID() == Index1)
+        return false;
+    return true;
+  }
+  if (Base1 != Base2 || Index1 || Second.getOperand(3)->getReg())
     return false;
   if (Base1 == ARM::PC)
     return true;
@@ -271,7 +297,7 @@ unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
   if (any_of(IssuedInst, IssuedInThisCycle)) {
     for (const InstRef &Issued : IssuedInst)
       if (IssuedInThisCycle(Issued) &&
-          sameM7DTCMPort(*Issued.getInstruction(), Inst))
+          (sameM7DTCMPort(*Issued.getInstruction(), Inst)))
         return 1;
     return 0;
   }
