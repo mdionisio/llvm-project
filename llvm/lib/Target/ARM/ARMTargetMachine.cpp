@@ -292,7 +292,10 @@ ARMBaseTargetMachine::createMachineScheduler(MachineSchedContext *C) const {
 
 ScheduleDAGInstrs *
 ARMBaseTargetMachine::createPostMachineScheduler(MachineSchedContext *C) const {
-  ScheduleDAGMI *DAG = createSchedPostRA(C);
+  ScheduleDAGMI *DAG =
+      getCLOpts().m7_postra_try_both
+          ? static_cast<ScheduleDAGMI *>(createARMPostRASchedTryBoth(C))
+          : createSchedPostRA(C);
   // add DAG Mutations here.
   const ARMSubtarget &ST = C->MF->getSubtarget<ARMSubtarget>();
   if (ST.hasFusion())

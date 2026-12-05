@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "ARMHazardRecognizer.h"
+#include "ARM.h"
 #include "ARMBaseInstrInfo.h"
 #include "ARMSubtarget.h"
 #include "llvm/ADT/SmallPtrSet.h"
@@ -371,7 +372,8 @@ ARMM7FPMACHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
   // it, as in llvm-mca.
   if (writesAny(*SU->getInstr(), waitedMACDefs()))
     return Hazard;
-  return Wait && ARM_MC::waitsForM7FPMAC(SU->getInstr()->getDesc()) &&
+  return !ARMM7DisableFPMACHazard && Wait &&
+                 ARM_MC::waitsForM7FPMAC(SU->getInstr()->getDesc()) &&
                  (!DAG || canScheduleMACBefore(*SU))
              ? Hazard
              : NoHazard;
