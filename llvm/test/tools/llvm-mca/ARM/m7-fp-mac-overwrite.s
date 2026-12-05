@@ -61,19 +61,19 @@ vfma.f32 s0, s5, s6
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      799
+# CHECK-NEXT: Total Cycles:      700
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    0.25
-# CHECK-NEXT: IPC:               0.25
+# CHECK-NEXT: uOps Per Cycle:    0.29
+# CHECK-NEXT: IPC:               0.29
 # CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [2] Code Region - vfma-vmov-other
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      404
+# CHECK-NEXT: Total Cycles:      403
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
@@ -109,12 +109,12 @@ vfma.f32 s0, s5, s6
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      404
+# CHECK-NEXT: Total Cycles:      305
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    0.50
-# CHECK-NEXT: IPC:               0.50
+# CHECK-NEXT: uOps Per Cycle:    0.66
+# CHECK-NEXT: IPC:               0.66
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [6] Code Region - vfma-chain
