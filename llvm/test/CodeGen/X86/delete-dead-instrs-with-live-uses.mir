@@ -8,7 +8,7 @@
 # CHECK: andl    $-16, %edx
 # CHECK: xorl    %ebx, %ebx
 # CHECK: xorl    %esi, %esi
-# CHECK: movl    %eax, %ecx
+# CHECK: movl    12(%ebp), %ecx
 
 name:            test
 fixedStack:

@@ -1356,24 +1356,22 @@ define <4 x i64> @and_sink_not_v4i64(<4 x i64> %x, <4 x i64> %m, i1 zeroext %con
 ; X86-NEXT:    movl {{[0-9]+}}(%esp), %edi
 ; X86-NEXT:    notl %edi
 ; X86-NEXT:    andl {{[0-9]+}}(%esp), %edi
-; X86-NEXT:    movl %eax, %edx
-; X86-NEXT:    movl {{[0-9]+}}(%esp), %eax
-; X86-NEXT:    notl %eax
-; X86-NEXT:    andl {{[0-9]+}}(%esp), %eax
+; X86-NEXT:    movl {{[0-9]+}}(%esp), %edx
+; X86-NEXT:    notl %edx
+; X86-NEXT:    andl {{[0-9]+}}(%esp), %edx
 ; X86-NEXT:    movl {{[0-9]+}}(%esp), %ebx
 ; X86-NEXT:    notl %ebx
 ; X86-NEXT:    andl {{[0-9]+}}(%esp), %ebx
-; X86-NEXT:    movl %ebx, (%edx)
-; X86-NEXT:    movl %eax, 4(%edx)
-; X86-NEXT:    movl %edi, 8(%edx)
-; X86-NEXT:    movl %ebp, 12(%edx)
-; X86-NEXT:    movl %ecx, 16(%edx)
-; X86-NEXT:    movl %esi, 20(%edx)
-; X86-NEXT:    movl (%esp), %eax # 4-byte Reload
-; X86-NEXT:    movl %eax, 24(%edx)
-; X86-NEXT:    movl {{[-0-9]+}}(%e{{[sb]}}p), %eax # 4-byte Reload
-; X86-NEXT:    movl %eax, 28(%edx)
-; X86-NEXT:    movl %edx, %eax
+; X86-NEXT:    movl %ebx, (%eax)
+; X86-NEXT:    movl %edx, 4(%eax)
+; X86-NEXT:    movl %edi, 8(%eax)
+; X86-NEXT:    movl %ebp, 12(%eax)
+; X86-NEXT:    movl %ecx, 16(%eax)
+; X86-NEXT:    movl %esi, 20(%eax)
+; X86-NEXT:    movl (%esp), %edx # 4-byte Reload
+; X86-NEXT:    movl %edx, 24(%eax)
+; X86-NEXT:    movl {{[-0-9]+}}(%e{{[sb]}}p), %edx # 4-byte Reload
+; X86-NEXT:    movl %edx, 28(%eax)
 ; X86-NEXT:    jmp .LBB12_3
 ; X86-NEXT:  .LBB12_2: # %identity
 ; X86-NEXT:    movl %ebx, (%eax)
@@ -1431,24 +1429,22 @@ define <4 x i64> @and_sink_not_v4i64(<4 x i64> %x, <4 x i64> %m, i1 zeroext %con
 ; X86-SSE-NEXT:    movl {{[0-9]+}}(%esp), %edi
 ; X86-SSE-NEXT:    notl %edi
 ; X86-SSE-NEXT:    andl {{[0-9]+}}(%esp), %edi
-; X86-SSE-NEXT:    movl %eax, %edx
-; X86-SSE-NEXT:    movl {{[0-9]+}}(%esp), %eax
-; X86-SSE-NEXT:    notl %eax
-; X86-SSE-NEXT:    andl {{[0-9]+}}(%esp), %eax
+; X86-SSE-NEXT:    movl {{[0-9]+}}(%esp), %edx
+; X86-SSE-NEXT:    notl %edx
+; X86-SSE-NEXT:    andl {{[0-9]+}}(%esp), %edx
 ; X86-SSE-NEXT:    movl {{[0-9]+}}(%esp), %ebx
 ; X86-SSE-NEXT:    notl %ebx
 ; X86-SSE-NEXT:    andl {{[0-9]+}}(%esp), %ebx
-; X86-SSE-NEXT:    movl %ebx, (%edx)
-; X86-SSE-NEXT:    movl %eax, 4(%edx)
-; X86-SSE-NEXT:    movl %edi, 8(%edx)
-; X86-SSE-NEXT:    movl %ebp, 12(%edx)
-; X86-SSE-NEXT:    movl %ecx, 16(%edx)
-; X86-SSE-NEXT:    movl %esi, 20(%edx)
-; X86-SSE-NEXT:    movl (%esp), %eax # 4-byte Reload
-; X86-SSE-NEXT:    movl %eax, 24(%edx)
-; X86-SSE-NEXT:    movl {{[-0-9]+}}(%e{{[sb]}}p), %eax # 4-byte Reload
-; X86-SSE-NEXT:    movl %eax, 28(%edx)
-; X86-SSE-NEXT:    movl %edx, %eax
+; X86-SSE-NEXT:    movl %ebx, (%eax)
+; X86-SSE-NEXT:    movl %edx, 4(%eax)
+; X86-SSE-NEXT:    movl %edi, 8(%eax)
+; X86-SSE-NEXT:    movl %ebp, 12(%eax)
+; X86-SSE-NEXT:    movl %ecx, 16(%eax)
+; X86-SSE-NEXT:    movl %esi, 20(%eax)
+; X86-SSE-NEXT:    movl (%esp), %edx # 4-byte Reload
+; X86-SSE-NEXT:    movl %edx, 24(%eax)
+; X86-SSE-NEXT:    movl {{[-0-9]+}}(%e{{[sb]}}p), %edx # 4-byte Reload
+; X86-SSE-NEXT:    movl %edx, 28(%eax)
 ; X86-SSE-NEXT:    jmp .LBB12_3
 ; X86-SSE-NEXT:  .LBB12_2: # %identity
 ; X86-SSE-NEXT:    movl %ebx, (%eax)

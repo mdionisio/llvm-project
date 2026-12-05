@@ -163764,13 +163764,11 @@ define <128 x i8> @bitcast_v64f16_to_v128i8(<64 x half> %a, i32 %b) #0 {
 ; VI-NEXT:    v_lshrrev_b64 v[53:54], 24, v[19:20]
 ; VI-NEXT:    v_mov_b32_e32 v38, v44
 ; VI-NEXT:    v_lshrrev_b64 v[43:44], 24, v[1:2]
-; VI-NEXT:    v_mov_b32_e32 v32, v63
-; VI-NEXT:    v_mov_b32_e32 v63, v55
+; VI-NEXT:    v_mov_b32_e32 v32, v55
 ; VI-NEXT:    v_lshrrev_b64 v[54:55], 24, v[17:18]
 ; VI-NEXT:    v_lshrrev_b64 v[47:48], 24, v[11:12]
 ; VI-NEXT:    v_mov_b32_e32 v44, v38
-; VI-NEXT:    v_mov_b32_e32 v55, v63
-; VI-NEXT:    v_mov_b32_e32 v63, v32
+; VI-NEXT:    v_mov_b32_e32 v55, v32
 ; VI-NEXT:  .LBB94_2: ; %Flow
 ; VI-NEXT:    s_andn2_saveexec_b64 s[4:5], s[4:5]
 ; VI-NEXT:    s_cbranch_execz .LBB94_4

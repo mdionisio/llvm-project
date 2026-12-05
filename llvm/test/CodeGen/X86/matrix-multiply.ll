@@ -1641,7 +1641,6 @@ define <64 x float> @test_mul8x8_f32(<64 x float> %a0, <64 x float> %a1) nounwin
 ; SSE-NEXT:    mulps %xmm8, %xmm1
 ; SSE-NEXT:    addps %xmm4, %xmm1
 ; SSE-NEXT:    shufps {{.*#+}} xmm0 = xmm0[3,3,3,3]
-; SSE-NEXT:    movaps %xmm7, %xmm4
 ; SSE-NEXT:    movaps %xmm7, {{[-0-9]+}}(%r{{[sb]}}p) # 16-byte Spill
 ; SSE-NEXT:    movaps %xmm7, %xmm3
 ; SSE-NEXT:    mulps %xmm0, %xmm3
@@ -1687,9 +1686,9 @@ define <64 x float> @test_mul8x8_f32(<64 x float> %a0, <64 x float> %a1) nounwin
 ; SSE-NEXT:    mulps %xmm1, %xmm2
 ; SSE-NEXT:    movaps %xmm0, %xmm3
 ; SSE-NEXT:    shufps {{.*#+}} xmm3 = xmm3[1,1],xmm0[1,1]
-; SSE-NEXT:    movaps %xmm12, %xmm7
-; SSE-NEXT:    mulps %xmm3, %xmm7
-; SSE-NEXT:    addps %xmm2, %xmm7
+; SSE-NEXT:    movaps %xmm12, %xmm4
+; SSE-NEXT:    mulps %xmm3, %xmm4
+; SSE-NEXT:    addps %xmm2, %xmm4
 ; SSE-NEXT:    mulps %xmm15, %xmm1
 ; SSE-NEXT:    mulps %xmm13, %xmm3
 ; SSE-NEXT:    addps %xmm1, %xmm3
@@ -1701,9 +1700,8 @@ define <64 x float> @test_mul8x8_f32(<64 x float> %a0, <64 x float> %a1) nounwin
 ; SSE-NEXT:    addps %xmm3, %xmm2
 ; SSE-NEXT:    movaps %xmm8, %xmm9
 ; SSE-NEXT:    mulps %xmm8, %xmm1
-; SSE-NEXT:    addps %xmm7, %xmm1
+; SSE-NEXT:    addps %xmm4, %xmm1
 ; SSE-NEXT:    shufps {{.*#+}} xmm0 = xmm0[3,3,3,3]
-; SSE-NEXT:    movaps %xmm4, %xmm7
 ; SSE-NEXT:    mulps %xmm0, %xmm7
 ; SSE-NEXT:    addps %xmm1, %xmm7
 ; SSE-NEXT:    movaps %xmm6, %xmm3

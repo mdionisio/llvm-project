@@ -57,6 +57,7 @@
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/Statistic.h"
 #include "llvm/ADT/iterator_range.h"
+#include "llvm/CodeGen/LiveRegUnits.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
@@ -70,6 +71,7 @@
 #include "llvm/MC/MCRegister.h"
 #include "llvm/MC/MCRegisterInfo.h"
 #include "llvm/Pass.h"
+#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/DebugCounter.h"
 #include "llvm/Support/raw_ostream.h"
@@ -85,8 +87,16 @@ STATISTIC(NumCopyForwards, "Number of copy uses forwarded");
 STATISTIC(NumCopyBackwardPropagated, "Number of copy defs backward propagated");
 STATISTIC(SpillageChainsLength, "Length of spillage chains");
 STATISTIC(NumSpillageChains, "Number of spillage chains");
+STATISTIC(NumRoundTripCopies, "Number of round trips of copies eliminated");
 DEBUG_COUNTER(FwdCounter, "machine-cp-fwd",
               "Controls which register COPYs are forwarded");
+
+static cl::opt<bool> EnableRoundTripElim(
+    "mcp-round-trip", cl::Hidden, cl::init(true),
+    cl::desc("Eliminate the copies of a register to another one and back"));
+static cl::opt<unsigned> RoundTripLimit(
+    "mcp-round-trip-limit", cl::Hidden, cl::init(128),
+    cl::desc("Maximum number of instructions between the two copies"));
 
 namespace {
 
@@ -498,6 +508,8 @@ private:
   void forwardCopyPropagateBlock(MachineBasicBlock &MBB);
   void backwardCopyPropagateBlock(MachineBasicBlock &MBB);
   void eliminateSpillageCopies(MachineBasicBlock &MBB);
+  bool eliminateRoundTrip(MachineInstr &Back);
+  void eliminateRoundTripCopies(MachineBasicBlock &MBB);
   bool eraseIfRedundant(MachineInstr &Copy, MCRegister Dst, MCRegister Src);
   void forwardUses(MachineInstr &MI);
   void propagateDefs(MachineInstr &MI);
@@ -1613,6 +1625,147 @@ MachineCopyPropagationPass::run(MachineFunction &MF,
   return PA;
 }
 
+// The register allocator can save a value in another register, only to use the
+// original one for something else, and then copy it back:
+//
+//   $Save = COPY $Reg
+//   $Reg = OP1 ...
+//   ... = OP2 $Reg
+//   $Reg = COPY $Save
+//
+// Exchange the two registers between the copies and the copies are not needed:
+//
+//   $Save = OP1 ...
+//   ... = OP2 $Save
+//
+// Back is the second copy and $Save must be dead after it.
+bool MachineCopyPropagation::eliminateRoundTrip(MachineInstr &Back) {
+  auto [Reg, Save] = getDstSrcMCRegs(*isCopyInstr(Back, *TII, UseCopyInstr));
+  if (TRI->regsOverlap(Reg, Save) || isNeverRedundant(Back) ||
+      isNeverRedundant(Reg) || isNeverRedundant(Save) ||
+      Back.getNumOperands() != 2)
+    return false;
+
+  // Find the first copy: the only instruction that writes Save.
+  MachineBasicBlock &MBB = *Back.getParent();
+  MachineInstr *First = nullptr;
+  unsigned Count = 0;
+  for (MachineInstr &MI :
+       make_range(std::next(Back.getReverseIterator()), MBB.instr_rend())) {
+    if (MI.isDebugInstr())
+      continue;
+    if (++Count > RoundTripLimit || MI.isBundled() || MI.isInlineAsm())
+      return false;
+    if (!MI.modifiesRegister(Save, TRI))
+      continue;
+    std::optional<DestSourcePair> Copy = isCopyInstr(MI, *TII, UseCopyInstr);
+    if (!Copy || getDstMCReg(*Copy) != Save || getSrcMCReg(*Copy) != Reg ||
+        MI.getNumOperands() != 2 || isNeverRedundant(MI))
+      return false;
+    First = &MI;
+    break;
+  }
+  if (!First)
+    return false;
+
+  // Reg still has the original value until it is written.
+  bool Written = false;
+  SmallVector<std::pair<MachineOperand *, MCRegister>, 8> Changes;
+  for (MachineInstr &MI :
+       make_range(std::next(First->getIterator()), Back.getIterator())) {
+    bool Writes = false;
+    for (MachineOperand &MO : MI.operands()) {
+      if (MO.isRegMask() &&
+          (MO.clobbersPhysReg(Reg) || MO.clobbersPhysReg(Save)))
+        return false;
+      if (!MO.isReg() || !MO.getReg())
+        continue;
+      MCRegister R = MO.getReg().asMCReg();
+      bool IsReg = TRI->regsOverlap(R, Reg), IsSave = TRI->regsOverlap(R, Save);
+      if (!IsReg && !IsSave)
+        continue;
+      if (R != Reg && R != Save)
+        return false;
+      Writes |= MO.isDef();
+      // Save has the original value, that is now in Reg. Reg has it too until
+      // it is written.
+      if (IsReg && !MO.isDef() && !Written)
+        continue;
+      MCRegister New = IsReg ? Save : Reg;
+      if (!MI.isDebugInstr()) {
+        if (!MO.isRenamable() || MO.isImplicit())
+          return false;
+        if (!MI.isCopy()) {
+          const TargetRegisterClass *RC =
+              MI.isVariadic()
+                  ? nullptr
+                  : TII->getRegClass(MI.getDesc(), MO.getOperandNo());
+          if (!RC || !RC->contains(New))
+            return false;
+        }
+      }
+      // The operands that are tied must stay the same.
+      if (MO.isTied() && !Written && IsReg)
+        return false;
+      Changes.push_back({&MO, New});
+    }
+    Written |= Writes;
+  }
+  // If it is never written the second copy is redundant anyway.
+  if (!Written)
+    return false;
+
+  // When optimizing for size, do not use registers that cost more between the
+  // copies, such as the ones that need a longer encoding.
+  MachineFunction &MF = *MBB.getParent();
+  if (MF.getFunction().hasOptSize()) {
+    ArrayRef<uint8_t> Costs = TRI->getRegisterCosts(MF);
+    int Delta = 0;
+    for (auto [MO, New] : Changes)
+      if (!MO->getParent()->isDebugInstr())
+        Delta += int(Costs[New.id()]) - int(Costs[MO->getReg().id()]);
+    if (Delta > 0)
+      return false;
+  }
+
+  LLVM_DEBUG(dbgs() << "MCP: Eliminating round trip\n  " << *First << "  "
+                    << Back);
+  for (auto [MO, New] : Changes) {
+    MO->setReg(New);
+    if (!MO->getParent()->isDebugInstr())
+      MO->setIsRenamable();
+  }
+  for (MachineInstr &MI :
+       make_range(std::next(First->getIterator()), Back.getIterator())) {
+    MI.clearRegisterKills(Reg, TRI);
+    MI.clearRegisterKills(Save, TRI);
+  }
+  First->eraseFromParent();
+  Back.eraseFromParent();
+  ++NumRoundTripCopies;
+  Changed = true;
+  return true;
+}
+
+void MachineCopyPropagation::eliminateRoundTripCopies(MachineBasicBlock &MBB) {
+  LiveRegUnits Live(*TRI);
+  Live.addLiveOuts(MBB);
+  for (MachineBasicBlock::iterator I = MBB.end(); I != MBB.begin();) {
+    MachineInstr &MI = *--I;
+    if (MI.isDebugInstr())
+      continue;
+    std::optional<DestSourcePair> Copy = isCopyInstr(MI, *TII, UseCopyInstr);
+    if (Copy && Live.available(getSrcMCReg(*Copy))) {
+      MachineBasicBlock::iterator Next = std::next(I);
+      if (eliminateRoundTrip(MI)) {
+        I = Next;
+        continue;
+      }
+    }
+    Live.stepBackward(MI);
+  }
+}
+
 bool MachineCopyPropagation::run(MachineFunction &MF) {
   bool IsSpillageCopyElimEnabled =
       valueOr(Opts.mcp_spill_copy_elim,
@@ -1629,6 +1782,9 @@ bool MachineCopyPropagation::run(MachineFunction &MF) {
       eliminateSpillageCopies(MBB);
     backwardCopyPropagateBlock(MBB);
     forwardCopyPropagateBlock(MBB);
+    // Only the round trips that the other transformations leave.
+    if (EnableRoundTripElim && MRI->tracksLiveness())
+      eliminateRoundTripCopies(MBB);
   }
 
   return Changed;

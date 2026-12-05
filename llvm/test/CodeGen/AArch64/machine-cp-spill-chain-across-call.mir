@@ -1,4 +1,5 @@
-# RUN: llc -mtriple=aarch64 -run-pass=machine-cp -enable-spill-copy-elim -o - %s | FileCheck %s
+# RUN: llc -mtriple=aarch64 -run-pass=machine-cp -enable-spill-copy-elim -mcp-round-trip=false -o - %s | FileCheck %s
+# RUN: llc -mtriple=aarch64 -run-pass=machine-cp -enable-spill-copy-elim -o - %s | FileCheck %s --check-prefix=ROUNDTRIP
 
 # eliminateSpillageCopies must not fold a spill-reload chain that straddles a
 # call if source is a caller preserved register.
@@ -9,6 +10,11 @@
 # spill with the post-call reload "$x16 = COPY $x23" # and fold the whole chain
 # leaving $x16 not preserved across the call.
 # Check that the chain is left untouched.
+#
+# The first RUN disables the elimination of the round trips of copies, as it
+# removes the inner copies that the CHECK lines look for. The second one checks
+# that, with it, $x16 is still preserved across the call through $x23 and is
+# only used as the temporary after it, and that $x20 is left unchanged.
 
 --- |
   declare void @callee()
@@ -39,6 +45,16 @@ body:             |
     ; CHECK:      $x20 = COPY {{.*}}$x16
     ; And $x16 must be restored from $x23 after the inner reload.
     ; CHECK:      $x16 = COPY {{.*}}$x23
+
+    ; ROUNDTRIP-LABEL: name: no_fold_spill_chain_across_call
+    ; ROUNDTRIP:      $x26 = COPY {{.*}}$x23
+    ; ROUNDTRIP-NEXT: $x23 = COPY {{.*}}$x16
+    ; ROUNDTRIP:      BL @callee
+    ; ROUNDTRIP-NOT:  $x20 =
+    ; ROUNDTRIP:      $x16 = LDRXui %stack.0, 0
+    ; ROUNDTRIP-NEXT: STRXui {{.*}}$x16, %stack.0, 0
+    ; ROUNDTRIP-NOT:  $x20 =
+    ; ROUNDTRIP-NEXT: $x16 = COPY {{.*}}$x23
 
     renamable $x26 = COPY killed renamable $x23
     renamable $x23 = COPY killed renamable $x16
