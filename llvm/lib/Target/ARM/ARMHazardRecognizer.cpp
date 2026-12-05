@@ -344,11 +344,30 @@ ARMM7FPMACHazardRecognizer::getLoadedRegister(const MachineInstr &MI) const {
   return Register();
 }
 
-// Return true if MI cannot issue with the instruction issued in this cycle.
+SmallVector<Register, 8> ARMM7FPMACHazardRecognizer::waitedMACDefs() const {
+  SmallVector<Register, 8> Regs;
+  for (auto [R, C] : MACDefs)
+    Regs.push_back(R);
+  return Regs;
+}
+
+bool ARMM7FPMACHazardRecognizer::writesAny(const MachineInstr &MI,
+                                           ArrayRef<Register> Regs) {
+  const TargetRegisterInfo *TRI = MI.getMF()->getSubtarget().getRegisterInfo();
+  return any_of(Regs, [&](Register R) {
+    return MI.modifiesRegister(R, TRI) && !MI.readsRegister(R, TRI);
+  });
+}
+
+// Return true if MI cannot issue with the instruction issued in this cycle. As
+// in llvm-mca, an instruction that writes the result of a multiply-accumulate
+// does not issue with it.
 bool ARMM7FPMACHazardRecognizer::breaksPair(const MachineInstr &MI) const {
-  return NumIssued == 1 && NoPairReg &&
-         MI.modifiesRegister(NoPairReg,
-                             MI.getMF()->getSubtarget().getRegisterInfo());
+  return NumIssued == 1 &&
+         ((NoPairReg &&
+           MI.modifiesRegister(NoPairReg,
+                               MI.getMF()->getSubtarget().getRegisterInfo())) ||
+          writesAny(MI, CurrentMACDefs));
 }
 
 ScheduleHazardRecognizer::HazardType
@@ -358,6 +377,10 @@ ARMM7FPMACHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
   // Only delay the instruction if a multiply-accumulate can go first. Otherwise
   // nothing is gained, and the wait can overlap with the latency between two
   // multiply-accumulates.
+  // An instruction that writes the result of a multiply-accumulate waits for
+  // it, as in llvm-mca.
+  if (writesAny(*SU->getInstr(), waitedMACDefs()))
+    return Hazard;
   return Wait && ARM_MC::waitsForM7FPMAC(SU->getInstr()->getDesc()) &&
                  (!DAG || canScheduleMACBefore(*SU))
              ? Hazard
@@ -370,6 +393,32 @@ void ARMM7FPMACHazardRecognizer::Reset() {
   Current.clear();
   Previous.clear();
   NoPairReg = Register();
+  Defs.clear();
+  CurrentMACDefs.clear();
+  MACDefs.clear();
+}
+
+// Return true if the register operands of MI are ready in this cycle, as in
+// llvm-mca (ARMCustomBehaviour::hasOperandsReady). Only for code that is
+// already scheduled.
+bool ARMM7FPMACHazardRecognizer::hasOperandsReady(
+    const MachineInstr &MI) const {
+  const TargetRegisterInfo *TRI = MI.getMF()->getSubtarget().getRegisterInfo();
+  for (const MachineOperand &MO : MI.explicit_uses()) {
+    if (!MO.isReg() || !MO.getReg().isPhysical())
+      continue;
+    for (MCRegUnit U : TRI->regunits(MO.getReg().asMCReg())) {
+      auto It = Defs.find(static_cast<unsigned>(U));
+      if (It == Defs.end())
+        continue;
+      const LastDef &D = It->second;
+      unsigned Lat = SchedModel->computeOperandLatency(D.MI, D.OpIdx, &MI,
+                                                       MO.getOperandNo());
+      if (D.Cycle + Lat > Cycle)
+        return false;
+    }
+  }
+  return true;
 }
 
 void ARMM7FPMACHazardRecognizer::EmitInstruction(SUnit *SU) {
@@ -398,6 +447,11 @@ bool ARMM7FPMACHazardRecognizer::canPair(const MachineInstr &First,
   for (const MachineOperand &Def : First.all_defs())
     if (Def.getReg() && Second.readsRegister(Def.getReg(), TRI))
       return false;
+  // Nor write the result of a multiply-accumulate, as in llvm-mca.
+  if (ARM_MC::isM7FPMAC(First.getOpcode()))
+    for (const MachineOperand &Def : First.all_defs())
+      if (Def.getReg() && Second.modifiesRegister(Def.getReg(), TRI))
+        return false;
   return true;
 }
 
@@ -410,29 +464,44 @@ unsigned ARMM7FPMACHazardRecognizer::PreEmitNoops(MachineInstr *MI) {
     return 0;
   const MCInstrDesc &Desc = MI->getDesc();
   const MCSchedClassDesc *SC = SchedModel->resolveSchedClass(MI);
-  bool Waits = ARM_MC::waitsForM7FPMAC(Desc) &&
-               (ARM_MC::usesM7FPPipeline(Desc) ||
-                (SchedModel->mustBeginGroup(MI, SC) &&
-                 SchedModel->mustEndGroup(MI, SC)));
+  bool Waits =
+      (ARM_MC::waitsForM7FPMAC(Desc) && (ARM_MC::usesM7FPPipeline(Desc) ||
+                                         (SchedModel->mustBeginGroup(MI, SC) &&
+                                          SchedModel->mustEndGroup(MI, SC)))) ||
+      writesAny(*MI, waitedMACDefs());
   const MachineInstr *Next = MI->getNextNode();
   while (Next && Next->isMetaInstruction())
     Next = Next->getNextNode();
   Register LoadedReg = getLoadedRegister(*MI);
   if (Next && ARM_MC::isM7FP(Next->getDesc()) && canPair(*MI, *Next) &&
+      hasOperandsReady(*Next) &&
       !(LoadedReg &&
         Next->modifiesRegister(LoadedReg,
                                MI->getMF()->getSubtarget().getRegisterInfo())))
     Waits |= ARM_MC::waitsForM7FPMAC(Next->getDesc()) ||
-             ARM_MC::waitsForM7FPMAC(Desc);
+             ARM_MC::waitsForM7FPMAC(Desc) || writesAny(*Next, waitedMACDefs());
   return Waits ? Wait : 0;
 }
 
 void ARMM7FPMACHazardRecognizer::EmitInstruction(MachineInstr *MI) {
   if (!NumIssued)
     NoPairReg = getLoadedRegister(*MI);
-  IssuedMAC |= ARM_MC::isM7FPMAC(MI->getOpcode());
+  if (ARM_MC::isM7FPMAC(MI->getOpcode())) {
+    IssuedMAC = true;
+    for (const MachineOperand &MO : MI->all_defs())
+      if (MO.getReg())
+        CurrentMACDefs.push_back(MO.getReg());
+  }
   ++NumIssued;
   Current.push_back(MI);
+  if (SchedModel) {
+    const TargetRegisterInfo *TRI =
+        MI->getMF()->getSubtarget().getRegisterInfo();
+    for (const MachineOperand &MO : MI->all_defs())
+      if (MO.getReg().isPhysical() && !MO.isImplicit())
+        for (MCRegUnit U : TRI->regunits(MO.getReg().asMCReg()))
+          Defs[static_cast<unsigned>(U)] = {MI, MO.getOperandNo(), Cycle};
+  }
 }
 
 void ARMM7FPMACHazardRecognizer::AdvanceCycle() {
@@ -443,6 +512,12 @@ void ARMM7FPMACHazardRecognizer::AdvanceCycle() {
   NoPairReg = Register();
   if (IssuedMAC)
     Wait = ARM_MC::M7FPMACWait;
+  for (Register R : CurrentMACDefs)
+    MACDefs.push_back({R, Cycle - 1});
+  CurrentMACDefs.clear();
+  erase_if(MACDefs, [&](const std::pair<Register, unsigned> &D) {
+    return Cycle - D.second >= ARM_MC::M7FPMACWait;
+  });
   IssuedMAC = false;
   if (Wait)
     --Wait;
