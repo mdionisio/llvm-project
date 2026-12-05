@@ -346,8 +346,36 @@ bool ARMM7FPMACHazardRecognizer::canScheduleMACBefore(const SUnit &SU) const {
   return any_of(MACs, [&](const SUnit *MAC) { return !Dependent.count(MAC); });
 }
 
+// If MI is a multiply-accumulate, return an operand written by a load issued
+// alone in the previous cycle. As in llvm-mca
+// (ARMCustomBehaviour::getM7LoadedRegister), the multiply-accumulate then does
+// not pair with a following load of the same register.
+Register
+ARMM7FPMACHazardRecognizer::getLoadedRegister(const MachineInstr &MI) const {
+  if (!ARM_MC::isM7FPMAC(MI.getOpcode()) || Previous.size() != 1 ||
+      !Previous.front()->mayLoad())
+    return Register();
+  const TargetRegisterInfo *TRI = MI.getMF()->getSubtarget().getRegisterInfo();
+  for (const MachineOperand &Def : Previous.front()->all_defs())
+    if (Def.getReg() && MI.readsRegister(Def.getReg(), TRI) &&
+        none_of(Current, [&](const MachineInstr *I) {
+          return I->modifiesRegister(Def.getReg(), TRI);
+        }))
+      return Def.getReg();
+  return Register();
+}
+
+// Return true if MI cannot issue with the instruction issued in this cycle.
+bool ARMM7FPMACHazardRecognizer::breaksPair(const MachineInstr &MI) const {
+  return NumIssued == 1 && NoPairReg &&
+         MI.modifiesRegister(NoPairReg,
+                             MI.getMF()->getSubtarget().getRegisterInfo());
+}
+
 ScheduleHazardRecognizer::HazardType
 ARMM7FPMACHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
+  if (breaksPair(*SU->getInstr()))
+    return Hazard;
   // Only delay the instruction if a multiply-accumulate can go first. Otherwise
   // nothing is gained, and the wait can overlap with the latency between two
   // multiply-accumulates.
@@ -360,6 +388,9 @@ ARMM7FPMACHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
 void ARMM7FPMACHazardRecognizer::Reset() {
   Cycle = Wait = NumIssued = 0;
   IssuedMAC = false;
+  Current.clear();
+  Previous.clear();
+  NoPairReg = Register();
 }
 
 void ARMM7FPMACHazardRecognizer::EmitInstruction(SUnit *SU) {
@@ -394,6 +425,8 @@ bool ARMM7FPMACHazardRecognizer::canPair(const MachineInstr &First,
 // The same rule as llvm-mca (ARMCustomBehaviour::checkM7Hazard): the
 // instructions of a pair are checked together, with the first one.
 unsigned ARMM7FPMACHazardRecognizer::PreEmitNoops(MachineInstr *MI) {
+  if (breaksPair(*MI))
+    return 1;
   if (!Wait || !SchedModel || NumIssued)
     return 0;
   const MCInstrDesc &Desc = MI->getDesc();
@@ -405,20 +438,30 @@ unsigned ARMM7FPMACHazardRecognizer::PreEmitNoops(MachineInstr *MI) {
   const MachineInstr *Next = MI->getNextNode();
   while (Next && Next->isMetaInstruction())
     Next = Next->getNextNode();
-  if (Next && ARM_MC::isM7FP(Next->getDesc()) && canPair(*MI, *Next))
+  Register LoadedReg = getLoadedRegister(*MI);
+  if (Next && ARM_MC::isM7FP(Next->getDesc()) && canPair(*MI, *Next) &&
+      !(LoadedReg &&
+        Next->modifiesRegister(LoadedReg,
+                               MI->getMF()->getSubtarget().getRegisterInfo())))
     Waits |= ARM_MC::waitsForM7FPMAC(Next->getDesc()) ||
              ARM_MC::waitsForM7FPMAC(Desc);
   return Waits ? Wait : 0;
 }
 
 void ARMM7FPMACHazardRecognizer::EmitInstruction(MachineInstr *MI) {
+  if (!NumIssued)
+    NoPairReg = getLoadedRegister(*MI);
   IssuedMAC |= ARM_MC::isM7FPMAC(MI->getOpcode());
   ++NumIssued;
+  Current.push_back(MI);
 }
 
 void ARMM7FPMACHazardRecognizer::AdvanceCycle() {
   ++Cycle;
   NumIssued = 0;
+  Previous = std::move(Current);
+  Current.clear();
+  NoPairReg = Register();
   if (IssuedMAC)
     Wait = ARM_MC::M7FPMACWait;
   IssuedMAC = false;
