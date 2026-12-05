@@ -8,6 +8,9 @@
   define void @save_is_written() { ret void }
   define void @write_back() { ret void }
   define void @not_renamable() { ret void }
+  define void @high_save_optsize() optsize { ret void }
+  define void @high_save() { ret void }
+  define void @low_save_minsize() minsize { ret void }
 ...
 ---
 # r1 is saved in r4 to use it as a temporary.
@@ -136,4 +139,64 @@ body: |
     tBL 14 /* CC::al */, $noreg, @round_trip, csr_aapcs, implicit-def dead $lr, implicit $sp, implicit killed $r0, implicit killed $r1, implicit-def $r0
     renamable $r1 = COPY killed renamable $r4
     tBX_RET 14 /* CC::al */, $noreg, implicit $r0, implicit $r1
+...
+---
+# When optimizing for size, r8 is not used instead of r1 between the copies:
+# it needs 32-bit instructions.
+name: high_save_optsize
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r0, $r1, $r2, $r8
+    ; CHECK-LABEL: name: high_save_optsize
+    ; CHECK: liveins: $r0, $r1, $r2, $r8
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: renamable $r8 = COPY renamable $r1
+    ; CHECK-NEXT: renamable $r1 = t2LDRi12 renamable $r0, 4, 14 /* CC::al */, $noreg
+    ; CHECK-NEXT: renamable $r2 = t2ADDrr renamable $r2, killed renamable $r1, 14 /* CC::al */, $noreg, $noreg
+    ; CHECK-NEXT: renamable $r1 = COPY killed renamable $r8
+    ; CHECK-NEXT: tBX_RET 14 /* CC::al */, $noreg, implicit $r1, implicit $r2
+    renamable $r8 = COPY renamable $r1
+    renamable $r1 = t2LDRi12 renamable $r0, 4, 14 /* CC::al */, $noreg
+    renamable $r2 = t2ADDrr renamable $r2, killed renamable $r1, 14 /* CC::al */, $noreg, $noreg
+    renamable $r1 = COPY killed renamable $r8
+    tBX_RET 14 /* CC::al */, $noreg, implicit $r1, implicit $r2
+...
+---
+# The same when optimizing for speed: the copies are removed.
+name: high_save
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r0, $r1, $r2, $r8
+    ; CHECK-LABEL: name: high_save
+    ; CHECK: liveins: $r0, $r1, $r2, $r8
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: renamable $r8 = t2LDRi12 renamable $r0, 4, 14 /* CC::al */, $noreg
+    ; CHECK-NEXT: renamable $r2 = t2ADDrr renamable $r2, renamable $r8, 14 /* CC::al */, $noreg, $noreg
+    ; CHECK-NEXT: tBX_RET 14 /* CC::al */, $noreg, implicit $r1, implicit $r2
+    renamable $r8 = COPY renamable $r1
+    renamable $r1 = t2LDRi12 renamable $r0, 4, 14 /* CC::al */, $noreg
+    renamable $r2 = t2ADDrr renamable $r2, killed renamable $r1, 14 /* CC::al */, $noreg, $noreg
+    renamable $r1 = COPY killed renamable $r8
+    tBX_RET 14 /* CC::al */, $noreg, implicit $r1, implicit $r2
+...
+---
+# When optimizing for size, r4 costs the same as r1: the copies are removed.
+name: low_save_minsize
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r0, $r1, $r2, $r4
+    ; CHECK-LABEL: name: low_save_minsize
+    ; CHECK: liveins: $r0, $r1, $r2, $r4
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: renamable $r4 = t2LDRi12 renamable $r0, 4, 14 /* CC::al */, $noreg
+    ; CHECK-NEXT: renamable $r2 = t2ADDrr renamable $r2, renamable $r4, 14 /* CC::al */, $noreg, $noreg
+    ; CHECK-NEXT: tBX_RET 14 /* CC::al */, $noreg, implicit $r1, implicit $r2
+    renamable $r4 = COPY renamable $r1
+    renamable $r1 = t2LDRi12 renamable $r0, 4, 14 /* CC::al */, $noreg
+    renamable $r2 = t2ADDrr renamable $r2, killed renamable $r1, 14 /* CC::al */, $noreg, $noreg
+    renamable $r1 = COPY killed renamable $r4
+    tBX_RET 14 /* CC::al */, $noreg, implicit $r1, implicit $r2
 ...
