@@ -2,11 +2,10 @@
 # RUN: llvm-mca -mtriple=thumbv7em-none-eabihf -mcpu=cortex-m7 -iterations=100 -instruction-info=false -resource-pressure=false < %s | FileCheck %s
 
 # The data TCM of the Cortex-M7 has two 32-bit interfaces selected on bit 2 of
-# the address. Two loads with the same base register only issue together if
-# bit 2 of their offsets differs. Two loads with the same index register and
-# shift are assumed to read two arrays aligned to 8 bytes, on the same
-# interface. Loads with different base registers, and a load and a store, are
-# assumed not to conflict.
+# the address. Two loads only issue together if they are known to use
+# different interfaces: the same base register and a different bit 2 of the
+# offsets, or a literal and a load from the data TCM. Loads from unrelated
+# addresses are assumed to conflict; a load and a store do not.
 
 # LLVM-MCA-BEGIN different-ports
 ldr r2, [r0, #4]
@@ -33,7 +32,7 @@ ldr r2, [r0, #-4]
 ldr r3, [r0, #4]
 # LLVM-MCA-END
 
-# LLVM-MCA-BEGIN different-bases
+# LLVM-MCA-BEGIN different-bases-conflict
 ldr r2, [r0, #4]
 ldr r3, [r1, #4]
 # LLVM-MCA-END
@@ -48,14 +47,19 @@ ldr.w r2, [r0, r4, lsl #2]
 ldr.w r3, [r1, r4, lsl #2]
 # LLVM-MCA-END
 
-# LLVM-MCA-BEGIN different-index
+# LLVM-MCA-BEGIN different-index-conflict
 ldr.w r2, [r0, r4, lsl #2]
 ldr.w r3, [r1, r5, lsl #2]
 # LLVM-MCA-END
 
-# LLVM-MCA-BEGIN different-shift
+# LLVM-MCA-BEGIN different-shift-conflict
 ldr.w r2, [r0, r4, lsl #2]
 ldr.w r3, [r1, r4, lsl #1]
+# LLVM-MCA-END
+
+# LLVM-MCA-BEGIN literal-and-data
+ldr r2, [pc, #8]
+ldr r3, [r0, #4]
 # LLVM-MCA-END
 
 # CHECK:      [0] Code Region - different-ports
@@ -118,16 +122,16 @@ ldr.w r3, [r1, r4, lsl #1]
 # CHECK-NEXT: IPC:               1.00
 # CHECK-NEXT: Block RThroughput: 1.0
 
-# CHECK:      [5] Code Region - different-bases
+# CHECK:      [5] Code Region - different-bases-conflict
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      101
+# CHECK-NEXT: Total Cycles:      201
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    1.98
-# CHECK-NEXT: IPC:               1.98
+# CHECK-NEXT: uOps Per Cycle:    1.00
+# CHECK-NEXT: IPC:               1.00
 # CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [6] Code Region - load-store
@@ -154,19 +158,31 @@ ldr.w r3, [r1, r4, lsl #1]
 # CHECK-NEXT: IPC:               1.00
 # CHECK-NEXT: Block RThroughput: 1.0
 
-# CHECK:      [8] Code Region - different-index
+# CHECK:      [8] Code Region - different-index-conflict
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      101
+# CHECK-NEXT: Total Cycles:      201
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    2
-# CHECK-NEXT: uOps Per Cycle:    1.98
-# CHECK-NEXT: IPC:               1.98
+# CHECK-NEXT: uOps Per Cycle:    1.00
+# CHECK-NEXT: IPC:               1.00
 # CHECK-NEXT: Block RThroughput: 1.0
 
-# CHECK:      [9] Code Region - different-shift
+# CHECK:      [9] Code Region - different-shift-conflict
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      200
+# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total uOps:        200
+
+# CHECK:      Dispatch Width:    2
+# CHECK-NEXT: uOps Per Cycle:    1.00
+# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: Block RThroughput: 1.0
+
+# CHECK:      [10] Code Region - literal-and-data
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200

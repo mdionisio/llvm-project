@@ -139,38 +139,27 @@ static bool writes(const Instruction &Inst, MCRegister Reg) {
 
 // The data TCM has two 32-bit interfaces, D0TCM and D1TCM, selected on bit 2 of
 // the address, and each can perform one access per cycle (Cortex-M7 TRM, 5.7).
-// Two loads only issue together if they are known to use different ones: same
-// base register and offsets with a different bit 2. As in the post-RA
-// scheduler, the TCM is assumed to be in use, literals are assumed to be in the
-// ITCM, which has one interface, and loads from unrelated addresses are assumed
-// not to conflict, except two loads with the same index register: they are
-// assumed to read two arrays aligned to 8 bytes, on the same interface.
+// As in the post-RA scheduler, the TCM is assumed to be in use, and two loads
+// are assumed to use the same interface unless they are known not to: same base
+// register, not written back by the first load, and offsets with a different
+// bit 2; or a literal, in the ITCM, and a load from the data TCM. Loads from
+// unrelated addresses usually read arrays aligned to 8 bytes, at the same
+// offset in the array.
 bool ARMCustomBehaviour::sameM7DTCMPort(const Instruction &First,
                                         const Instruction &Second) const {
   if (First.getNumOperands() != 5 || Second.getNumOperands() != 5)
     return false;
   MCRegister Base1 = First.getOperand(0)->getReg();
   MCRegister Base2 = Second.getOperand(0)->getReg();
-  if (First.getOperand(2)->getImm())
+  if ((Base1 == ARM::PC) != (Base2 == ARM::PC))
     return false;
-  // The same index in two arrays: assume that the arrays are on the same port,
-  // as they are if both are aligned to 8 bytes.
-  MCRegister Index1 = First.getOperand(3)->getReg();
-  if (Index1 && Index1 == Second.getOperand(3)->getReg() &&
-      First.getOperand(4)->getImm() == Second.getOperand(4)->getImm()) {
-    for (const WriteState &Def : First.getDefs())
-      if (Def.getRegisterID() == Index1)
-        return false;
-    return true;
-  }
-  if (Base1 != Base2 || Index1 || Second.getOperand(3)->getReg())
-    return false;
-  if (Base1 == ARM::PC)
+  if (Base1 != Base2 || Base1 == ARM::PC || First.getOperand(2)->getImm() ||
+      First.getOperand(3)->getReg() || Second.getOperand(3)->getReg())
     return true;
   // The first load must not change the base register.
   for (const WriteState &Def : First.getDefs())
     if (Def.getRegisterID() == Base1)
-      return false;
+      return true;
   int64_t Offset1 = First.getOperand(1)->getImm();
   int64_t Offset2 = Second.getOperand(1)->getImm();
   return ((Offset1 ^ Offset2) & 4) == 0;
