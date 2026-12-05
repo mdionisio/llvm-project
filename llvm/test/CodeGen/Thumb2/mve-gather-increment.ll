@@ -633,8 +633,9 @@ define arm_aapcs_vfpcc void @gather_inc_v8i16_simple(ptr noalias nocapture reado
 ; CHECK-NEXT:    @ Parent Loop BB14_2 Depth=1
 ; CHECK-NEXT:    @ => This Inner Loop Header: Depth=2
 ; CHECK-NEXT:    vstrw.32 q1, [r2]
-; CHECK-NEXT:    vadd.i16 q1, q1, r9
+; CHECK-NEXT:    mov r12, r2
 ; CHECK-NEXT:    vldrh.s32 q2, [r2, #8]
+; CHECK-NEXT:    vadd.i16 q1, q1, r9
 ; CHECK-NEXT:    vshl.i32 q2, q2, #1
 ; CHECK-NEXT:    vadd.i32 q2, q2, r0
 ; CHECK-NEXT:    vmov r7, r5, d5
@@ -642,19 +643,20 @@ define arm_aapcs_vfpcc void @gather_inc_v8i16_simple(ptr noalias nocapture reado
 ; CHECK-NEXT:    vldrh.s32 q2, [r2]
 ; CHECK-NEXT:    vshl.i32 q2, q2, #1
 ; CHECK-NEXT:    vadd.i32 q2, q2, r0
-; CHECK-NEXT:    vmov r12, r11, d4
+; CHECK-NEXT:    vmov r2, r11, d4
 ; CHECK-NEXT:    vmov r1, r10, d5
 ; CHECK-NEXT:    ldrh r7, [r7]
 ; CHECK-NEXT:    ldrh r3, [r3]
 ; CHECK-NEXT:    ldrh r4, [r4]
 ; CHECK-NEXT:    ldrh r5, [r5]
-; CHECK-NEXT:    ldrh.w r12, [r12]
+; CHECK-NEXT:    ldrh r2, [r2]
 ; CHECK-NEXT:    ldrh.w r11, [r11]
-; CHECK-NEXT:    vmov.16 q2[0], r12
+; CHECK-NEXT:    vmov.16 q2[0], r2
 ; CHECK-NEXT:    ldrh r1, [r1]
 ; CHECK-NEXT:    vmov.16 q2[1], r11
 ; CHECK-NEXT:    ldrh.w r10, [r10]
 ; CHECK-NEXT:    vmov.16 q2[2], r1
+; CHECK-NEXT:    mov r2, r12
 ; CHECK-NEXT:    vmov.16 q2[3], r10
 ; CHECK-NEXT:    vmov.16 q2[4], r3
 ; CHECK-NEXT:    vmov.16 q2[5], r4
@@ -760,6 +762,7 @@ define arm_aapcs_vfpcc void @gather_inc_v8i16_complex(ptr noalias nocapture read
 ; CHECK-NEXT:    @ Parent Loop BB15_2 Depth=1
 ; CHECK-NEXT:    @ => This Inner Loop Header: Depth=2
 ; CHECK-NEXT:    vstrw.32 q5, [r3]
+; CHECK-NEXT:    mov r8, r3
 ; CHECK-NEXT:    vldrh.s32 q1, [r3, #8]
 ; CHECK-NEXT:    vshl.i32 q1, q1, #1
 ; CHECK-NEXT:    vadd.i32 q1, q1, r4
@@ -768,85 +771,88 @@ define arm_aapcs_vfpcc void @gather_inc_v8i16_complex(ptr noalias nocapture read
 ; CHECK-NEXT:    vldrh.s32 q1, [r3]
 ; CHECK-NEXT:    vshl.i32 q1, q1, #1
 ; CHECK-NEXT:    vadd.i32 q2, q1, r4
-; CHECK-NEXT:    vmov r8, r9, d4
+; CHECK-NEXT:    vmov r3, r9, d4
 ; CHECK-NEXT:    ldrh r0, [r2]
+; CHECK-NEXT:    ldrh.w r11, [r1]
+; CHECK-NEXT:    mov r1, r7
 ; CHECK-NEXT:    str r0, [sp, #68] @ 4-byte Spill
 ; CHECK-NEXT:    add r0, sp, #88
 ; CHECK-NEXT:    ldrh.w r10, [r5]
-; CHECK-NEXT:    ldrh.w r11, [r1]
 ; CHECK-NEXT:    ldrh r2, [r6]
-; CHECK-NEXT:    ldrh.w r8, [r8]
+; CHECK-NEXT:    ldrh r3, [r3]
 ; CHECK-NEXT:    ldrh.w r5, [r9]
 ; CHECK-NEXT:    vstrw.32 q6, [r7]
 ; CHECK-NEXT:    vldrh.s32 q1, [r7]
-; CHECK-NEXT:    vmov.16 q7[0], r8
+; CHECK-NEXT:    vmov.16 q7[0], r3
 ; CHECK-NEXT:    vmov.16 q7[1], r5
-; CHECK-NEXT:    vldrh.s32 q3, [r7, #8]
+; CHECK-NEXT:    vldrh.s32 q3, [r1, #8]
 ; CHECK-NEXT:    vshl.i32 q1, q1, #1
 ; CHECK-NEXT:    vadd.i32 q1, q1, r4
 ; CHECK-NEXT:    vshl.i32 q3, q3, #1
-; CHECK-NEXT:    vmov r6, r1, d2
+; CHECK-NEXT:    vmov r6, r7, d2
 ; CHECK-NEXT:    vadd.i32 q3, q3, r4
-; CHECK-NEXT:    vmov r8, r5, d3
+; CHECK-NEXT:    vmov r3, r5, d3
 ; CHECK-NEXT:    ldrh r6, [r6]
-; CHECK-NEXT:    ldrh.w r8, [r8]
+; CHECK-NEXT:    ldrh r3, [r3]
 ; CHECK-NEXT:    vmov.16 q1[0], r6
-; CHECK-NEXT:    ldrh r6, [r1]
+; CHECK-NEXT:    ldrh r6, [r7]
 ; CHECK-NEXT:    ldrh r5, [r5]
 ; CHECK-NEXT:    vmov.16 q1[1], r6
-; CHECK-NEXT:    vmov.16 q1[2], r8
-; CHECK-NEXT:    vmov r8, r6, d6
+; CHECK-NEXT:    vmov.16 q1[2], r3
+; CHECK-NEXT:    vmov r3, r6, d6
 ; CHECK-NEXT:    vmov.16 q1[3], r5
-; CHECK-NEXT:    ldrh.w r8, [r8]
+; CHECK-NEXT:    ldrh r3, [r3]
 ; CHECK-NEXT:    ldrh r6, [r6]
-; CHECK-NEXT:    vmov.16 q1[4], r8
-; CHECK-NEXT:    vmov r8, r5, d7
+; CHECK-NEXT:    vmov.16 q1[4], r3
+; CHECK-NEXT:    vmov r3, r5, d7
 ; CHECK-NEXT:    vmov.16 q1[5], r6
-; CHECK-NEXT:    ldrh.w r8, [r8]
+; CHECK-NEXT:    ldrh r3, [r3]
 ; CHECK-NEXT:    ldrh r5, [r5]
 ; CHECK-NEXT:    vstrw.32 q4, [r0]
 ; CHECK-NEXT:    vldrh.s32 q3, [r0]
-; CHECK-NEXT:    vmov.16 q1[6], r8
+; CHECK-NEXT:    vmov.16 q1[6], r3
 ; CHECK-NEXT:    vmov.16 q1[7], r5
 ; CHECK-NEXT:    vshl.i32 q3, q3, #1
 ; CHECK-NEXT:    vadd.i32 q0, q3, r4
-; CHECK-NEXT:    vmov r8, r5, d0
-; CHECK-NEXT:    vmov r6, r1, d1
+; CHECK-NEXT:    vmov r3, r5, d0
+; CHECK-NEXT:    vmov r6, r7, d1
 ; CHECK-NEXT:    vldrh.s32 q0, [r0, #8]
 ; CHECK-NEXT:    ldr r0, [sp, #68] @ 4-byte Reload
 ; CHECK-NEXT:    vshl.i32 q0, q0, #1
 ; CHECK-NEXT:    vadd.i32 q0, q0, r4
-; CHECK-NEXT:    ldrh.w r8, [r8]
+; CHECK-NEXT:    ldrh r3, [r3]
 ; CHECK-NEXT:    ldrh r5, [r5]
-; CHECK-NEXT:    vmov.16 q3[0], r8
+; CHECK-NEXT:    vmov.16 q3[0], r3
 ; CHECK-NEXT:    ldrh r6, [r6]
 ; CHECK-NEXT:    vmov.16 q3[1], r5
-; CHECK-NEXT:    ldrh r1, [r1]
+; CHECK-NEXT:    ldrh r7, [r7]
 ; CHECK-NEXT:    vmov.16 q3[2], r6
-; CHECK-NEXT:    vmov r8, r5, d5
-; CHECK-NEXT:    vmov.16 q3[3], r1
-; CHECK-NEXT:    vmov r6, r1, d0
+; CHECK-NEXT:    vmov r3, r5, d5
+; CHECK-NEXT:    vmov.16 q3[3], r7
+; CHECK-NEXT:    vmov r6, r7, d0
 ; CHECK-NEXT:    vmov.i16 q2, #0x18
 ; CHECK-NEXT:    vadd.i16 q6, q6, q2
 ; CHECK-NEXT:    vadd.i16 q5, q5, q2
 ; CHECK-NEXT:    vadd.i16 q4, q4, q2
-; CHECK-NEXT:    ldrh.w r8, [r8]
+; CHECK-NEXT:    ldrh r3, [r3]
 ; CHECK-NEXT:    ldrh r6, [r6]
-; CHECK-NEXT:    ldrh r1, [r1]
-; CHECK-NEXT:    vmov.16 q7[2], r8
+; CHECK-NEXT:    ldrh r7, [r7]
+; CHECK-NEXT:    vmov.16 q7[2], r3
 ; CHECK-NEXT:    vmov.16 q3[4], r6
 ; CHECK-NEXT:    ldrh r5, [r5]
-; CHECK-NEXT:    vmov.16 q3[5], r1
-; CHECK-NEXT:    vmov r6, r1, d1
+; CHECK-NEXT:    vmov.16 q3[5], r7
+; CHECK-NEXT:    vmov r6, r7, d1
 ; CHECK-NEXT:    vmov.16 q7[3], r5
+; CHECK-NEXT:    mov r3, r8
 ; CHECK-NEXT:    vmov.16 q7[4], r11
 ; CHECK-NEXT:    vmov.16 q7[5], r0
 ; CHECK-NEXT:    vmov.16 q7[6], r10
 ; CHECK-NEXT:    vmov.16 q7[7], r2
 ; CHECK-NEXT:    ldrh r6, [r6]
-; CHECK-NEXT:    ldrh r1, [r1]
+; CHECK-NEXT:    ldrh r7, [r7]
 ; CHECK-NEXT:    vmov.16 q3[6], r6
-; CHECK-NEXT:    vmov.16 q3[7], r1
+; CHECK-NEXT:    vmov.16 q3[7], r7
+; CHECK-NEXT:    mov r7, r1
 ; CHECK-NEXT:    vadd.i16 q0, q3, q1
 ; CHECK-NEXT:    vadd.i16 q0, q0, q7
 ; CHECK-NEXT:    vstrb.8 q0, [r12], #16

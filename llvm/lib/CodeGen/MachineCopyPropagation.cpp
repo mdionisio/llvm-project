@@ -92,7 +92,7 @@ DEBUG_COUNTER(FwdCounter, "machine-cp-fwd",
               "Controls which register COPYs are forwarded");
 
 static cl::opt<bool> EnableRoundTripElim(
-    "mcp-round-trip", cl::Hidden, cl::init(true),
+    "mcp-round-trip", cl::Hidden, cl::init(false),
     cl::desc("Eliminate the copies of a register to another one and back"));
 static cl::opt<unsigned> RoundTripLimit(
     "mcp-round-trip-limit", cl::Hidden, cl::init(128),
