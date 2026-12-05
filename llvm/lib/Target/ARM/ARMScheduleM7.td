@@ -336,12 +336,9 @@ def : InstRW<[WriteALUsi, M7Read_ISS],
 def : InstRW<[M7WriteShift2, M7Read_ISS], (instregex "t2RRX$")>;
 def : InstRW<[WriteALUsi], (instregex "(t|t2)(LSL|LSR|ASR|ROR)r", "tROR")>;
 
-// Instructions that use the shifter, but have normal timing, except that BFI
-// reads the inserted value early.
+// Instructions that use the shifter, but have normal timing.
 
-def : InstRW<[WriteALUsi, M7Slot0Only], (instregex "t2BFC$")>;
-def : InstRW<[WriteALUsi, M7Slot0Only, ReadALU, M7Read_ISS],
-             (instregex "t2BFI$")>;
+def : InstRW<[WriteALUsi,M7Slot0Only], (instregex "t2(BFC|BFI)$")>;
 
 // Instructions which are slot zero only but otherwise normal.
 
