@@ -21,7 +21,31 @@ namespace llvm {
 namespace mca {
 
 class ARMCustomBehaviour : public CustomBehaviour {
+  // The cycle and the issue cycle of the recent instructions, by index.
+  static constexpr unsigned M7IssueHistory = 64;
+  unsigned Cycle = 0;
+  unsigned IssueIndex[M7IssueHistory] = {};
+  unsigned IssueCycle[M7IssueHistory] = {};
+  // A multiply-accumulate fed by a lone load, which does not pair with the
+  // following instruction that writes NoPairReg.
+  unsigned NoPairIndex = ~0u;
+  MCRegister NoPairReg;
+
   unsigned checkM7Hazard(ArrayRef<InstRef> IssuedInst, const InstRef &IR);
+
+  void recordM7Issue(unsigned Index);
+
+  // Return true if the instruction at Index issued alone in the previous
+  // cycle.
+  bool issuedAloneInPreviousCycle(unsigned Index) const;
+
+  // Return the register read by Inst, at Index, that was written by a load
+  // issued alone in the previous cycle.
+  MCRegister getM7LoadedRegister(unsigned Index, const Instruction &Inst) const;
+
+  // Return true if the operands of Inst are ready in this cycle.
+  bool hasOperandsReady(ArrayRef<InstRef> IssuedInst,
+                        const Instruction &Inst) const;
 
   // Return true if Second can issue in the same cycle as First, just before it
   // in program order, on the Cortex-M7. Only used if one of them is an FP
@@ -33,6 +57,7 @@ public:
                      const MCInstrInfo &MCII)
       : CustomBehaviour(STI, SrcMgr, MCII) {}
 
+  void cycleStart() override;
   unsigned checkCustomHazard(ArrayRef<InstRef> IssuedInst,
                              const InstRef &IR) override;
 };

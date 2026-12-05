@@ -18,6 +18,67 @@
 namespace llvm {
 namespace mca {
 
+// Return true if Inst writes Reg.
+static bool writes(const Instruction &Inst, MCRegister Reg) {
+  return any_of(Inst.getDefs(),
+                [&](const WriteState &D) { return D.getRegisterID() == Reg; });
+}
+
+// Return true if First is a multiply-accumulate and Second writes its result
+// without reading it: measured on the board, it does not issue in the same
+// cycle and waits for the multiply-accumulate.
+static bool writesMACResult(const Instruction &First,
+                            const Instruction &Second) {
+  if (!ARM_MC::isM7FPMAC(First.getOpcode()))
+    return false;
+  return any_of(First.getDefs(), [&](const WriteState &D) {
+    MCRegister Reg = D.getRegisterID();
+    return Reg && writes(Second, Reg) &&
+           none_of(Second.getUses(), [&](const ReadState &U) {
+             return U.getRegisterID() == Reg;
+           });
+  });
+}
+
+void ARMCustomBehaviour::cycleStart() { ++Cycle; }
+
+void ARMCustomBehaviour::recordM7Issue(unsigned Index) {
+  IssueIndex[Index % M7IssueHistory] = Index;
+  IssueCycle[Index % M7IssueHistory] = Cycle;
+}
+
+bool ARMCustomBehaviour::issuedAloneInPreviousCycle(unsigned Index) const {
+  auto IssuedIn = [&](unsigned I, unsigned C) {
+    return IssueIndex[I % M7IssueHistory] == I &&
+           IssueCycle[I % M7IssueHistory] == C;
+  };
+  return Cycle && IssuedIn(Index, Cycle - 1) &&
+         !IssuedIn(Index + 1, Cycle - 1) &&
+         !(Index && IssuedIn(Index - 1, Cycle - 1));
+}
+
+MCRegister
+ARMCustomBehaviour::getM7LoadedRegister(unsigned Index,
+                                        const Instruction &Inst) const {
+  ArrayRef<SourceMgr::UniqueInst> Code = SrcMgr.getInstructions();
+  for (const ReadState &Use : Inst.getUses()) {
+    MCRegister Reg = Use.getRegisterID();
+    if (!Reg)
+      continue;
+    // The last writer of the register, if it is recent.
+    for (unsigned K = 1; K <= 8 && K <= Index; ++K) {
+      const Instruction &Def = *Code[(Index - K) % Code.size()];
+      if (!writes(Def, Reg))
+        continue;
+      if (MCII.get(Def.getOpcode()).mayLoad() &&
+          issuedAloneInPreviousCycle(Index - K))
+        return Reg;
+      break;
+    }
+  }
+  return MCRegister();
+}
+
 bool ARMCustomBehaviour::canPairOnM7(const Instruction &First,
                                      const Instruction &Second) const {
   if (First.getEndGroup() || Second.getBeginGroup() ||
@@ -38,6 +99,38 @@ bool ARMCustomBehaviour::canPairOnM7(const Instruction &First,
     for (const ReadState &Use : Second.getUses())
       if (Def.getRegisterID() && Def.getRegisterID() == Use.getRegisterID())
         return false;
+  // Nor write the result of a multiply-accumulate.
+  return !writesMACResult(First, Second);
+}
+
+bool ARMCustomBehaviour::hasOperandsReady(ArrayRef<InstRef> IssuedInst,
+                                          const Instruction &Inst) const {
+  const MCSchedModel &SM = STI.getSchedModel();
+  for (const ReadState &Use : Inst.getUses()) {
+    if (!Use.getRegisterID())
+      continue;
+
+    // Find the last write of the register that is still in flight. IssuedInst
+    // is not in program order.
+    const WriteState *LastDef = nullptr;
+    unsigned LastIndex = 0;
+    for (const InstRef &Issued : IssuedInst)
+      for (const WriteState &Def : Issued.getInstruction()->getDefs())
+        if (Def.getRegisterID() == Use.getRegisterID() &&
+            (!LastDef || Issued.getSourceIndex() > LastIndex)) {
+          LastDef = &Def;
+          LastIndex = Issued.getSourceIndex();
+        }
+    if (!LastDef)
+      continue;
+
+    const ReadDescriptor &RD = Use.getDescriptor();
+    int ReadAdvance =
+        STI.getReadAdvanceCycles(SM.getSchedClassDesc(RD.SchedClassID),
+                                 RD.UseIndex, LastDef->getWriteResourceID());
+    if (LastDef->getCyclesLeft() > ReadAdvance)
+      return false;
+  }
   return true;
 }
 
@@ -47,7 +140,8 @@ bool ARMCustomBehaviour::canPairOnM7(const Instruction &First,
 // through the FP pipeline (loads, stores and moves) only wait if they cannot be
 // paired at all, if they are the second instruction of a pair, or if they are
 // paired with another FP instruction. The two instructions of a pair issue
-// together, so both wait.
+// together, so both wait. An instruction whose operands are not ready does not
+// form a pair: the previous one issues alone.
 unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
                                            const InstRef &IR) {
   const Instruction &Inst = *IR.getInstruction();
@@ -69,9 +163,17 @@ unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
       return Stall - Elapsed;
   }
 
-  // The second instruction of a pair has been checked with the first one.
-  if (any_of(IssuedInst, IssuedInThisCycle))
+  // The second instruction of a pair has been checked with the first one,
+  // except for the instructions that cannot follow it in the same cycle.
+  if (any_of(IssuedInst, IssuedInThisCycle)) {
+    for (const InstRef &Issued : IssuedInst)
+      if (IssuedInThisCycle(Issued) &&
+          (writesMACResult(*Issued.getInstruction(), Inst) ||
+           (Issued.getSourceIndex() == NoPairIndex && writes(Inst, NoPairReg))))
+        return 1;
+    recordM7Issue(IR.getSourceIndex());
     return 0;
+  }
 
   // Whether an instruction of the pair waits, after a single-precision and
   // after a double-precision multiply-accumulate.
@@ -83,10 +185,20 @@ unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
                (ARM_MC::usesM7FPPipeline(Desc) ||
                 (Inst.getBeginGroup() && Inst.getEndGroup()));
 
+  // A multiply-accumulate that receives the result of a load issued alone in
+  // the previous cycle does not pair with the next instruction if it writes the
+  // same register, usually the next load. Measured on an STM32F767, such a
+  // sequence of VLDR and VFMA issues one instruction per cycle, without waiting
+  // for the multiply-accumulates, instead of one pair every 4 cycles.
+  MCRegister LoadedReg;
+  if (ARM_MC::isM7FPMAC(Inst.getOpcode()))
+    LoadedReg = getM7LoadedRegister(IR.getSourceIndex(), Inst);
+
   ArrayRef<SourceMgr::UniqueInst> Code = SrcMgr.getInstructions();
   const Instruction &Next = *Code[(IR.getSourceIndex() + 1) % Code.size()];
   const MCInstrDesc &NextDesc = MCII.get(Next.getOpcode());
-  if (ARM_MC::isM7FP(NextDesc) && canPairOnM7(Inst, Next)) {
+  if (!(LoadedReg && writes(Next, LoadedReg)) && ARM_MC::isM7FP(NextDesc) &&
+      canPairOnM7(Inst, Next) && hasOperandsReady(IssuedInst, Next)) {
     WaitsDP |= WaitsForDP(NextDesc);
     Waits |= ARM_MC::waitsForM7FPMAC(NextDesc) || ARM_MC::waitsForM7FPMAC(Desc);
   }
@@ -94,12 +206,22 @@ unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
   unsigned Wait = 0;
   for (const InstRef &Issued : IssuedInst) {
     unsigned Opcode = Issued.getInstruction()->getOpcode(), MACWait = 0;
-    if (Waits && ARM_MC::isM7FPMAC(Opcode))
+    // An instruction that writes the result of a multiply-accumulate waits for
+    // it too.
+    if ((Waits || writesMACResult(*Issued.getInstruction(), Inst)) &&
+        ARM_MC::isM7FPMAC(Opcode))
       MACWait = ARM_MC::M7FPMACWait;
     else if (WaitsDP && ARM_MC::isM7FPMACDP(Opcode))
       MACWait = ARM_MC::M7FPMACWaitDP;
     if (ElapsedCycles(Issued) < MACWait)
       Wait = std::max(Wait, MACWait - ElapsedCycles(Issued));
+  }
+  if (!Wait) {
+    if (LoadedReg) {
+      NoPairIndex = IR.getSourceIndex();
+      NoPairReg = LoadedReg;
+    }
+    recordM7Issue(IR.getSourceIndex());
   }
   return Wait;
 }
