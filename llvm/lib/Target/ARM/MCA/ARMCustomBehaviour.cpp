@@ -137,6 +137,22 @@ static bool writes(const Instruction &Inst, MCRegister Reg) {
                 [&](const WriteState &D) { return D.getRegisterID() == Reg; });
 }
 
+// Return true if Second overwrites the result of First, a multiply-accumulate,
+// without reading it: measured on the board, it does not issue in the same
+// cycle and waits for the multiply-accumulate.
+static bool writesMACResult(const Instruction &First,
+                            const Instruction &Second) {
+  if (!ARM_MC::isM7FPMAC(First.getOpcode()))
+    return false;
+  return any_of(First.getDefs(), [&](const WriteState &D) {
+    MCRegister Reg = D.getRegisterID();
+    return Reg && writes(Second, Reg) &&
+           none_of(Second.getUses(), [&](const ReadState &U) {
+             return U.getRegisterID() == Reg;
+           });
+  });
+}
+
 // The data TCM has two 32-bit interfaces, D0TCM and D1TCM, selected on bit 2 of
 // the address, and each can perform one access per cycle (Cortex-M7 TRM, 5.7).
 // As in the post-RA scheduler, the TCM is assumed to be in use, and two loads
@@ -260,7 +276,8 @@ bool ARMCustomBehaviour::canPairOnM7(const Instruction &First,
     for (const ReadState &Use : Second.getUses())
       if (Def.getRegisterID() && Def.getRegisterID() == Use.getRegisterID())
         return false;
-  return true;
+  // Nor write the result of a multiply-accumulate.
+  return !writesMACResult(First, Second);
 }
 
 bool ARMCustomBehaviour::hasOperandsReady(ArrayRef<InstRef> IssuedInst,
@@ -333,6 +350,7 @@ unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
     for (const InstRef &Issued : IssuedInst)
       if (IssuedInThisCycle(Issued) &&
           (sameM7DTCMPort(*Issued.getInstruction(), Inst) ||
+           writesMACResult(*Issued.getInstruction(), Inst) ||
            (Issued.getSourceIndex() == NoPairIndex && writes(Inst, NoPairReg))))
         return 1;
     recordM7Issue(IR.getSourceIndex());
@@ -371,7 +389,10 @@ unsigned ARMCustomBehaviour::checkM7Hazard(ArrayRef<InstRef> IssuedInst,
   unsigned Wait = 0;
   for (const InstRef &Issued : IssuedInst) {
     unsigned Opcode = Issued.getInstruction()->getOpcode(), MACWait = 0;
-    if (Waits && ARM_MC::isM7FPMAC(Opcode))
+    // An instruction that writes the result of a multiply-accumulate waits for
+    // it too.
+    if ((Waits || writesMACResult(*Issued.getInstruction(), Inst)) &&
+        ARM_MC::isM7FPMAC(Opcode))
       MACWait = ARM_MC::M7FPMACWait;
     else if (WaitsDP && ARM_MC::isM7FPMACDP(Opcode))
       MACWait = ARM_MC::M7FPMACWaitDP;
