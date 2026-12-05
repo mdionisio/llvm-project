@@ -62,6 +62,12 @@
 
 using namespace llvm;
 
+static cl::opt<bool> PostRATryBoth(
+    "arm-m7-postra-try-both", cl::Hidden, cl::init(true),
+    cl::desc("In the loops of the Cortex-M7, keep the better of the post-RA "
+             "schedules with and without the hazard of the FP "
+             "multiply-accumulates"));
+
 static cl::opt<bool> PrintSchedScore(
     "arm-print-sched-score", cl::Hidden, cl::init(false),
     cl::desc("Print the estimated cycles of each function after scheduling"));
@@ -315,7 +321,10 @@ ARMBaseTargetMachine::createMachineScheduler(MachineSchedContext *C) const {
 
 ScheduleDAGInstrs *
 ARMBaseTargetMachine::createPostMachineScheduler(MachineSchedContext *C) const {
-  ScheduleDAGMI *DAG = createSchedPostRA(C);
+  ScheduleDAGMI *DAG =
+      PostRATryBoth
+          ? static_cast<ScheduleDAGMI *>(createARMPostRASchedTryBoth(C))
+          : createSchedPostRA(C);
   // add DAG Mutations here.
   const ARMSubtarget &ST = C->MF->getSubtarget<ARMSubtarget>();
   if (ST.hasFusion())

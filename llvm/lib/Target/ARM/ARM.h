@@ -36,6 +36,10 @@ Pass *createMVETailPredicationPass();
 FunctionPass *createARMLowOverheadLoopsPass();
 FunctionPass *createARMBlockPlacementPass();
 FunctionPass *createARMSchedScorePass();
+class ScheduleDAGInstrs;
+struct MachineSchedContext;
+ScheduleDAGInstrs *createARMPostRASchedTryBoth(MachineSchedContext *C);
+extern bool ARMM7DisableFPMACHazard;
 Pass *createARMParallelDSPPass();
 FunctionPass *createARMISelDag(ARMBaseTargetMachine &TM,
                                CodeGenOptLevel OptLevel);
