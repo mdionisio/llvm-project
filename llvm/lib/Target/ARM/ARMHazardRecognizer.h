@@ -15,6 +15,7 @@
 
 #include "ARMBaseInstrInfo.h"
 #include "llvm/ADT/BitmaskEnum.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/ScheduleHazardRecognizer.h"
 #include "llvm/CodeGen/TargetSchedule.h"
@@ -86,11 +87,26 @@ class ARMM7FPMACHazardRecognizer : public ScheduleHazardRecognizer {
   unsigned Wait = 0;
   // Whether a multiply-accumulate was issued in the current cycle.
   bool IssuedMAC = false;
+  // The results of the multiply-accumulates issued in this cycle, and of the
+  // ones issued in the previous cycles with their cycle.
+  SmallVector<Register, 4> CurrentMACDefs;
+  SmallVector<std::pair<Register, unsigned>, 8> MACDefs;
+  // The results of the multiply-accumulates that the instructions still wait
+  // for.
+  SmallVector<Register, 8> waitedMACDefs() const;
   // The instructions issued in the current and in the previous cycle.
   SmallVector<const MachineInstr *, 2> Current, Previous;
   // Set if a multiply-accumulate issued first in the current cycle does not
   // pair with a following instruction that writes this register.
   Register NoPairReg;
+  // For code that is already scheduled: the last write of each register unit
+  // and its cycle, to know whether the operands of an instruction are ready.
+  struct LastDef {
+    const MachineInstr *MI;
+    unsigned OpIdx;
+    unsigned Cycle;
+  };
+  DenseMap<unsigned, LastDef> Defs;
 
 public:
   ARMM7FPMACHazardRecognizer(const ScheduleDAG *DAG) : DAG(DAG) {
@@ -117,6 +133,8 @@ private:
   bool canPair(const MachineInstr &First, const MachineInstr &Second) const;
   Register getLoadedRegister(const MachineInstr &MI) const;
   bool breaksPair(const MachineInstr &MI) const;
+  static bool writesAny(const MachineInstr &MI, ArrayRef<Register> Regs);
+  bool hasOperandsReady(const MachineInstr &MI) const;
 };
 
 } // end namespace llvm
