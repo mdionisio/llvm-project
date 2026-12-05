@@ -62,6 +62,10 @@
 
 using namespace llvm;
 
+static cl::opt<bool> PrintSchedScore(
+    "arm-print-sched-score", cl::Hidden, cl::init(false),
+    cl::desc("Print the estimated cycles of each function after scheduling"));
+
 static cl::opt<bool>
 DisableA15SDOptimization("disable-a15-sd-optimization", cl::Hidden,
                    cl::desc("Inhibit optimization of S->D register accesses on A15"),
@@ -562,6 +566,8 @@ void ARMPassConfig::addPreEmitPass() {
   if (getOptLevel() != CodeGenOptLevel::None) {
     addPass(createARMBlockPlacementPass());
     addPass(createARMOptimizeBarriersPass());
+    if (PrintSchedScore)
+      addPass(createARMSchedScorePass());
   }
 }
 
