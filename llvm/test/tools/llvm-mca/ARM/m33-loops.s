@@ -66,6 +66,16 @@ subs.w r6, r6, #1
 bne.n #-8
 # LLVM-MCA-END
 
+# 6 cycles: an instruction that does not use the result of a load issues in the
+# next cycle. On the Cortex-M4 only a load or a store would.
+# LLVM-MCA-BEGIN load-alu
+ldr r1, [r4]
+adds r3, #1
+adds r2, #1
+subs r6, #1
+bne.n #-8
+# LLVM-MCA-END
+
 # CHECK:      [0] Code Region - taken-branch
 
 # CHECK:      Iterations:        100
@@ -149,3 +159,15 @@ bne.n #-8
 # CHECK-NEXT: uOps Per Cycle:    0.80
 # CHECK-NEXT: IPC:               0.80
 # CHECK-NEXT: Block RThroughput: 4.0
+
+# CHECK:      [7] Code Region - load-alu
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      500
+# CHECK-NEXT: Total Cycles:      601
+# CHECK-NEXT: Total uOps:        500
+
+# CHECK:      Dispatch Width:    1
+# CHECK-NEXT: uOps Per Cycle:    0.83
+# CHECK-NEXT: IPC:               0.83
+# CHECK-NEXT: Block RThroughput: 5.0

@@ -30,10 +30,15 @@ let SchedModel = CortexM33Model in {
 def M33Unit   : ProcResource<1> { let BufferSize = 0; }
 def M33UnitFP : ProcResource<1> { let BufferSize = 0; }
 
+// The results with a latency of 2 retire out of order: the next instruction
+// issues in the next cycle if it does not use them.
 class M33L1<SchedWrite write> : WriteRes<write, [M33Unit]> { let Latency = 1; }
-class M33L2<SchedWrite write> : WriteRes<write, [M33Unit]> { let Latency = 2; }
+class M33L2<SchedWrite write> : WriteRes<write, [M33Unit]> {
+  let Latency = 2;
+  let RetireOOO = 1;
+}
 def M33L1_wr : SchedWriteRes<[M33Unit]> { let Latency = 1; }
-def M33L2_wr : SchedWriteRes<[M33Unit]> { let Latency = 2; }
+def M33L2_wr : SchedWriteRes<[M33Unit]> { let Latency = 2; let RetireOOO = 1; }
 class M33L1I<dag instr> : InstRW<[M33L1_wr], instr>;
 
 // Most integer instructions have a latency of 1.
@@ -69,8 +74,16 @@ def : M33L2<WriteMUL64Lo>;
 def : M33L2<WriteMAC32>;
 def : M33L2<WriteMAC16>;
 def : M33L2<WriteMAC64Lo>;
-def : WriteRes<WriteMUL64Hi, []> { let Latency = 2; let NumMicroOps = 0; }
-def : WriteRes<WriteMAC64Hi, []> { let Latency = 2; let NumMicroOps = 0; }
+def : WriteRes<WriteMUL64Hi, []> {
+  let Latency = 2;
+  let NumMicroOps = 0;
+  let RetireOOO = 1;
+}
+def : WriteRes<WriteMAC64Hi, []> {
+  let Latency = 2;
+  let NumMicroOps = 0;
+  let RetireOOO = 1;
+}
 def : InstRW<[M33L2_wr], (instregex "t2SEL", "t2USAD8",
     "t2(S|Q|SH|U|UQ|UH|QD)(ADD|ASX|SAX|SUB)", "t2PKH", "t2(S|U)XTA",
     "t2(S|U)SAT16")>;
@@ -103,7 +116,11 @@ def : M33L2<WriteLd>;
 def : M33L1<WritePreLd>;
 def : M33L1<WriteST>;
 def M33BaseUpdate : SchedWriteRes<[]> { let Latency = 1; let NumMicroOps = 0; }
-def M33LoadHi     : SchedWriteRes<[]> { let Latency = 2; let NumMicroOps = 0; }
+def M33LoadHi     : SchedWriteRes<[]> {
+  let Latency = 2;
+  let NumMicroOps = 0;
+  let RetireOOO = 1;
+}
 def M33ReadStData : SchedReadAdvance<1>;
 
 // Load and store multiples, and doubleword ones, take one cycle per 32-bit
