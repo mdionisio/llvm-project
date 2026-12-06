@@ -99,7 +99,7 @@ def : AliasOf<"arm-default-it", "arm-restrict-it=false">;
 
 // ARMTargetMachine.cpp
 defm : BoolField<"arm-m7-postra-try-both", "true",
-  "In the loops of the Cortex-M7, keep the better of the post-RA schedules with and without the hazard of the FP multiply-accumulates">;
+  "In the loops of the Cortex-M7 and M4, keep the better of the post-RA schedules with and without the hazard of the FP multiply-accumulates (M7) or of an access with base R0 after a VLDR (M4)">;
 defm : BoolField<"arm-print-sched-score", "false",
   "Print the estimated cycles of each function after scheduling">;
 defm : BoolField<"arm-a15-sd-optimization", "true",
