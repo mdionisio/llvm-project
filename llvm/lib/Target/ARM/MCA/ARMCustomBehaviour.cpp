@@ -116,6 +116,18 @@ static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
 
 void ARMInstrPostProcess::postProcessInstruction(Instruction &Inst,
                                                  const MCInst &MCI) {
+  if (STI.hasFeature(ARM::ProcM4)) {
+    // The Cortex-M4 custom behaviour needs the base register of the loads and
+    // stores of one word or less.
+    int Idx = ARM_MC::getM4SingleAccessBaseIdx(MCII.get(MCI.getOpcode()));
+    if (Idx >= 0 && unsigned(Idx) < MCI.getNumOperands() &&
+        MCI.getOperand(Idx).isReg()) {
+      MCAOperand Op = MCAOperand::createReg(MCI.getOperand(Idx).getReg());
+      Op.setIndex(0);
+      Inst.addOperand(Op);
+    }
+    return;
+  }
   if (!STI.hasFeature(ARM::ProcM7))
     return;
   std::optional<LoadAddress> A = getLoadAddress(MCI, MCII.get(MCI.getOpcode()));
@@ -234,6 +246,10 @@ void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
   ArrayRef<SourceMgr::UniqueInst> Code = SrcMgr.getInstructions();
   unsigned N = Code.size();
   const MCInstrDesc &Desc = MCII.get(Code[Index % N]->getOpcode());
+  if (ARM_MC::isM4VLDR32(Desc.getOpcode()) &&
+      Code[Index % N]->getNumOperands() &&
+      Code[Index % N]->getOperand(0)->getReg() != ARM::PC)
+    M4VLDRCycle = IssueCycle;
   if ((M4EndsWithBranch && Index % N == N - 1) ||
       Desc.isUnconditionalBranch() || Desc.isIndirectBranch()) {
     // Taken branch: refetch from its target.
@@ -280,6 +296,12 @@ unsigned ARMCustomBehaviour::checkM4Hazard(const InstRef &IR) {
     });
   };
   if (!Ready(W0) || !Ready(W1))
+    return 1;
+  // A load or store of a word with base R0 does not overlap with the data
+  // phase of a VLDR issued in the previous cycle.
+  const Instruction &Inst = *IR.getInstruction();
+  if (M4VLDRCycle + 1 == int64_t(Cycle) && Inst.getNumOperands() &&
+      Inst.getOperand(0)->getReg() == ARM::R0)
     return 1;
   M4PendingIndex = Index;
   M4PendingCycle = Cycle;

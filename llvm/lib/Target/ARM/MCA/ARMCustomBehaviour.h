@@ -106,6 +106,9 @@ class ARMCustomBehaviour : public CustomBehaviour {
   unsigned M4PendingCycle = 0;
   // Instructions before this one have issued and released their words.
   unsigned M4Retired = 0;
+  // The cycle in which the last single-precision VLDR issued: a load or store
+  // of a word with base R0 cannot issue in the next one.
+  int64_t M4VLDRCycle = -2;
 
   void initM4();
   int64_t getM4Address(unsigned Index) const;

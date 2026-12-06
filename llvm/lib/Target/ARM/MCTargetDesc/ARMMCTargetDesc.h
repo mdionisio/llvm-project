@@ -74,6 +74,19 @@ unsigned getM7StallCycles(unsigned Opcode, unsigned Latency);
 /// Return true for the FP instructions.
 bool isM7FP(const MCInstrDesc &Desc);
 
+/// Cortex-M4: a load or store of one word or less whose base register is R0
+/// does not overlap with the data phase of a single-precision VLDR issued in
+/// the previous cycle, so it issues a cycle later. Other base registers, and
+/// the doubleword and multiple accesses, are not affected.
+
+/// Return the index of the base register operand of a load or store of one
+/// word or less with an immediate or register offset, or -1.
+int getM4SingleAccessBaseIdx(const MCInstrDesc &Desc);
+
+/// Return true for the single-precision VLDR (the caller checks that its base
+/// is not PC).
+bool isM4VLDR32(unsigned Opcode);
+
 /// Return true for the FP instructions that go through the FP pipeline of the
 /// Cortex-M7, that is all but loads, stores and moves.
 bool usesM7FPPipeline(const MCInstrDesc &Desc);
