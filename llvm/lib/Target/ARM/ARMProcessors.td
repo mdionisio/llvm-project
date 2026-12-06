@@ -157,7 +157,7 @@ def : Processor<"arm1136jf-s",      ARMV6Itineraries,   [ARMv6,
 
 def : Processor<"cortex-m0",        ARMV6Itineraries,   [ARMv6m,
                                                          FeatureHasNoBranchPredictor]>;
-def : Processor<"cortex-m0plus",    ARMV6Itineraries,   [ARMv6m,
+def : ProcessorModel<"cortex-m0plus", CortexM0PlusModel, [ARMv6m,
                                                          FeatureHasNoBranchPredictor]>;
 def : Processor<"cortex-m1",        ARMV6Itineraries,   [ARMv6m,
                                                          FeatureHasNoBranchPredictor]>;
