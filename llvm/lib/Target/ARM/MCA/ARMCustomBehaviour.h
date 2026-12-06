@@ -15,6 +15,7 @@
 #ifndef LLVM_LIB_TARGET_ARM_MCA_ARMCUSTOMBEHAVIOUR_H
 #define LLVM_LIB_TARGET_ARM_MCA_ARMCUSTOMBEHAVIOUR_H
 
+#include "MCTargetDesc/ARMM4Fetch.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/MCA/CustomBehaviour.h"
 
@@ -82,42 +83,21 @@ class ARMCustomBehaviour : public CustomBehaviour {
   bool hasOperandsReady(ArrayRef<InstRef> IssuedInst,
                         const Instruction &Inst) const;
 
-  // Cortex-M4 instruction fetch: one aligned word per cycle into a queue of
-  // M4FetchQueueSize words. An instruction issues in a cycle after all its
-  // words have been fetched. The words of an FP, load or store instruction stay
-  // in the queue M4FetchHold cycles after it issues, and M4FetchHoldAfterNext
-  // cycles after the next instruction leaves decode. The branch that closes
-  // the loop empties the queue, and the next iteration starts at an aligned
-  // word.
-  struct M4Word {
-    int64_t Addr;
-    unsigned FetchCycle;
-    unsigned ReleaseCycle;
-    // Not released before this cycle.
-    unsigned MinRelease;
-    // The last FP, load or store instruction that uses the word, or ~0u.
-    unsigned Holder;
-  };
-  static constexpr unsigned M4FetchQueueSize = 4;
-  static constexpr unsigned M4FetchHold = 3;
-  static constexpr unsigned M4FetchHoldAfterNext = 2;
+  // Cortex-M4: the instruction fetch. The branch that closes the loop empties
+  // the queue, and the next iteration starts at an aligned word.
   bool IsM4 = false;
   SmallVector<unsigned, 32> M4Offsets;
   unsigned M4Stride = 0;
   bool M4EndsWithBranch = false;
-  SmallVector<M4Word, 8> M4Queue;
-  int64_t M4NextFetch = 0;
-  unsigned M4FetchBlockedUntil = 0;
+  ARM_MC::M4FetchQueue M4Fetch;
   // The last instruction that passed the fetch check, and when.
   unsigned M4PendingIndex = ~0u;
   unsigned M4PendingCycle = 0;
-  // Instructions before this one have issued and released their words.
+  // Instructions before this one have issued.
   unsigned M4Retired = 0;
   // The cycle in which the last single-precision VLDR issued: a load or store
   // of a word with base R0 cannot issue in the next one.
   int64_t M4VLDRCycle = -2;
-  // The issue cycle of the last instruction that passed the fetch check.
-  unsigned M4PrevIssue = 0;
 
   void initM4();
   int64_t getM4Address(unsigned Index) const;

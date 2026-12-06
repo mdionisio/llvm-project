@@ -5,6 +5,7 @@ add_llvm_component_library(LLVMARMDesc
   ARMInstPrinter.cpp
   ARMMachObjectWriter.cpp
   ARMMachORelocationInfo.cpp
+  ARMM4Fetch.cpp
   ARMMCAsmInfo.cpp
   ARMMCCodeEmitter.cpp
   ARMMCTargetDesc.cpp
