@@ -239,6 +239,40 @@ bool ARM_MC::isM7FP(const MCInstrDesc &Desc) {
          Desc.getOpcode() == ARM::FCONSTS || Desc.getOpcode() == ARM::FCONSTD;
 }
 
+int ARM_MC::getM4SingleAccessBaseIdx(const MCInstrDesc &Desc) {
+  if (!Desc.mayLoad() && !Desc.mayStore())
+    return -1;
+  switch (Desc.getOpcode()) {
+  case ARM::VLDRS:
+  case ARM::VSTRS:
+  case ARM::VLDRH:
+  case ARM::VSTRH:
+    return 1;
+  default:
+    break;
+  }
+  unsigned IndexMode =
+      (Desc.TSFlags & ARMII::IndexModeMask) >> ARMII::IndexModeShift;
+  switch (Desc.TSFlags & ARMII::AddrModeMask) {
+  case ARMII::AddrModeT2_i12:
+  case ARMII::AddrModeT2_i8:
+  case ARMII::AddrModeT2_i8pos:
+  case ARMII::AddrModeT2_i8neg:
+  case ARMII::AddrModeT2_so:
+  case ARMII::AddrModeT1_1:
+  case ARMII::AddrModeT1_2:
+  case ARMII::AddrModeT1_4:
+    // The written-back base comes first in the pre and post-indexed forms.
+    return IndexMode == ARMII::IndexModeNone ? 1 : 2;
+  default:
+    return -1;
+  }
+}
+
+bool ARM_MC::isM4VLDR32(unsigned Opcode) {
+  return Opcode == ARM::VLDRS || Opcode == ARM::VLDRH;
+}
+
 bool ARM_MC::usesM7FPPipeline(const MCInstrDesc &Desc) {
   if (!isM7FP(Desc) || Desc.mayLoad() || Desc.mayStore())
     return false;

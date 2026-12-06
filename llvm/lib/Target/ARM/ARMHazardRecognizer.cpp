@@ -528,3 +528,35 @@ void ARMM7FPMACHazardRecognizer::AdvanceCycle() {
 void ARMM7FPMACHazardRecognizer::RecedeCycle() {
   llvm_unreachable("reverse ARM hazard checking unsupported");
 }
+
+bool ARMM4VLDRBaseHazardRecognizer::isVLDR(const MachineInstr &MI) {
+  return ARM_MC::isM4VLDR32(MI.getOpcode()) && MI.getOperand(1).isReg() &&
+         MI.getOperand(1).getReg() != ARM::PC;
+}
+
+bool ARMM4VLDRBaseHazardRecognizer::waits(const MachineInstr &MI) const {
+  if (!PreviousVLDR)
+    return false;
+  int Idx = ARM_MC::getM4SingleAccessBaseIdx(MI.getDesc());
+  return Idx >= 0 && unsigned(Idx) < MI.getNumOperands() &&
+         MI.getOperand(Idx).isReg() && MI.getOperand(Idx).getReg() == ARM::R0;
+}
+
+ScheduleHazardRecognizer::HazardType
+ARMM4VLDRBaseHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
+  const MachineInstr *MI = SU->getInstr();
+  return MI && waits(*MI) ? Hazard : NoHazard;
+}
+
+void ARMM4VLDRBaseHazardRecognizer::EmitInstruction(SUnit *SU) {
+  if (const MachineInstr *MI = SU->getInstr())
+    CurrentVLDR = isVLDR(*MI);
+}
+
+unsigned ARMM4VLDRBaseHazardRecognizer::PreEmitNoops(MachineInstr *MI) {
+  return waits(*MI) ? 1 : 0;
+}
+
+void ARMM4VLDRBaseHazardRecognizer::EmitInstruction(MachineInstr *MI) {
+  CurrentVLDR = isVLDR(*MI);
+}

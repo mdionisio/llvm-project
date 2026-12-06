@@ -137,6 +137,36 @@ private:
   bool hasOperandsReady(const MachineInstr &MI) const;
 };
 
+// Cortex-M4: a load or store of one word or less with base R0 issues a cycle
+// later when a single-precision VLDR was issued in the previous cycle (see
+// ARM_MC::getM4SingleAccessBaseIdx). Measured on a STM32L496; llvm-mca applies
+// the same rule.
+class ARMM4VLDRBaseHazardRecognizer : public ScheduleHazardRecognizer {
+  // A VLDR was issued in the current cycle, in the previous one.
+  bool CurrentVLDR = false, PreviousVLDR = false;
+
+  bool waits(const MachineInstr &MI) const;
+  static bool isVLDR(const MachineInstr &MI);
+
+public:
+  ARMM4VLDRBaseHazardRecognizer() { MaxLookAhead = 1; }
+
+  HazardType getHazardType(SUnit *SU, int Stalls) override;
+  void Reset() override { CurrentVLDR = PreviousVLDR = false; }
+  void EmitInstruction(SUnit *SU) override;
+  // For code that is already scheduled.
+  unsigned PreEmitNoops(MachineInstr *MI) override;
+  void EmitInstruction(MachineInstr *MI) override;
+  void AdvanceCycle() override {
+    PreviousVLDR = CurrentVLDR;
+    CurrentVLDR = false;
+  }
+  void RecedeCycle() override {
+    CurrentVLDR = PreviousVLDR;
+    PreviousVLDR = false;
+  }
+};
+
 } // end namespace llvm
 
 #endif

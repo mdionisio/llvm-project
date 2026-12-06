@@ -150,6 +150,9 @@ ScheduleHazardRecognizer *ARMBaseInstrInfo::CreateTargetMIHazardRecognizer(
         std::make_unique<ARMM7FPMACHazardRecognizer>(DAG));
   }
 
+  if (Subtarget.isCortexM4() && !DAG->hasVRegLiveness())
+    MHR->AddHazardRecognizer(std::make_unique<ARMM4VLDRBaseHazardRecognizer>());
+
   // Not inserting ARMHazardRecognizerFPMLx because that would change
   // legacy behavior
 
@@ -162,6 +165,8 @@ ScheduleHazardRecognizer *ARMBaseInstrInfo::CreateTargetMIHazardRecognizer(
 ScheduleHazardRecognizer *
 ARMBaseInstrInfo::CreateTargetPostRAHazardRecognizer(const MachineFunction &MF,
                                                      MachineLoopInfo *) const {
+  if (Subtarget.isCortexM4())
+    return new ARMM4VLDRBaseHazardRecognizer();
   if (!Subtarget.isCortexM7())
     return nullptr;
   MultiHazardRecognizer *MHR = new MultiHazardRecognizer();
