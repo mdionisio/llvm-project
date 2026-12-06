@@ -250,6 +250,17 @@ void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
       Code[Index % N]->getNumOperands() &&
       Code[Index % N]->getOperand(0)->getReg() != ARM::PC)
     M4VLDRCycle = IssueCycle;
+  // The previous instruction leaves decode when this one does, unless this one
+  // was not fetched yet: then a bubble pushes it out in the next cycle.
+  int64_t Start = getM4Address(Index);
+  int64_t End = Start + Desc.getSize();
+  unsigned FetchedBy = 0;
+  for (const M4Word &W : M4Queue)
+    if (W.Addr < End && W.Addr + 4 > Start)
+      FetchedBy = std::max(FetchedBy, W.FetchCycle + 1);
+  unsigned PrevLeaves =
+      FetchedBy > M4PrevIssue + 1 ? M4PrevIssue + 1 : IssueCycle;
+  M4PrevIssue = IssueCycle;
   if ((M4EndsWithBranch && Index % N == N - 1) ||
       Desc.isUnconditionalBranch() || Desc.isIndirectBranch()) {
     // Taken branch: refetch from its target.
@@ -259,10 +270,19 @@ void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
     return;
   }
   bool Holds = Desc.mayLoad() || Desc.mayStore() || ARM_MC::isM7FP(Desc);
-  int64_t End = getM4Address(Index) + Desc.getSize();
-  for (M4Word &W : M4Queue)
+  for (M4Word &W : M4Queue) {
+    if (Index && W.Holder == Index - 1) {
+      unsigned C = PrevLeaves + M4FetchHoldAfterNext;
+      W.MinRelease = std::max(W.MinRelease, C);
+      if (W.ReleaseCycle != ~0u)
+        W.ReleaseCycle = std::max(W.ReleaseCycle, C);
+    }
+    if (Holds && W.Addr < End && W.Addr + 4 > Start)
+      W.Holder = Index;
     if (W.Addr + 4 <= End && W.ReleaseCycle == ~0u)
-      W.ReleaseCycle = IssueCycle + (Holds ? M4FetchHold : 0);
+      W.ReleaseCycle =
+          std::max(IssueCycle + (Holds ? M4FetchHold : 0), W.MinRelease);
+  }
 }
 
 void ARMCustomBehaviour::cycleStartM4() {
@@ -274,10 +294,13 @@ void ARMCustomBehaviour::cycleStartM4() {
     M4Retired = M4PendingIndex + 1;
   }
   llvm::erase_if(M4Queue, [&](const M4Word &W) {
-    return W.ReleaseCycle != ~0u && W.ReleaseCycle <= Cycle;
+    // The release cycle of the words of a holding instruction is final once
+    // the instruction after it has issued.
+    return W.ReleaseCycle != ~0u && W.ReleaseCycle <= Cycle &&
+           (W.Holder == ~0u || W.Holder + 2 <= M4Retired);
   });
   if (Cycle > M4FetchBlockedUntil && M4Queue.size() < M4FetchQueueSize) {
-    M4Queue.push_back({M4NextFetch, Cycle, ~0u});
+    M4Queue.push_back({M4NextFetch, Cycle, ~0u, 0, ~0u});
     M4NextFetch += 4;
   }
 }
