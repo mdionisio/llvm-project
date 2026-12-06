@@ -133,7 +133,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      301
+# CHECK-NEXT: Total Cycles:      302
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -145,31 +145,31 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: uOps Per Cycle:    0.99
+# CHECK-NEXT: IPC:               0.99
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [2] Code Region - load-store-same-value
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: uOps Per Cycle:    0.99
+# CHECK-NEXT: IPC:               0.99
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [3] Code Region - load-mac-accumulator
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      202
+# CHECK-NEXT: Total Cycles:      203
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -181,7 +181,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      302
+# CHECK-NEXT: Total Cycles:      303
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -193,7 +193,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      202
+# CHECK-NEXT: Total Cycles:      203
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -205,19 +205,19 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: uOps Per Cycle:    0.99
+# CHECK-NEXT: IPC:               0.99
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [7] Code Region - ldm-use
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      501
+# CHECK-NEXT: Total Cycles:      502
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -229,7 +229,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
@@ -241,19 +241,19 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      102
+# CHECK-NEXT: Total Cycles:      103
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.98
-# CHECK-NEXT: IPC:               0.98
+# CHECK-NEXT: uOps Per Cycle:    0.97
+# CHECK-NEXT: IPC:               0.97
 # CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [10] Code Region - mla-operand-chain
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
@@ -265,7 +265,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      202
+# CHECK-NEXT: Total Cycles:      203
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -277,19 +277,19 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      102
+# CHECK-NEXT: Total Cycles:      103
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.98
-# CHECK-NEXT: IPC:               0.98
+# CHECK-NEXT: uOps Per Cycle:    0.97
+# CHECK-NEXT: IPC:               0.97
 # CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [13] Code Region - qadd-chain
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
@@ -301,31 +301,31 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    1.00
-# CHECK-NEXT: IPC:               1.00
+# CHECK-NEXT: uOps Per Cycle:    0.99
+# CHECK-NEXT: IPC:               0.99
 # CHECK-NEXT: Block RThroughput: 2.0
 
 # CHECK:      [15] Code Region - smlad-accumulator-chain
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      102
+# CHECK-NEXT: Total Cycles:      103
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
-# CHECK-NEXT: uOps Per Cycle:    0.98
-# CHECK-NEXT: IPC:               0.98
+# CHECK-NEXT: uOps Per Cycle:    0.97
+# CHECK-NEXT: IPC:               0.97
 # CHECK-NEXT: Block RThroughput: 1.0
 
 # CHECK:      [16] Code Region - sdiv-alu
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      801
+# CHECK-NEXT: Total Cycles:      802
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -337,7 +337,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      801
+# CHECK-NEXT: Total Cycles:      802
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -349,7 +349,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      202
+# CHECK-NEXT: Total Cycles:      203
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -361,7 +361,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      201
+# CHECK-NEXT: Total Cycles:      202
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
@@ -373,7 +373,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      100
-# CHECK-NEXT: Total Cycles:      302
+# CHECK-NEXT: Total Cycles:      303
 # CHECK-NEXT: Total uOps:        100
 
 # CHECK:      Dispatch Width:    1
@@ -385,7 +385,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      400
-# CHECK-NEXT: Total Cycles:      1202
+# CHECK-NEXT: Total Cycles:      1203
 # CHECK-NEXT: Total uOps:        400
 
 # CHECK:      Dispatch Width:    1
@@ -397,7 +397,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      300
-# CHECK-NEXT: Total Cycles:      302
+# CHECK-NEXT: Total Cycles:      303
 # CHECK-NEXT: Total uOps:        300
 
 # CHECK:      Dispatch Width:    1
@@ -409,7 +409,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      2802
+# CHECK-NEXT: Total Cycles:      2803
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1
@@ -421,7 +421,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      300
-# CHECK-NEXT: Total Cycles:      1402
+# CHECK-NEXT: Total Cycles:      1403
 # CHECK-NEXT: Total uOps:        300
 
 # CHECK:      Dispatch Width:    1
@@ -433,7 +433,7 @@ vmov r1, s0
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      200
-# CHECK-NEXT: Total Cycles:      301
+# CHECK-NEXT: Total Cycles:      302
 # CHECK-NEXT: Total uOps:        200
 
 # CHECK:      Dispatch Width:    1

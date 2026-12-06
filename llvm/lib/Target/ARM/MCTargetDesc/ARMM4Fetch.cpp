@@ -19,10 +19,14 @@ bool M4FetchQueue::holdsWords(const MCInstrDesc &Desc) {
   return Desc.mayLoad() || Desc.mayStore() || isM7FP(Desc);
 }
 
-void M4FetchQueue::redirect(int64_t Addr, unsigned Cycle) {
+void M4FetchQueue::redirect(int64_t Addr, unsigned Cycle, bool FetchNow) {
   Queue.clear();
   NextFetch = Addr & ~int64_t(3);
   FetchBlockedUntil = Cycle;
+  if (FetchNow) {
+    Queue.push_back({NextFetch, Cycle, ~0u, 0, ~0u});
+    NextFetch += 4;
+  }
 }
 
 void M4FetchQueue::startCycle(unsigned Cycle) {
@@ -51,6 +55,7 @@ bool M4FetchQueue::isFetched(int64_t Addr, unsigned Size,
 
 void M4FetchQueue::issued(unsigned Index, int64_t Addr, unsigned Size,
                           bool Holds, unsigned IssueCycle) {
+  Holds &= HoldWords;
   int64_t End = Addr + Size;
   unsigned FetchedBy = 0;
   for (const Word &W : Queue)

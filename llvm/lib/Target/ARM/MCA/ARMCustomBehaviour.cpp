@@ -128,6 +128,24 @@ void ARMInstrPostProcess::postProcessInstruction(Instruction &Inst,
     }
     return;
   }
+  if (STI.hasFeature(ARM::ProcM33)) {
+    // The Cortex-M33 custom behaviour needs to know which instructions set the
+    // flags: CPSR as operand 1.
+    const MCInstrDesc &Desc = MCII.get(MCI.getOpcode());
+    bool SetsFlags = Desc.hasImplicitDefOfPhysReg(ARM::CPSR);
+    for (unsigned I = 0, E = std::min<unsigned>(MCI.getNumOperands(),
+                                                Desc.getNumOperands());
+         I != E; ++I)
+      if (Desc.operands()[I].isOptionalDef() && MCI.getOperand(I).isReg() &&
+          MCI.getOperand(I).getReg() == ARM::CPSR)
+        SetsFlags = true;
+    if (SetsFlags) {
+      MCAOperand Op = MCAOperand::createReg(ARM::CPSR);
+      Op.setIndex(1);
+      Inst.addOperand(Op);
+    }
+    return;
+  }
   if (!STI.hasFeature(ARM::ProcM7))
     return;
   std::optional<LoadAddress> A = getLoadAddress(MCI, MCII.get(MCI.getOpcode()));
@@ -235,6 +253,8 @@ void ARMCustomBehaviour::initM4() {
   // that the words fetched past the branch are not those of the next one.
   M4Stride = M4EndsWithBranch ? alignTo(Offset, 4) + 256 : Offset;
   IsM4 = true;
+  IsM33 = STI.hasFeature(ARM::ProcM33);
+  M4Fetch = ARM_MC::M4FetchQueue(/*HoldWords=*/!IsM33);
 }
 
 int64_t ARMCustomBehaviour::getM4Address(unsigned Index) const {
@@ -246,9 +266,9 @@ void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
   ArrayRef<SourceMgr::UniqueInst> Code = SrcMgr.getInstructions();
   unsigned N = Code.size();
   const MCInstrDesc &Desc = MCII.get(Code[Index % N]->getOpcode());
-  if (ARM_MC::isM4VLDR32(Desc.getOpcode()) &&
-      Code[Index % N]->getNumOperands() &&
-      Code[Index % N]->getOperand(0)->getReg() != ARM::PC)
+  const MCAOperand *Base = Code[Index % N]->getOperand(0);
+  if (ARM_MC::isM4VLDR32(Desc.getOpcode()) && Base &&
+      Base->getReg() != ARM::PC)
     M4VLDRCycle = IssueCycle;
   int64_t Addr = getM4Address(Index);
   M4Fetch.issued(Index, Addr, Desc.getSize(),
@@ -256,7 +276,22 @@ void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
   // Taken branch: refetch from its target.
   if ((M4EndsWithBranch && Index % N == N - 1) ||
       Desc.isUnconditionalBranch() || Desc.isIndirectBranch())
-    M4Fetch.redirect(getM4Address(Index + 1), IssueCycle);
+    M4Fetch.redirect(getM4Address(Index + 1), IssueCycle,
+                     IsM33 && foldsM33Branch(Index));
+}
+
+bool ARMCustomBehaviour::foldsM33Branch(unsigned Index) const {
+  // A 16-bit branch executes with the 16-bit instruction before it, if that
+  // does not set the flags: the target is fetched a cycle earlier.
+  if (!Index)
+    return false;
+  ArrayRef<SourceMgr::UniqueInst> Code = SrcMgr.getInstructions();
+  unsigned N = Code.size();
+  const Instruction &Prev = *Code[(Index - 1) % N];
+  const MCAOperand *Flags = Prev.getOperand(1);
+  return MCII.get(Code[Index % N]->getOpcode()).getSize() == 2 &&
+         MCII.get(Prev.getOpcode()).getSize() == 2 &&
+         !(Flags && Flags->isReg() && Flags->getReg() == ARM::CPSR);
 }
 
 void ARMCustomBehaviour::cycleStartM4() {
@@ -278,11 +313,11 @@ unsigned ARMCustomBehaviour::checkM4Hazard(const InstRef &IR) {
   const MCInstrDesc &Desc = MCII.get(IR.getInstruction()->getOpcode());
   if (!M4Fetch.isFetched(getM4Address(Index), Desc.getSize(), Cycle))
     return 1;
-  // A load or store of a word with base R0 does not overlap with the data
-  // phase of a VLDR issued in the previous cycle.
-  const Instruction &Inst = *IR.getInstruction();
-  if (M4VLDRCycle + 1 == int64_t(Cycle) && Inst.getNumOperands() &&
-      Inst.getOperand(0)->getReg() == ARM::R0)
+  // On the Cortex-M4, a load or store of a word with base R0 does not overlap
+  // with the data phase of a VLDR issued in the previous cycle.
+  const MCAOperand *Base = IR.getInstruction()->getOperand(0);
+  if (!IsM33 && M4VLDRCycle + 1 == int64_t(Cycle) && Base &&
+      Base->getReg() == ARM::R0)
     return 1;
   M4PendingIndex = Index;
   M4PendingCycle = Cycle;
@@ -292,7 +327,7 @@ unsigned ARMCustomBehaviour::checkM4Hazard(const InstRef &IR) {
 void ARMCustomBehaviour::cycleStart() {
   if (SrcMgr.getInstructions().empty())
     return;
-  if (STI.hasFeature(ARM::ProcM4)) {
+  if (STI.hasFeature(ARM::ProcM4) || STI.hasFeature(ARM::ProcM33)) {
     if (!IsM4)
       initM4();
     cycleStartM4();
