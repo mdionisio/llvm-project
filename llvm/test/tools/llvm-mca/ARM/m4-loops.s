@@ -119,6 +119,19 @@ subs.w r6, r6, #1
 bne.n #-8
 # LLVM-MCA-END
 
+# 10 cycles: the words of the ldr.w stay in the fetch queue until 2 cycles
+# after the add.w that follows it leaves decode, one cycle late because the
+# load takes 2 cycles. 9 cycles if they were released 3 cycles after the ldr.w.
+# LLVM-MCA-BEGIN fetch-hold-next
+subs r6, #1
+ldr.w r1, [r4]
+add.w r2, r8, #1
+vmul.f32 s10, s0, s1
+add.w r3, r8, #1
+add r14, r8
+bne.n #-8
+# LLVM-MCA-END
+
 # CHECK:      [0] Code Region - taken-branch
 
 # CHECK:      Iterations:        100
@@ -261,4 +274,16 @@ bne.n #-8
 # CHECK:      Dispatch Width:    1
 # CHECK-NEXT: uOps Per Cycle:    0.62
 # CHECK-NEXT: IPC:               0.62
+# CHECK-NEXT: Block RThroughput: 7.0
+
+# CHECK:      [12] Code Region - fetch-hold-next
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      700
+# CHECK-NEXT: Total Cycles:      1001
+# CHECK-NEXT: Total uOps:        700
+
+# CHECK:      Dispatch Width:    1
+# CHECK-NEXT: uOps Per Cycle:    0.70
+# CHECK-NEXT: IPC:               0.70
 # CHECK-NEXT: Block RThroughput: 7.0
