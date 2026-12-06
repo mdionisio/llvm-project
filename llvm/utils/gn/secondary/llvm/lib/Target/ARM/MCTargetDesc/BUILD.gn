@@ -73,6 +73,7 @@ static_library("MCTargetDesc") {
     "ARMELFObjectWriter.cpp",
     "ARMELFStreamer.cpp",
     "ARMInstPrinter.cpp",
+    "ARMM4Fetch.cpp",
     "ARMMCAsmInfo.cpp",
     "ARMMCCodeEmitter.cpp",
     "ARMMCTargetDesc.cpp",

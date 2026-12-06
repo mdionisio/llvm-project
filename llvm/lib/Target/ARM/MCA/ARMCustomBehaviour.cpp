@@ -250,39 +250,13 @@ void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
       Code[Index % N]->getNumOperands() &&
       Code[Index % N]->getOperand(0)->getReg() != ARM::PC)
     M4VLDRCycle = IssueCycle;
-  // The previous instruction leaves decode when this one does, unless this one
-  // was not fetched yet: then a bubble pushes it out in the next cycle.
-  int64_t Start = getM4Address(Index);
-  int64_t End = Start + Desc.getSize();
-  unsigned FetchedBy = 0;
-  for (const M4Word &W : M4Queue)
-    if (W.Addr < End && W.Addr + 4 > Start)
-      FetchedBy = std::max(FetchedBy, W.FetchCycle + 1);
-  unsigned PrevLeaves =
-      FetchedBy > M4PrevIssue + 1 ? M4PrevIssue + 1 : IssueCycle;
-  M4PrevIssue = IssueCycle;
+  int64_t Addr = getM4Address(Index);
+  M4Fetch.issued(Index, Addr, Desc.getSize(),
+                 ARM_MC::M4FetchQueue::holdsWords(Desc), IssueCycle);
+  // Taken branch: refetch from its target.
   if ((M4EndsWithBranch && Index % N == N - 1) ||
-      Desc.isUnconditionalBranch() || Desc.isIndirectBranch()) {
-    // Taken branch: refetch from its target.
-    M4Queue.clear();
-    M4NextFetch = getM4Address(Index + 1);
-    M4FetchBlockedUntil = IssueCycle;
-    return;
-  }
-  bool Holds = Desc.mayLoad() || Desc.mayStore() || ARM_MC::isM7FP(Desc);
-  for (M4Word &W : M4Queue) {
-    if (Index && W.Holder == Index - 1) {
-      unsigned C = PrevLeaves + M4FetchHoldAfterNext;
-      W.MinRelease = std::max(W.MinRelease, C);
-      if (W.ReleaseCycle != ~0u)
-        W.ReleaseCycle = std::max(W.ReleaseCycle, C);
-    }
-    if (Holds && W.Addr < End && W.Addr + 4 > Start)
-      W.Holder = Index;
-    if (W.Addr + 4 <= End && W.ReleaseCycle == ~0u)
-      W.ReleaseCycle =
-          std::max(IssueCycle + (Holds ? M4FetchHold : 0), W.MinRelease);
-  }
+      Desc.isUnconditionalBranch() || Desc.isIndirectBranch())
+    M4Fetch.redirect(getM4Address(Index + 1), IssueCycle);
 }
 
 void ARMCustomBehaviour::cycleStartM4() {
@@ -293,16 +267,7 @@ void ARMCustomBehaviour::cycleStartM4() {
     retireM4(M4PendingIndex, M4PendingCycle);
     M4Retired = M4PendingIndex + 1;
   }
-  llvm::erase_if(M4Queue, [&](const M4Word &W) {
-    // The release cycle of the words of a holding instruction is final once
-    // the instruction after it has issued.
-    return W.ReleaseCycle != ~0u && W.ReleaseCycle <= Cycle &&
-           (W.Holder == ~0u || W.Holder + 2 <= M4Retired);
-  });
-  if (Cycle > M4FetchBlockedUntil && M4Queue.size() < M4FetchQueueSize) {
-    M4Queue.push_back({M4NextFetch, Cycle, ~0u, 0, ~0u});
-    M4NextFetch += 4;
-  }
+  M4Fetch.startCycle(Cycle);
 }
 
 unsigned ARMCustomBehaviour::checkM4Hazard(const InstRef &IR) {
@@ -311,14 +276,7 @@ unsigned ARMCustomBehaviour::checkM4Hazard(const InstRef &IR) {
   if (Index < M4Retired)
     return 0;
   const MCInstrDesc &Desc = MCII.get(IR.getInstruction()->getOpcode());
-  int64_t Addr = getM4Address(Index);
-  int64_t W0 = Addr & ~int64_t(3), W1 = (Addr + Desc.getSize() - 1) & ~int64_t(3);
-  auto Ready = [&](int64_t W) {
-    return any_of(M4Queue, [&](const M4Word &X) {
-      return X.Addr == W && X.FetchCycle < Cycle;
-    });
-  };
-  if (!Ready(W0) || !Ready(W1))
+  if (!M4Fetch.isFetched(getM4Address(Index), Desc.getSize(), Cycle))
     return 1;
   // A load or store of a word with base R0 does not overlap with the data
   // phase of a VLDR issued in the previous cycle.
