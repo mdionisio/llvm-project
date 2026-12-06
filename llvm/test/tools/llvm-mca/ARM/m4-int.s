@@ -890,7 +890,7 @@ yield
 
 # CHECK:      Resource pressure per iteration:
 # CHECK-NEXT: [0]    [1]    [2]    [3]
-# CHECK-NEXT: 482.00 369.00 369.00  -
+# CHECK-NEXT: 482.00 390.00 390.00  -
 
 # CHECK:      Resource pressure by instruction:
 # CHECK-NEXT: [0]    [1]    [2]    [3]    Instructions:
@@ -971,12 +971,12 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00    -     eor.w	r0, r1, r2, lsl #1
 # CHECK-NEXT: 1.00   1.00   1.00    -     eors.w	r0, r1, r2, lsl #1
 # CHECK-NEXT: 1.00   1.00   1.00    -     isb	sy
-# CHECK-NEXT: 2.00    -      -      -     ldm	r0!, {r1}
-# CHECK-NEXT: 2.00    -      -      -     ldm.w	r0, {r1}
-# CHECK-NEXT: 2.00    -      -      -     ldm.w	r0, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     ldm	r0!, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     ldm.w	r0, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     ldm.w	r0, {r1}
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldr	r1, [r0], #4
-# CHECK-NEXT: 2.00    -      -      -     ldmdb	r0, {r1}
-# CHECK-NEXT: 2.00    -      -      -     ldmdb	r0!, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     ldmdb	r0, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     ldmdb	r0!, {r1}
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldr	r0, [r1, #4]
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldr	r0, [sp, #4]
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldr.w	r0, [r1, #4]
@@ -1001,11 +1001,11 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldrb.w	r0, [r1, r2]
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldrb.w	r0, [r1, r2, lsl #1]
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldrbt	r0, [r1, #1]
-# CHECK-NEXT: 3.00    -      -      -     ldrd	r0, r2, [r1]
-# CHECK-NEXT: 3.00    -      -      -     ldrd	r0, r2, [r1, #-4]
-# CHECK-NEXT: 3.00    -      -      -     ldrd	r0, r2, [r1], #4
-# CHECK-NEXT: 3.00    -      -      -     ldrd	r0, r2, [r1, #4]!
-# CHECK-NEXT: 3.00    -      -      -     ldrd	r0, r2, next
+# CHECK-NEXT: 3.00   1.00   1.00    -     ldrd	r0, r2, [r1]
+# CHECK-NEXT: 3.00   1.00   1.00    -     ldrd	r0, r2, [r1, #-4]
+# CHECK-NEXT: 3.00   1.00   1.00    -     ldrd	r0, r2, [r1], #4
+# CHECK-NEXT: 3.00   1.00   1.00    -     ldrd	r0, r2, [r1, #4]!
+# CHECK-NEXT: 3.00   1.00   1.00    -     ldrd	r0, r2, next
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldrex	r0, [r1]
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldrex	r0, [r1, #4]
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldrexb	r0, [r1]
@@ -1093,12 +1093,12 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00    -     pkhbt	r0, r1, r2, lsl #1
 # CHECK-NEXT: 1.00   1.00   1.00    -     pkhbt	r0, r2, r1
 # CHECK-NEXT: 1.00   1.00   1.00    -     pkhtb	r0, r1, r2, asr #1
-# CHECK-NEXT: 2.00    -      -      -     pop	{r0}
-# CHECK-NEXT: 3.00    -      -      -     pop.w	{r0, r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     pop	{r0}
+# CHECK-NEXT: 3.00   1.00   1.00    -     pop.w	{r0, r1}
 # CHECK-NEXT: 1.00   1.00   1.00    -     ldr	r0, [sp], #4
 # CHECK-NEXT: 1.00   1.00   1.00    -     pssbb
-# CHECK-NEXT: 2.00    -      -      -     push	{r0}
-# CHECK-NEXT: 3.00    -      -      -     push.w	{r0, r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     push	{r0}
+# CHECK-NEXT: 3.00   1.00   1.00    -     push.w	{r0, r1}
 # CHECK-NEXT: 1.00    -      -      -     str	r0, [sp, #-4]!
 # CHECK-NEXT: 1.00   1.00   1.00    -     qadd	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00    -     qadd16	r0, r1, r2
@@ -1194,10 +1194,10 @@ yield
 # CHECK-NEXT: 1.00   1.00   1.00    -     ssbb
 # CHECK-NEXT: 1.00   1.00   1.00    -     ssub16	r0, r1, r2
 # CHECK-NEXT: 1.00   1.00   1.00    -     ssub8	r0, r1, r2
-# CHECK-NEXT: 2.00    -      -      -     stm	r0!, {r1}
-# CHECK-NEXT: 2.00    -      -      -     stm.w	r0, {r1}
-# CHECK-NEXT: 2.00    -      -      -     stm.w	r0!, {r1}
-# CHECK-NEXT: 2.00    -      -      -     stmdb	r0, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     stm	r0!, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     stm.w	r0, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     stm.w	r0!, {r1}
+# CHECK-NEXT: 2.00   1.00   1.00    -     stmdb	r0, {r1}
 # CHECK-NEXT: 1.00    -      -      -     str	r1, [r0, #-4]!
 # CHECK-NEXT: 1.00    -      -      -     str	r0, [r1]
 # CHECK-NEXT: 1.00    -      -      -     str	r0, [r1, #4]
@@ -1218,9 +1218,9 @@ yield
 # CHECK-NEXT: 2.00    -      -      -     strb.w	r0, [r1, r2]
 # CHECK-NEXT: 2.00    -      -      -     strb.w	r0, [r1, r2, lsl #1]
 # CHECK-NEXT: 1.00    -      -      -     strbt	r0, [r1, #1]
-# CHECK-NEXT: 3.00    -      -      -     strd	r0, r1, [r2, #4]
-# CHECK-NEXT: 3.00    -      -      -     strd	r0, r1, [r2], #4
-# CHECK-NEXT: 3.00    -      -      -     strd	r0, r1, [r2, #4]!
+# CHECK-NEXT: 3.00   1.00   1.00    -     strd	r0, r1, [r2, #4]
+# CHECK-NEXT: 3.00   1.00   1.00    -     strd	r0, r1, [r2], #4
+# CHECK-NEXT: 3.00   1.00   1.00    -     strd	r0, r1, [r2, #4]!
 # CHECK-NEXT: 1.00    -      -      -     strex	r0, r1, [r2]
 # CHECK-NEXT: 1.00    -      -      -     strex	r0, r1, [r2, #4]
 # CHECK-NEXT: 1.00    -      -      -     strexb	r0, r1, [r2]
