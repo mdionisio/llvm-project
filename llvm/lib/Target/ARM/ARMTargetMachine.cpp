@@ -64,9 +64,10 @@ using namespace llvm;
 
 static cl::opt<bool> PostRATryBoth(
     "arm-m7-postra-try-both", cl::Hidden, cl::init(true),
-    cl::desc("In the loops of the Cortex-M7, keep the better of the post-RA "
-             "schedules with and without the hazard of the FP "
-             "multiply-accumulates"));
+    cl::desc("In the loops of the Cortex-M7 and M4, keep the better of the "
+             "post-RA schedules with and without the hazard of the FP "
+             "multiply-accumulates (M7) or of an access with base R0 after a "
+             "VLDR (M4)"));
 
 static cl::opt<bool> PrintSchedScore(
     "arm-print-sched-score", cl::Hidden, cl::init(false),

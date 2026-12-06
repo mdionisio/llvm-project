@@ -193,8 +193,12 @@ static unsigned simulate(const MachineBasicBlock &MBB,
 // make the FP loads and stores of a dependent chain wait after each one), and
 // keep the order with fewer estimated cycles. The estimate uses the same rules
 // as llvm-mca.
+// The same for the Cortex-M4 and the hazard of an access with base R0 after a
+// VLDR: avoiding it can leave more loads that do not overlap with the next
+// instruction.
 namespace llvm {
 bool ARMM7DisableFPMACHazard = false;
+bool ARMM4DisableVLDRBaseHazard = false;
 } // namespace llvm
 
 namespace {
@@ -206,19 +210,22 @@ public:
 
   void schedule() override {
     const ARMSubtarget &ST = MF.getSubtarget<ARMSubtarget>();
-    if (!ST.isCortexM7() || !MLI || !MLI->getLoopFor(BB)) {
+    bool *Disable = ST.isCortexM7()   ? &ARMM7DisableFPMACHazard
+                    : ST.isCortexM4() ? &ARMM4DisableVLDRBaseHazard
+                                      : nullptr;
+    if (!Disable || !MLI || !MLI->getLoopFor(BB)) {
       ScheduleDAGMI::schedule();
       return;
     }
     SmallVector<MachineInstr *, 64> Orig = order();
-    ARMM7DisableFPMACHazard = false;
+    *Disable = false;
     ScheduleDAGMI::schedule();
     SmallVector<MachineInstr *, 64> WithHazard = order();
     unsigned CyclesWith = estimate();
     restore(Orig);
-    ARMM7DisableFPMACHazard = true;
+    *Disable = true;
     ScheduleDAGMI::schedule();
-    ARMM7DisableFPMACHazard = false;
+    *Disable = false;
     unsigned CyclesWithout = estimate();
     LLVM_DEBUG(dbgs() << "arm-sched-try-both " << printMBBReference(*BB)
                       << " with " << CyclesWith << " without " << CyclesWithout

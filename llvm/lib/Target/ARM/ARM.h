@@ -40,6 +40,7 @@ class ScheduleDAGInstrs;
 struct MachineSchedContext;
 ScheduleDAGInstrs *createARMPostRASchedTryBoth(MachineSchedContext *C);
 extern bool ARMM7DisableFPMACHazard;
+extern bool ARMM4DisableVLDRBaseHazard;
 Pass *createARMParallelDSPPass();
 FunctionPass *createARMISelDag(ARMBaseTargetMachine &TM,
                                CodeGenOptLevel OptLevel);

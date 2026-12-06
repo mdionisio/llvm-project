@@ -545,7 +545,7 @@ bool ARMM4VLDRBaseHazardRecognizer::waits(const MachineInstr &MI) const {
 ScheduleHazardRecognizer::HazardType
 ARMM4VLDRBaseHazardRecognizer::getHazardType(SUnit *SU, int Stalls) {
   const MachineInstr *MI = SU->getInstr();
-  return MI && waits(*MI) ? Hazard : NoHazard;
+  return !ARMM4DisableVLDRBaseHazard && MI && waits(*MI) ? Hazard : NoHazard;
 }
 
 void ARMM4VLDRBaseHazardRecognizer::EmitInstruction(SUnit *SU) {
