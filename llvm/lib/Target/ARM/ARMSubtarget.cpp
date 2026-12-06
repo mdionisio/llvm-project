@@ -428,6 +428,7 @@ void ARMSubtarget::initSubtargetFeatures(StringRef CPU, StringRef FS) {
   case CortexR7:
   case CortexM3:
   case CortexM4:
+  case CortexM33:
   case CortexM55:
   case CortexM7:
   case CortexM85:

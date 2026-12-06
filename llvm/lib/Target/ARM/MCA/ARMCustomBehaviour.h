@@ -83,9 +83,10 @@ class ARMCustomBehaviour : public CustomBehaviour {
   bool hasOperandsReady(ArrayRef<InstRef> IssuedInst,
                         const Instruction &Inst) const;
 
-  // Cortex-M4: the instruction fetch. The branch that closes the loop empties
-  // the queue, and the next iteration starts at an aligned word.
+  // Cortex-M4 and M33: the instruction fetch. The branch that closes the loop
+  // empties the queue, and the next iteration starts at an aligned word.
   bool IsM4 = false;
+  bool IsM33 = false;
   SmallVector<unsigned, 32> M4Offsets;
   unsigned M4Stride = 0;
   bool M4EndsWithBranch = false;
@@ -104,6 +105,7 @@ class ARMCustomBehaviour : public CustomBehaviour {
   void retireM4(unsigned Index, unsigned IssueCycle);
   void cycleStartM4();
   unsigned checkM4Hazard(const InstRef &IR);
+  bool foldsM33Branch(unsigned Index) const;
 
 public:
   ARMCustomBehaviour(const MCSubtargetInfo &STI, const mca::SourceMgr &SrcMgr,
