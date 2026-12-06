@@ -16,6 +16,7 @@
 
 #include "ARM.h"
 #include "ARMSubtarget.h"
+#include "MCTargetDesc/ARMM4Fetch.h"
 #include "llvm/CodeGen/MachineBlockFrequencyInfo.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/CodeGen/MachineLoopInfo.h"
@@ -85,6 +86,55 @@ static unsigned simulate(ArrayRef<const MachineBasicBlock *> Blocks,
     return *Best;
   };
 
+  // The instruction fetch of the Cortex-M4 in a loop, as in llvm-mca: the loop
+  // starts at an aligned word, an unconditional branch jumps to the next
+  // aligned word, and the branch at the end of the loop is taken.
+  const ARMSubtarget &ST = MBB.getParent()->getSubtarget<ARMSubtarget>();
+  const bool Fetch = ST.isCortexM4() && NumIter > 1;
+  struct Place {
+    int64_t Offset;
+    unsigned Size;
+    // The offset of the next instruction if the instruction is a taken
+    // branch, or -1.
+    int64_t Target;
+  };
+  DenseMap<const MachineInstr *, Place> Layout;
+  int64_t Stride = 0;
+  ARM_MC::M4FetchQueue FetchQueue;
+  unsigned FetchCycle = 0, FetchIndex = 0;
+  if (Fetch) {
+    Place *Last = nullptr;
+    const MachineInstr *LastMI = nullptr;
+    int64_t Offset = 0;
+    SmallVector<unsigned, 32> Sizes;
+    for (const MachineBasicBlock *B : Blocks) {
+      getReducedThumb2Sizes(*B, Sizes);
+      for (auto [MI, Size] : zip(*B, Sizes)) {
+        if (MI.isMetaInstruction() || MI.isDebugInstr() || !Size)
+          continue;
+        Place &P = Layout[&MI];
+        P = {Offset, Size, -1};
+        Offset += Size;
+        if (MI.isUnconditionalBranch() || MI.isIndirectBranch()) {
+          Offset = alignTo(Offset, 4);
+          P.Target = Offset;
+        }
+        Last = &P;
+        LastMI = &MI;
+      }
+    }
+    Stride = Offset;
+    if (LastMI && LastMI->isBranch()) {
+      Stride = alignTo(Offset, 4) + 256;
+      Last->Target = Stride;
+    }
+    FetchQueue.redirect(0, 0);
+  }
+  auto AdvanceFetchTo = [&](unsigned C) {
+    for (; FetchCycle < C; FetchQueue.startCycle(++FetchCycle))
+      ;
+  };
+
   DenseMap<unsigned, Def> Defs; // By register unit.
   unsigned Cycle = 0, MOps = 0, Start = 0, LastStart = 0;
   for (unsigned Iter = 0; Iter != NumIter; ++Iter) {
@@ -94,6 +144,9 @@ static unsigned simulate(ArrayRef<const MachineBasicBlock *> Blocks,
       for (MachineInstr &MI : const_cast<MachineBasicBlock &>(*B)) {
         if (MI.isMetaInstruction() || MI.isDebugInstr())
           continue;
+        auto It = Fetch ? Layout.find(&MI) : Layout.end();
+        const Place *P = It != Layout.end() ? &It->second : nullptr;
+        int64_t Addr = P ? Iter * Stride + P->Offset : 0;
         unsigned Ready = Cycle;
         for (const MachineOperand &MO : MI.all_uses()) {
           if (!MO.getReg().isPhysical())
@@ -147,11 +200,27 @@ static unsigned simulate(ArrayRef<const MachineBasicBlock *> Blocks,
           ++Cycle;
           MOps = 0;
         }
+        if (P) {
+          AdvanceFetchTo(Cycle);
+          while (!FetchQueue.isFetched(Addr, P->Size, Cycle)) {
+            AdvanceFetchTo(++Cycle);
+            MOps = 0;
+          }
+        }
         AdvanceTo(Cycle);
         if (unsigned Stalls = HR ? HR->PreEmitNoops(&MI) : 0) {
           Cycle += Stalls;
           MOps = 0;
           AdvanceTo(Cycle);
+          if (P)
+            AdvanceFetchTo(Cycle);
+        }
+        if (P) {
+          FetchQueue.issued(FetchIndex++, Addr, P->Size,
+                            ARM_MC::M4FetchQueue::holdsWords(MI.getDesc()),
+                            Cycle);
+          if (P->Target >= 0)
+            FetchQueue.redirect(Iter * Stride + P->Target, Cycle);
         }
         if (HR)
           HR->EmitInstruction(&MI);
