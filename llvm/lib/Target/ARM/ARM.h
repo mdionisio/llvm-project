@@ -29,6 +29,7 @@ class Function;
 class FunctionPass;
 class InstructionSelector;
 class MCInst;
+class MachineBasicBlock;
 class MachineInstr;
 class PassRegistry;
 
@@ -37,6 +38,7 @@ FunctionPass *createARMLowOverheadLoopsPass();
 FunctionPass *createARMBlockPlacementPass();
 FunctionPass *createARMSchedScorePass();
 class ScheduleDAGInstrs;
+template <typename T> class SmallVectorImpl;
 struct MachineSchedContext;
 ScheduleDAGInstrs *createARMPostRASchedTryBoth(MachineSchedContext *C);
 extern bool ARMM7DisableFPMACHazard;
@@ -57,6 +59,10 @@ FunctionPass *createMVETPAndVPTOptimisationsPass();
 FunctionPass *createARMOptimizeBarriersPass();
 FunctionPass *createThumb2SizeReductionPass(
     std::function<bool(const Function &)> Ftor = nullptr);
+/// Return in Sizes the size of each instruction of MBB, a bundle as one, after
+/// the reduction of Thumb2SizeReductionPass, without changing MBB.
+void getReducedThumb2Sizes(const MachineBasicBlock &MBB,
+                           SmallVectorImpl<unsigned> &Sizes);
 InstructionSelector *
 createARMInstructionSelector(const ARMBaseTargetMachine &TM, const ARMSubtarget &STI,
                              const ARMRegisterBankInfo &RBI);
