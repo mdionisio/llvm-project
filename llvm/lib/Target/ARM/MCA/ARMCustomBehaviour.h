@@ -15,6 +15,7 @@
 #ifndef LLVM_LIB_TARGET_ARM_MCA_ARMCUSTOMBEHAVIOUR_H
 #define LLVM_LIB_TARGET_ARM_MCA_ARMCUSTOMBEHAVIOUR_H
 
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/MCA/CustomBehaviour.h"
 
 namespace llvm {
@@ -80,6 +81,37 @@ class ARMCustomBehaviour : public CustomBehaviour {
   // Return true if no instruction in flight delays the operands of Inst.
   bool hasOperandsReady(ArrayRef<InstRef> IssuedInst,
                         const Instruction &Inst) const;
+
+  // Cortex-M4 instruction fetch: one aligned word per cycle into a queue of
+  // M4FetchQueueSize words. An instruction issues in a cycle after all its
+  // words have been fetched. The words of an FP, load or store instruction stay
+  // in the queue M4FetchHold cycles after it issues. The branch that closes the
+  // loop empties the queue, and the next iteration starts at an aligned word.
+  struct M4Word {
+    int64_t Addr;
+    unsigned FetchCycle;
+    unsigned ReleaseCycle;
+  };
+  static constexpr unsigned M4FetchQueueSize = 4;
+  static constexpr unsigned M4FetchHold = 3;
+  bool IsM4 = false;
+  SmallVector<unsigned, 32> M4Offsets;
+  unsigned M4Stride = 0;
+  bool M4EndsWithBranch = false;
+  SmallVector<M4Word, 8> M4Queue;
+  int64_t M4NextFetch = 0;
+  unsigned M4FetchBlockedUntil = 0;
+  // The last instruction that passed the fetch check, and when.
+  unsigned M4PendingIndex = ~0u;
+  unsigned M4PendingCycle = 0;
+  // Instructions before this one have issued and released their words.
+  unsigned M4Retired = 0;
+
+  void initM4();
+  int64_t getM4Address(unsigned Index) const;
+  void retireM4(unsigned Index, unsigned IssueCycle);
+  void cycleStartM4();
+  unsigned checkM4Hazard(const InstRef &IR);
 
 public:
   ARMCustomBehaviour(const MCSubtargetInfo &STI, const mca::SourceMgr &SrcMgr,

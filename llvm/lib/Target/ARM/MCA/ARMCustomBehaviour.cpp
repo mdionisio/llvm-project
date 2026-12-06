@@ -206,8 +206,96 @@ void ARMCustomBehaviour::fetchM7Block() {
   FetchOffset = Offset - M7FetchBytes;
 }
 
+void ARMCustomBehaviour::initM4() {
+  ArrayRef<SourceMgr::UniqueInst> Code = SrcMgr.getInstructions();
+  unsigned Offset = 0;
+  for (const auto &I : Code) {
+    M4Offsets.push_back(Offset);
+    const MCInstrDesc &Desc = MCII.get(I->getOpcode());
+    Offset += Desc.getSize();
+    // An unconditional or indirect branch is taken; its target is assumed to
+    // be aligned.
+    if (Desc.isUnconditionalBranch() || Desc.isIndirectBranch())
+      Offset = alignTo(Offset, 4);
+  }
+  M4EndsWithBranch = MCII.get(Code.back()->getOpcode()).isBranch();
+  // Iterations of a loop start at an aligned word, far enough from each other
+  // that the words fetched past the branch are not those of the next one.
+  M4Stride = M4EndsWithBranch ? alignTo(Offset, 4) + 256 : Offset;
+  IsM4 = true;
+}
+
+int64_t ARMCustomBehaviour::getM4Address(unsigned Index) const {
+  unsigned N = M4Offsets.size();
+  return int64_t(Index / N) * M4Stride + M4Offsets[Index % N];
+}
+
+void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
+  ArrayRef<SourceMgr::UniqueInst> Code = SrcMgr.getInstructions();
+  unsigned N = Code.size();
+  const MCInstrDesc &Desc = MCII.get(Code[Index % N]->getOpcode());
+  if ((M4EndsWithBranch && Index % N == N - 1) ||
+      Desc.isUnconditionalBranch() || Desc.isIndirectBranch()) {
+    // Taken branch: refetch from its target.
+    M4Queue.clear();
+    M4NextFetch = getM4Address(Index + 1);
+    M4FetchBlockedUntil = IssueCycle;
+    return;
+  }
+  bool Holds = Desc.mayLoad() || Desc.mayStore() || ARM_MC::isM7FP(Desc);
+  int64_t End = getM4Address(Index) + Desc.getSize();
+  for (M4Word &W : M4Queue)
+    if (W.Addr + 4 <= End && W.ReleaseCycle == ~0u)
+      W.ReleaseCycle = IssueCycle + (Holds ? M4FetchHold : 0);
+}
+
+void ARMCustomBehaviour::cycleStartM4() {
+  ++Cycle;
+  // The instruction that passed the fetch check in a previous cycle issued.
+  if (M4PendingIndex != ~0u && M4PendingCycle < Cycle &&
+      M4PendingIndex >= M4Retired) {
+    retireM4(M4PendingIndex, M4PendingCycle);
+    M4Retired = M4PendingIndex + 1;
+  }
+  llvm::erase_if(M4Queue, [&](const M4Word &W) {
+    return W.ReleaseCycle != ~0u && W.ReleaseCycle <= Cycle;
+  });
+  if (Cycle > M4FetchBlockedUntil && M4Queue.size() < M4FetchQueueSize) {
+    M4Queue.push_back({M4NextFetch, Cycle, ~0u});
+    M4NextFetch += 4;
+  }
+}
+
+unsigned ARMCustomBehaviour::checkM4Hazard(const InstRef &IR) {
+  unsigned Index = IR.getSourceIndex();
+  // Already checked and retired: it was delayed by something else.
+  if (Index < M4Retired)
+    return 0;
+  const MCInstrDesc &Desc = MCII.get(IR.getInstruction()->getOpcode());
+  int64_t Addr = getM4Address(Index);
+  int64_t W0 = Addr & ~int64_t(3), W1 = (Addr + Desc.getSize() - 1) & ~int64_t(3);
+  auto Ready = [&](int64_t W) {
+    return any_of(M4Queue, [&](const M4Word &X) {
+      return X.Addr == W && X.FetchCycle < Cycle;
+    });
+  };
+  if (!Ready(W0) || !Ready(W1))
+    return 1;
+  M4PendingIndex = Index;
+  M4PendingCycle = Cycle;
+  return 0;
+}
+
 void ARMCustomBehaviour::cycleStart() {
-  if (!STI.hasFeature(ARM::ProcM7) || SrcMgr.getInstructions().empty())
+  if (SrcMgr.getInstructions().empty())
+    return;
+  if (STI.hasFeature(ARM::ProcM4)) {
+    if (!IsM4)
+      initM4();
+    cycleStartM4();
+    return;
+  }
+  if (!STI.hasFeature(ARM::ProcM7))
     return;
   // The first block is available in the first cycle.
   if (!NumFetched)
@@ -413,6 +501,8 @@ unsigned ARMCustomBehaviour::checkCustomHazard(ArrayRef<InstRef> IssuedInst,
                                                const InstRef &IR) {
   if (STI.hasFeature(ARM::ProcM7))
     return checkM7Hazard(IssuedInst, IR);
+  if (IsM4)
+    return checkM4Hazard(IR);
   return 0;
 }
 

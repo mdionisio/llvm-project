@@ -19,7 +19,7 @@ ldrsh.w r1, [r0, 16]!
 
 # CHECK:      Iterations:        100
 # CHECK-NEXT: Instructions:      1600
-# CHECK-NEXT: Total Cycles:      3201
+# CHECK-NEXT: Total Cycles:      3202
 # CHECK-NEXT: Total uOps:        1600
 
 # CHECK:      Dispatch Width:    1
