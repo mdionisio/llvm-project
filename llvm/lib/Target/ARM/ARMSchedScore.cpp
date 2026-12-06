@@ -128,7 +128,10 @@ static unsigned simulate(ArrayRef<const MachineBasicBlock *> Blocks,
                       Other.ProcResourceIdx);
                 }))
               continue;
-            if (PR.BufferSize != 0 && PR.BufferSize != -1)
+            // As in llvm-mca, a resource with a buffer of one entry still
+            // delays the instructions of an in-order core: the Cortex-M4 uses
+            // one for the data phase of the loads.
+            if (PR.BufferSize > 1)
               continue;
             unsigned &F = FindUnit(PE.ProcResourceIdx);
             Ready = std::max(Ready, F);
