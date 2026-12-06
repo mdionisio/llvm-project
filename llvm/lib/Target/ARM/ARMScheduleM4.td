@@ -32,7 +32,8 @@ multiclass CortexM4FPU<list<ProcResourceKind> Exec, ProcResourceKind FPU> {
   defvar Res = !listconcat(Exec, [FPU]);
   defvar ExecCycles = !listsplat(1, !size(Exec));
 
-  let Latency = 2 in {
+  // An integer instruction issued after them completes before them.
+  let Latency = 2, RetireOOO = 1 in {
     def : WriteRes<WriteFPCVT, Res>;
     def : WriteRes<WriteFPALU32, Res>;
     def : WriteRes<WriteFPALU64, Res>;
