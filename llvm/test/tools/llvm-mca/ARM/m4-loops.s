@@ -85,6 +85,24 @@ subs.w r6, r6, #1
 bne.n #-8
 # LLVM-MCA-END
 
+# 9 cycles, 8 after a store: a doubleword or multiple access does not overlap
+# with the data phase of a load.
+# LLVM-MCA-BEGIN ldr-ldrd
+add.w r3, r8, #1
+ldr.w r1, [r4]
+ldrd r1, r2, [r5, #8]
+subs.w r6, r6, #1
+bne.n #-8
+# LLVM-MCA-END
+
+# LLVM-MCA-BEGIN str-ldrd
+add.w r3, r8, #1
+str.w r8, [r12]
+ldrd r1, r2, [r5, #8]
+subs.w r6, r6, #1
+bne.n #-8
+# LLVM-MCA-END
+
 # CHECK:      [0] Code Region - taken-branch
 
 # CHECK:      Iterations:        100
@@ -180,3 +198,27 @@ bne.n #-8
 # CHECK-NEXT: uOps Per Cycle:    0.36
 # CHECK-NEXT: IPC:               0.36
 # CHECK-NEXT: Block RThroughput: 12.0
+
+# CHECK:      [8] Code Region - ldr-ldrd
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      500
+# CHECK-NEXT: Total Cycles:      901
+# CHECK-NEXT: Total uOps:        500
+
+# CHECK:      Dispatch Width:    1
+# CHECK-NEXT: uOps Per Cycle:    0.55
+# CHECK-NEXT: IPC:               0.55
+# CHECK-NEXT: Block RThroughput: 7.0
+
+# CHECK:      [9] Code Region - str-ldrd
+
+# CHECK:      Iterations:        100
+# CHECK-NEXT: Instructions:      500
+# CHECK-NEXT: Total Cycles:      801
+# CHECK-NEXT: Total uOps:        500
+
+# CHECK:      Dispatch Width:    1
+# CHECK-NEXT: uOps Per Cycle:    0.62
+# CHECK-NEXT: IPC:               0.62
+# CHECK-NEXT: Block RThroughput: 7.0

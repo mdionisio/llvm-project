@@ -152,12 +152,13 @@ def M4ReadAddr : SchedReadAdvance<-1, [
 
 
 // Load and store multiples take one cycle per 32-bit word plus one, and nothing
-// else executes in the meantime.
+// else executes in the meantime. Unlike the single loads and stores, they do
+// not overlap with the data phase of a previous load: they need M4UnitEx too.
 
 foreach W = 1-32 in {
-  def M4WriteLSM#W : SchedWriteRes<[M4Unit]> {
+  def M4WriteLSM#W : SchedWriteRes<[M4Unit, M4UnitExA, M4UnitExB]> {
     let Latency = !add(W, 1);
-    let ReleaseAtCycles = [!add(W, 1)];
+    let ReleaseAtCycles = [!add(W, 1), 1, 1];
   }
 }
 def M4WriteLdStM : WriteLdStMultiple<"M4WriteLSM">;
