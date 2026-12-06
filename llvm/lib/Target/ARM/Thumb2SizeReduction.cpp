@@ -213,6 +213,19 @@ namespace {
     /// ReduceMBB - Reduce width of instructions in the specified basic block.
     bool ReduceMBB(MachineBasicBlock &MBB, bool SkipPrologueEpilogue);
 
+  public:
+    /// Prepare to reduce the instructions of MF.
+    void init(MachineFunction &MF);
+
+    /// Reduce the instructions of MBB, with CPSR live out of it if
+    /// LiveOutCPSR, and the flags of its predecessors set by a high latency
+    /// instruction if PredHighLatencyCPSR.
+    bool ReduceInstrs(MachineBasicBlock &MBB, bool SkipPrologueEpilogue,
+                      bool LiveOutCPSR, bool PredHighLatencyCPSR,
+                      bool IsSelfLoop);
+
+  private:
+
     bool OptimizeSize;
     bool MinimizeSize;
 
@@ -1011,12 +1024,44 @@ bool Thumb2SizeReduce::ReduceMI(MachineBasicBlock &MBB, MachineInstr *MI,
 
 bool Thumb2SizeReduce::ReduceMBB(MachineBasicBlock &MBB,
                                  bool SkipPrologueEpilogue) {
-  bool Modified = false;
-
   // Narrowing to a flag-setting form is only legal where CPSR is dead.
-  bool LiveCPSR = any_of(MBB.successors(), [](const MachineBasicBlock *Succ) {
-    return Succ->isLiveIn(ARM::CPSR);
-  });
+  bool LiveOutCPSR =
+      any_of(MBB.successors(), [](const MachineBasicBlock *Succ) {
+        return Succ->isLiveIn(ARM::CPSR);
+      });
+
+  // Check predecessors for the latest CPSRDef.
+  bool PredHighLatencyCPSR = false;
+  for (auto *Pred : MBB.predecessors()) {
+    const MBBInfo &PInfo = BlockInfo[Pred->getNumber()];
+    if (!PInfo.Visited) {
+      // Since blocks are visited in RPO, this must be a back-edge.
+      continue;
+    }
+
+    if (PInfo.HighLatencyCPSR) {
+      PredHighLatencyCPSR = true;
+      break;
+    }
+  }
+
+  // If this BB loops back to itself, conservatively avoid narrowing the
+  // first instruction that does partial flag update.
+  bool Modified = ReduceInstrs(MBB, SkipPrologueEpilogue, LiveOutCPSR,
+                               PredHighLatencyCPSR, MBB.isSuccessor(&MBB));
+
+  MBBInfo &Info = BlockInfo[MBB.getNumber()];
+  Info.HighLatencyCPSR = HighLatencyCPSR;
+  Info.Visited = true;
+  return Modified;
+}
+
+bool Thumb2SizeReduce::ReduceInstrs(MachineBasicBlock &MBB,
+                                    bool SkipPrologueEpilogue,
+                                    bool LiveOutCPSR, bool PredHighLatencyCPSR,
+                                    bool IsSelfLoop) {
+  bool Modified = false;
+  bool LiveCPSR = LiveOutCPSR;
 
   DenseMap<const MachineInstr *, bool> CPSRLiveAfter;
   for (MachineInstr &MI : reverse(MBB.instrs())) {
@@ -1031,25 +1076,8 @@ bool Thumb2SizeReduce::ReduceMBB(MachineBasicBlock &MBB,
   }
 
   CPSRDef = nullptr;
-  HighLatencyCPSR = false;
+  HighLatencyCPSR = PredHighLatencyCPSR;
 
-  // Check predecessors for the latest CPSRDef.
-  for (auto *Pred : MBB.predecessors()) {
-    const MBBInfo &PInfo = BlockInfo[Pred->getNumber()];
-    if (!PInfo.Visited) {
-      // Since blocks are visited in RPO, this must be a back-edge.
-      continue;
-    }
-
-    if (PInfo.HighLatencyCPSR) {
-      HighLatencyCPSR = true;
-      break;
-    }
-  }
-
-  // If this BB loops back to itself, conservatively avoid narrowing the
-  // first instruction that does partial flag update.
-  bool IsSelfLoop = MBB.isSuccessor(&MBB);
   MachineBasicBlock::instr_iterator MII = MBB.instr_begin(),E = MBB.instr_end();
   MachineBasicBlock::instr_iterator NextMII;
   for (; MII != E; MII = NextMII) {
@@ -1089,11 +1117,16 @@ bool Thumb2SizeReduce::ReduceMBB(MachineBasicBlock &MBB,
       IsSelfLoop = false;
     }
   }
-
-  MBBInfo &Info = BlockInfo[MBB.getNumber()];
-  Info.HighLatencyCPSR = HighLatencyCPSR;
-  Info.Visited = true;
   return Modified;
+}
+
+void Thumb2SizeReduce::init(MachineFunction &MF) {
+  STI = &MF.getSubtarget<ARMSubtarget>();
+  TII = static_cast<const Thumb2InstrInfo *>(STI->getInstrInfo());
+
+  // Optimizing / minimizing size? Minimizing size implies optimizing for size.
+  OptimizeSize = MF.getFunction().hasOptSize();
+  MinimizeSize = STI->hasMinSize();
 }
 
 bool Thumb2SizeReduce::runOnMachineFunction(MachineFunction &MF) {
@@ -1104,11 +1137,7 @@ bool Thumb2SizeReduce::runOnMachineFunction(MachineFunction &MF) {
   if (STI->isThumb1Only() || STI->prefers32BitThumb())
     return false;
 
-  TII = static_cast<const Thumb2InstrInfo *>(STI->getInstrInfo());
-
-  // Optimizing / minimizing size? Minimizing size implies optimizing for size.
-  OptimizeSize = MF.getFunction().hasOptSize();
-  MinimizeSize = STI->hasMinSize();
+  init(MF);
 
   BlockInfo.clear();
   BlockInfo.resize(MF.getNumBlockIDs());
@@ -1128,4 +1157,34 @@ bool Thumb2SizeReduce::runOnMachineFunction(MachineFunction &MF) {
 FunctionPass *llvm::createThumb2SizeReductionPass(
     std::function<bool(const Function &)> Ftor) {
   return new Thumb2SizeReduce(std::move(Ftor));
+}
+
+void llvm::getReducedThumb2Sizes(const MachineBasicBlock &MBB,
+                                 SmallVectorImpl<unsigned> &Sizes) {
+  MachineFunction &MF = *const_cast<MachineFunction *>(MBB.getParent());
+  const ARMSubtarget &STI = MF.getSubtarget<ARMSubtarget>();
+  const TargetInstrInfo &TII = *STI.getInstrInfo();
+  Sizes.clear();
+  if (!STI.isThumb2() || STI.prefers32BitThumb()) {
+    for (const MachineInstr &MI : MBB)
+      Sizes.push_back(TII.getInstSizeInBytes(MI));
+    return;
+  }
+  // Reduce a copy of the block, outside of the function.
+  MachineBasicBlock *Copy = MF.CreateMachineBasicBlock(MBB.getBasicBlock());
+  for (const MachineInstr &MI : MBB)
+    MF.cloneMachineInstrBundle(*Copy, Copy->end(), MI);
+  Thumb2SizeReduce Reduce;
+  Reduce.init(MF);
+  bool LiveOutCPSR =
+      any_of(MBB.successors(), [](const MachineBasicBlock *Succ) {
+        return Succ->isLiveIn(ARM::CPSR);
+      });
+  Reduce.ReduceInstrs(*Copy, /*SkipPrologueEpilogue=*/MF.needsWinCFI(),
+                      LiveOutCPSR, /*PredHighLatencyCPSR=*/false,
+                      MBB.isSuccessor(&MBB));
+  for (const MachineInstr &MI : *Copy)
+    Sizes.push_back(TII.getInstSizeInBytes(MI));
+  Copy->clear();
+  MF.deleteMachineBasicBlock(Copy);
 }
