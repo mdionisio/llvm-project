@@ -463,8 +463,7 @@ static void runBenchmarkConfigurations(
     // report the first error. Clearing only the first result would leave the
     // aggregator with results of different sizes when the first one failed
     // (an assertion), or no measurement and no error when a later one did.
-    if (AllResults.size() > 1 &&
-        any_of(AllResults, [](const Benchmark &R) {
+    if (AllResults.size() > 1 && any_of(AllResults, [](const Benchmark &R) {
           return R.Measurements.empty();
         })) {
       for (Benchmark &R : AllResults) {
