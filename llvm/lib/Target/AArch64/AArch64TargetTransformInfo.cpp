@@ -150,6 +150,11 @@ public:
 
 TailFoldingOption TailFoldingOptionLoc;
 
+static cl::opt<bool> FMulIndexedSchedCost(
+    "aarch64-fmul-indexed-sched-cost", cl::init(true), cl::Hidden,
+    cl::desc("Use the scheduling model to cost vector multiplies by a "
+             "splat (by-element FMUL)"));
+
 static cl::opt<TailFoldingOption, true, cl::parser<std::string>> SVETailFolding(
     "sve-tail-folding",
     cl::desc(
@@ -5648,6 +5653,21 @@ InstructionCost AArch64TTIImpl::getArithmeticInstrCost(
       return LT.first;
     [[fallthrough]];
   case ISD::FMUL:
+    // A fixed-length vector multiply by a splat becomes a by-element FMUL.
+    // Some cores (Cortex-A53) issue it at half the rate of the plain vector
+    // FMUL: account for that when the scheduling model says so.
+    if (FMulIndexedSchedCost && CostKind == TTI::TCK_RecipThroughput &&
+        Ty->isVectorTy() && LT.second.isFixedLengthVector() &&
+        LT.second.getScalarType() == MVT::f32 &&
+        (Op1Info.isUniform() || Op2Info.isUniform()) &&
+        !(Op1Info.isConstant() || Op2Info.isConstant())) {
+      bool Is128 = LT.second.getSizeInBits() == 128;
+      if (hasKnownLowerThroughputFromSchedulingModel(
+              Is128 ? AArch64::FMULv4i32_indexed : AArch64::FMULv2i32_indexed,
+              Is128 ? AArch64::FMULv4f32 : AArch64::FMULv2f32))
+        return 4 * LT.first;
+    }
+    [[fallthrough]];
   case ISD::FDIV:
     // These nodes are marked as 'custom' just to lower them to SVE.
     // We know said lowering will incur no additional cost.
