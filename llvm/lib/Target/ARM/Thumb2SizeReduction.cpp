@@ -225,7 +225,6 @@ namespace {
                       bool IsSelfLoop);
 
   private:
-
     bool OptimizeSize;
     bool MinimizeSize;
 
@@ -1057,9 +1056,8 @@ bool Thumb2SizeReduce::ReduceMBB(MachineBasicBlock &MBB,
 }
 
 bool Thumb2SizeReduce::ReduceInstrs(MachineBasicBlock &MBB,
-                                    bool SkipPrologueEpilogue,
-                                    bool LiveOutCPSR, bool PredHighLatencyCPSR,
-                                    bool IsSelfLoop) {
+                                    bool SkipPrologueEpilogue, bool LiveOutCPSR,
+                                    bool PredHighLatencyCPSR, bool IsSelfLoop) {
   bool Modified = false;
   bool LiveCPSR = LiveOutCPSR;
 

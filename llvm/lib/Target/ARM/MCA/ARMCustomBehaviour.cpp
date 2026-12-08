@@ -56,7 +56,8 @@ static std::optional<LoadAddress> getLoadAddress(const MCInst &MCI,
   };
 
   uint64_t TSFlags = Desc.TSFlags;
-  unsigned IndexMode = (TSFlags & ARMII::IndexModeMask) >> ARMII::IndexModeShift;
+  unsigned IndexMode =
+      (TSFlags & ARMII::IndexModeMask) >> ARMII::IndexModeShift;
   switch (TSFlags & ARMII::AddrModeMask) {
   case ARMII::AddrModeT2_i12:
   case ARMII::AddrModeT2_i8:
@@ -267,8 +268,7 @@ void ARMCustomBehaviour::retireM4(unsigned Index, unsigned IssueCycle) {
   unsigned N = Code.size();
   const MCInstrDesc &Desc = MCII.get(Code[Index % N]->getOpcode());
   const MCAOperand *Base = Code[Index % N]->getOperand(0);
-  if (ARM_MC::isM4VLDR32(Desc.getOpcode()) && Base &&
-      Base->getReg() != ARM::PC)
+  if (ARM_MC::isM4VLDR32(Desc.getOpcode()) && Base && Base->getReg() != ARM::PC)
     M4VLDRCycle = IssueCycle;
   int64_t Addr = getM4Address(Index);
   M4Fetch.issued(Index, Addr, Desc.getSize(),
@@ -565,8 +565,7 @@ static CustomBehaviour *createARMCustomBehaviour(const MCSubtargetInfo &STI,
 
 extern "C" LLVM_C_ABI void LLVMInitializeARMTargetMCA() {
   for (Target *T : {&getTheARMLETarget(), &getTheARMBETarget(),
-                    &getTheThumbLETarget(), &getTheThumbBETarget()})
-  {
+                    &getTheThumbLETarget(), &getTheThumbBETarget()}) {
     TargetRegistry::RegisterCustomBehaviour(*T, createARMCustomBehaviour);
     TargetRegistry::RegisterInstrPostProcess(*T, createARMInstrPostProcess);
   }

@@ -11487,8 +11487,8 @@ bool ARMAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
     // to, so that the MCInst says which register the instruction writes.
     {
       const MCInstrDesc &Desc = MII.get(Inst.getOpcode());
-      unsigned NumOps = std::min<unsigned>(Inst.getNumOperands(),
-                                           Desc.getNumOperands());
+      unsigned NumOps =
+          std::min<unsigned>(Inst.getNumOperands(), Desc.getNumOperands());
       for (unsigned I = Desc.getNumDefs(); I < NumOps; ++I) {
         int Tied = Desc.getOperandConstraint(I, MCOI::TIED_TO);
         if (Tied >= 0 && Inst.getOperand(Tied).isImm() &&

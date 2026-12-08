@@ -356,9 +356,10 @@ bool ARMSchedScore::runOnMachineFunction(MachineFunction &MF) {
     LLVM_DEBUG(dbgs() << printMBBReference(MBB) << " freq " << Freq
                       << " cycles " << Cycles << " size " << MBB.size()
                       << " loop " << MBB.isSuccessor(&MBB) << " first "
-                      << (MBB.empty() ? StringRef("-")
-                                      : MF.getSubtarget().getInstrInfo()->getName(
-                                            MBB.front().getOpcode()))
+                      << (MBB.empty()
+                              ? StringRef("-")
+                              : MF.getSubtarget().getInstrInfo()->getName(
+                                    MBB.front().getOpcode()))
                       << "\n");
     Score += Freq * Cycles;
   }

@@ -62,7 +62,8 @@ class ARMCustomBehaviour : public CustomBehaviour {
 
   // Return true if the two loads, the first issued in this cycle, use the same
   // 32-bit port of the data TCM.
-  bool sameM7DTCMPort(const Instruction &First, const Instruction &Second) const;
+  bool sameM7DTCMPort(const Instruction &First,
+                      const Instruction &Second) const;
 
   // Return true if Second can issue in the same cycle as First, just before it
   // in program order, on the Cortex-M7. Only used if one of them is an FP
