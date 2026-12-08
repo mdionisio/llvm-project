@@ -1648,7 +1648,8 @@ bool MachineCopyPropagation::eliminateRoundTrip(MachineInstr &Back) {
        make_range(std::next(Back.getReverseIterator()), MBB.instr_rend())) {
     if (MI.isDebugInstr())
       continue;
-    if (++Count > Opts.mcp_round_trip_limit || MI.isBundled() || MI.isInlineAsm())
+    if (++Count > Opts.mcp_round_trip_limit || MI.isBundled() ||
+        MI.isInlineAsm())
       return false;
     if (!MI.modifiesRegister(Save, TRI))
       continue;

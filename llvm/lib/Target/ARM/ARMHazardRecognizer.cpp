@@ -173,11 +173,12 @@ ARMBankConflictHazardRecognizer::CheckOffsets(unsigned O0, unsigned O1) {
 ARMBankConflictHazardRecognizer::ARMBankConflictHazardRecognizer(
     const MachineFunction &MF, int64_t CPUBankMask, bool CPUAssumeITCMConflict)
     : MF(MF), DL(MF.getDataLayout()),
-      DataMask(MF.getSubtarget<ARMSubtarget>().getCLOpts().data_bank_mask.value_or(
-          CPUBankMask)),
-      AssumeITCMBankConflict(
-          valueOr(MF.getSubtarget<ARMSubtarget>().getCLOpts().assume_itcm_bankconflict,
-                  CPUAssumeITCMConflict)) {
+      DataMask(
+          MF.getSubtarget<ARMSubtarget>().getCLOpts().data_bank_mask.value_or(
+              CPUBankMask)),
+      AssumeITCMBankConflict(valueOr(
+          MF.getSubtarget<ARMSubtarget>().getCLOpts().assume_itcm_bankconflict,
+          CPUAssumeITCMConflict)) {
   MaxLookAhead = 1;
 }
 

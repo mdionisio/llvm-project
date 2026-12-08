@@ -148,8 +148,7 @@ ScheduleHazardRecognizer *ARMBaseInstrInfo::CreateTargetMIHazardRecognizer(
     MHR->AddHazardRecognizer(std::make_unique<ARMBankConflictHazardRecognizer>(
         DAG, CLOpts.data_bank_mask.value_or(0x4),
         valueOr(CLOpts.assume_itcm_bankconflict, true)));
-    MHR->AddHazardRecognizer(
-        std::make_unique<ARMM7FPMACHazardRecognizer>(DAG));
+    MHR->AddHazardRecognizer(std::make_unique<ARMM7FPMACHazardRecognizer>(DAG));
   }
 
   if (Subtarget.isCortexM4() && !DAG->hasVRegLiveness())
@@ -6732,9 +6731,9 @@ bool ARMPipelinerLoopInfo::tooMuchRegisterPressure(SwingSchedulerDAG &SSD,
   RPTracker.init(MF, &RegClassInfo, nullptr, EndLoop->getParent(),
                  EndLoop->getParent()->end(), false, false);
 
-  // The registers defined outside of the loop are live throughout it, also after
-  // the last use. Look at the whole block: the instructions that control the
-  // loop are not in the schedule.
+  // The registers defined outside of the loop are live throughout it, also
+  // after the last use. Look at the whole block: the instructions that control
+  // the loop are not in the schedule.
   const MachineBasicBlock *LoopBB = EndLoop->getParent();
   const MachineRegisterInfo &MRI = MF->getRegInfo();
   SmallVector<VRegMaskOrUnit, 8> LoopInvariants;
