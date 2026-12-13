@@ -220,6 +220,11 @@ struct MachineSchedPolicy {
   // If enabled, some extra cases of physreg defs will be biased towards user.
   bool BiasPRegsExtra = false;
 
+  // Bottom-up, do not treat a reserved-resource stall that is shorter than the
+  // instruction's own occupancy of that resource as a hazard. See
+  // SchedBoundary::checkHazard.
+  bool CoverResourceStalls = false;
+
   MachineSchedPolicy() = default;
 };
 
@@ -931,6 +936,10 @@ public:
   ReadyQueue Pending;
 
   std::unique_ptr<ScheduleHazardRecognizer> HazardRec;
+
+  /// Bottom-up, let through an instruction whose reserved-resource stall is
+  /// shorter than its own occupancy (MachineSchedPolicy::CoverResourceStalls).
+  bool CoverStalls = false;
 
 private:
   /// True if the pending Q should be checked/updated before scheduling another
