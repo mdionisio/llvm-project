@@ -189,6 +189,13 @@ static cl::opt<TargetSubtargetInfo::AntiDepBreakMode> PostRABreakAntiDeps(
                clEnumValN(TargetSubtargetInfo::ANTIDEP_ALL, "all",
                           "Break all anti-dependencies")));
 
+// Overrides MachineSchedPolicy::CoverResourceStalls, which the subtarget sets.
+static cl::opt<cl::boolOrDefault> CoverResourceStalls(
+    "misched-cover-resource-stalls", cl::Hidden,
+    cl::desc("Bottom-up, do not treat a reserved-resource stall shorter than "
+             "the instruction's own occupancy as a hazard (default: set by "
+             "the subtarget)"));
+
 MISched::Direction llvm::getPreRADirection(const MachineFunction &MF) {
   return getCodeGenOptions(MF).misched_prera_direction;
 }
@@ -3017,6 +3024,21 @@ bool SchedBoundary::checkHazard(SUnit *SU) {
       unsigned NRCycle, InstanceIdx;
       std::tie(NRCycle, InstanceIdx) =
           getNextResourceCycle(SC, ResIdx, ReleaseAtCycle, AcquireAtCycle);
+      // Bottom-up, an instruction that holds an unbuffered resource for N
+      // cycles can only be booked so that its cycles end above the ones
+      // already reserved. If a shorter user of the same resource is available
+      // in every cycle, the instruction stays pending until all of them are
+      // scheduled. When the stall is shorter than the instruction's own
+      // occupancy, the skipped cycles are not idle for the resource, so the
+      // instruction may go: bumpNode advances the cycle to the booked one.
+      if (NRCycle > CurrCycle && CoverStalls && !isTop() &&
+          NRCycle - CurrCycle < ReleaseAtCycle - AcquireAtCycle) {
+        LLVM_DEBUG(dbgs().indent(2)
+                   << "covered stall: " << *SU << " "
+                   << SchedModel->getResourceName(ResIdx) << "=" << NRCycle
+                   << "c, CurrCycle = " << CurrCycle << "c\n");
+        continue;
+      }
       if (NRCycle > CurrCycle) {
 #if LLVM_ENABLE_ABI_BREAKING_CHECKS
         MaxObservedStall = std::max(ReleaseAtCycle, MaxObservedStall);
@@ -3935,6 +3957,7 @@ void GenericScheduler::initialize(ScheduleDAGMI *dag) {
   Rem.init(DAG, SchedModel);
   Top.init(DAG, SchedModel, &Rem);
   Bot.init(DAG, SchedModel, &Rem);
+  Bot.CoverStalls = RegionPolicy.CoverResourceStalls;
 
   // Initialize resource counts.
 
@@ -3983,6 +4006,9 @@ void GenericScheduler::initPolicy(MachineBasicBlock::iterator Begin,
   MF.getSubtarget().overrideSchedPolicy(RegionPolicy, Region);
 
   // After subtarget overrides, apply command line options.
+  if (CoverResourceStalls != cl::boolOrDefault::BOU_UNSET)
+    RegionPolicy.CoverResourceStalls =
+        CoverResourceStalls == cl::boolOrDefault::BOU_TRUE;
   const CodeGenOptions &Opts = getCodeGenOptions(MF);
   MISched::Direction PreRADirection = Opts.misched_prera_direction;
   if (!Opts.misched_regpressure) {
@@ -4650,6 +4676,7 @@ void PostGenericScheduler::initialize(ScheduleDAGMI *Dag) {
   Rem.init(DAG, SchedModel);
   Top.init(DAG, SchedModel, &Rem);
   Bot.init(DAG, SchedModel, &Rem);
+  Bot.CoverStalls = RegionPolicy.CoverResourceStalls;
 
   // Initialize the HazardRecognizers. If itineraries don't exist, are empty,
   // or are disabled, then these HazardRecs will be disabled.
@@ -4677,6 +4704,9 @@ void PostGenericScheduler::initPolicy(MachineBasicBlock::iterator Begin,
   MF.getSubtarget().overridePostRASchedPolicy(RegionPolicy, Region);
 
   // After subtarget overrides, apply command line options.
+  if (CoverResourceStalls != cl::boolOrDefault::BOU_UNSET)
+    RegionPolicy.CoverResourceStalls =
+        CoverResourceStalls == cl::boolOrDefault::BOU_TRUE;
   MISched::Direction PostRADirection =
       getCodeGenOptions(MF).misched_postra_direction;
   if (PostRADirection == MISched::TopDown) {

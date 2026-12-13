@@ -469,6 +469,10 @@ void AArch64Subtarget::overrideSchedPolicy(MachineSchedPolicy &Policy,
   // help nearly no benchmark on out-of-order architectures, on the other hand
   // it regresses register pressure on a few benchmarking.
   Policy.DisableLatencyHeuristic = DisableLatencySchedHeuristic;
+  // The Cortex-A53 load/store unit is unbuffered and a Q-register load holds
+  // it for two cycles: bottom-up, a stream of one-cycle stores would otherwise
+  // keep such loads pending and raise register pressure.
+  Policy.CoverResourceStalls = ARMProcFamily == CortexA53;
 }
 
 void AArch64Subtarget::adjustSchedDependency(
