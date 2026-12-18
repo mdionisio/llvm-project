@@ -864,6 +864,12 @@ def FeatureFuseFMinFMax : SubtargetFeature<
     "CPU can fuse FMIN and FMAX operations",
     [], InlineIgnore>;
 
+def FeatureFuseMACChain : SubtargetFeature<
+    "fuse-mac-chain", "HasFuseMACChain", "true",
+    "CPU forwards a multiply-accumulate result to the accumulator of the next "
+    "one fastest when the two are adjacent",
+    [], InlineIgnore>;
+
 def FeatureAlignCmpCSelPairs : SubtargetFeature<
     "align-cmp-csel-pairs", "HasAlignCmpCSelPairs", "true",
     "Align certain CMP/FCMP and CSEL/FCSEL instruction pairs",
