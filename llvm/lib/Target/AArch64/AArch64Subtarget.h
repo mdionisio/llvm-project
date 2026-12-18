@@ -296,7 +296,8 @@ public:
     return hasArithmeticBccFusion() || hasArithmeticCbzFusion() ||
            hasFuseAES() || hasFuseArithmeticLogic() || hasFuseCmpCSel() ||
            hasFuseFCmpFCSel() || hasFuseCmpCSet() || hasFuseAdrpAdd() ||
-           hasFuseLiterals() || hasFuseAppleSMECompute() || hasFuseFMinFMax();
+           hasFuseLiterals() || hasFuseAppleSMECompute() || hasFuseFMinFMax() ||
+           hasFuseMACChain();
   }
 
   /// Return true if the subtarget fuses this pair of move immediate

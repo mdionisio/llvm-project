@@ -13,6 +13,7 @@
 
 #include "AArch64MacroFusion.h"
 #include "AArch64Subtarget.h"
+#include "MCTargetDesc/AArch64MCTargetDesc.h"
 #include "llvm/ADT/Statistic.h"
 #include "llvm/CodeGen/MacroFusion.h"
 #include "llvm/CodeGen/TargetInstrInfo.h"
@@ -36,6 +37,7 @@ STATISTIC(NumFusedAddSub2RegAndConstOne,
           "Number of add/sub-two-register-and-constant-one fusions");
 STATISTIC(NumFusedAppleSMECompute, "Number of Apple SME compute fusions");
 STATISTIC(NumFusedFMinFMax, "Number of FMIN-FMAX fusions");
+STATISTIC(NumFusedMACChain, "Number of multiply-accumulate chain fusions");
 
 /// CMN, CMP, TST followed by Bcc
 static bool isArithmeticBccPair(const MachineInstr *FirstMI,
@@ -689,6 +691,22 @@ static bool isFMinFMaxPair(const MachineInstr *FirstMI,
   return mayDefSameReg(*FirstMI, SecondMI);
 }
 
+/// A multiply-accumulate followed by one that accumulates on its result. The
+/// Cortex-A53 forwards the result to the accumulator in one cycle only if the
+/// second instruction issues soon after the first; otherwise it takes three.
+static bool isMACChainPair(const MachineInstr *FirstMI,
+                           const MachineInstr &SecondMI) {
+  if (!AArch64_MC::isA53AccumulatingMAC(SecondMI.getOpcode()))
+    return false;
+
+  // Assume the 1st instr to be a wildcard if it is unspecified.
+  if (!FirstMI)
+    return true;
+
+  return AArch64_MC::isA53AccumulatingMAC(FirstMI->getOpcode()) &&
+         FirstMI->getOperand(0).getReg() == SecondMI.getOperand(3).getReg();
+}
+
 /// \brief Check if the instr pair, FirstMI and SecondMI, should be fused
 /// together. Given SecondMI, when FirstMI is unspecified, then check if
 /// SecondMI may be part of a fused pair at all.
@@ -768,6 +786,10 @@ static bool shouldScheduleAdjacent(const TargetInstrInfo &TII,
   }
   if (ST.hasFuseFMinFMax() && isFMinFMaxPair(FirstMI, SecondMI)) {
     ++NumFusedFMinFMax;
+    return true;
+  }
+  if (ST.hasFuseMACChain() && isMACChainPair(FirstMI, SecondMI)) {
+    ++NumFusedMACChain;
     return true;
   }
 

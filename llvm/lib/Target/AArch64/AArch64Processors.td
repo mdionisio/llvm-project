@@ -33,6 +33,7 @@ def TuneA53     : SubtargetFeature<"a53", "ARMProcFamily", "CortexA53",
                                    "Cortex-A53 ARM processors", [
                                    FeatureFuseAES,
                                    FeatureFuseAdrpAdd,
+                                   FeatureFuseMACChain,
                                    FeatureBalanceFPOps,
                                    FeaturePostRAScheduler,
                                    FeatureUseWzrToVecMove]>;
