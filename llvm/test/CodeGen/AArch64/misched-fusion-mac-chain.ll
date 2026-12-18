@@ -19,11 +19,11 @@ define i64 @smaddl_chain(ptr %a, ptr %b, i64 %s) {
 ; A53-NEXT:    ldrsh x12, [x0, #4]
 ; A53-NEXT:    smaddl x8, w9, w8, x2
 ; A53-NEXT:    ldrsh x13, [x1, #4]
-; A53-NEXT:    ldrsh x14, [x0, #6]
 ; A53-NEXT:    smaddl x8, w10, w11, x8
-; A53-NEXT:    ldrsh x15, [x1, #6]
+; A53-NEXT:    ldrsh x9, [x0, #6]
+; A53-NEXT:    ldrsh x10, [x1, #6]
 ; A53-NEXT:    smaddl x8, w12, w13, x8
-; A53-NEXT:    smaddl x0, w14, w15, x8
+; A53-NEXT:    smaddl x0, w9, w10, x8
 ; A53-NEXT:    ret
 ;
 ; A35-FUSE-LABEL: smaddl_chain:
@@ -34,12 +34,12 @@ define i64 @smaddl_chain(ptr %a, ptr %b, i64 %s) {
 ; A35-FUSE-NEXT:    ldrsh x11, [x1, #2]
 ; A35-FUSE-NEXT:    ldrsh x12, [x0, #4]
 ; A35-FUSE-NEXT:    ldrsh x13, [x1, #4]
-; A35-FUSE-NEXT:    ldrsh x14, [x0, #6]
-; A35-FUSE-NEXT:    ldrsh x15, [x1, #6]
 ; A35-FUSE-NEXT:    smaddl x8, w9, w8, x2
 ; A35-FUSE-NEXT:    smaddl x8, w10, w11, x8
+; A35-FUSE-NEXT:    ldrsh x9, [x0, #6]
+; A35-FUSE-NEXT:    ldrsh x10, [x1, #6]
 ; A35-FUSE-NEXT:    smaddl x8, w12, w13, x8
-; A35-FUSE-NEXT:    smaddl x0, w14, w15, x8
+; A35-FUSE-NEXT:    smaddl x0, w9, w10, x8
 ; A35-FUSE-NEXT:    ret
 ;
 ; NOFUSE-LABEL: smaddl_chain:
@@ -96,11 +96,11 @@ define i32 @madd_chain(ptr %a, ptr %b, i32 %s) {
 ; FUSE-NEXT:    ldp w8, w11, [x1]
 ; FUSE-NEXT:    ldp w9, w10, [x0]
 ; FUSE-NEXT:    ldp w12, w13, [x0, #8]
-; FUSE-NEXT:    ldp w14, w15, [x1, #8]
 ; FUSE-NEXT:    madd w8, w9, w8, w2
 ; FUSE-NEXT:    madd w8, w10, w11, w8
-; FUSE-NEXT:    madd w8, w12, w14, w8
-; FUSE-NEXT:    madd w0, w13, w15, w8
+; FUSE-NEXT:    ldp w9, w10, [x1, #8]
+; FUSE-NEXT:    madd w8, w12, w9, w8
+; FUSE-NEXT:    madd w0, w13, w10, w8
 ; FUSE-NEXT:    ret
 ;
 ; NOFUSE-LABEL: madd_chain:

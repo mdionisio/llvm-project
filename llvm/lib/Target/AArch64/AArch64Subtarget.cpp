@@ -20,6 +20,7 @@
 #include "GISel/AArch64LegalizerInfo.h"
 #include "GISel/AArch64RegisterBankInfo.h"
 #include "MCTargetDesc/AArch64AddressingModes.h"
+#include "MCTargetDesc/AArch64MCTargetDesc.h"
 #include "llvm/CodeGen/GlobalISel/InstructionSelect.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineScheduler.h"
@@ -478,6 +479,17 @@ void AArch64Subtarget::overrideSchedPolicy(MachineSchedPolicy &Policy,
 void AArch64Subtarget::adjustSchedDependency(
     SUnit *Def, int DefOpIdx, SUnit *Use, int UseOpIdx, SDep &Dep,
     const TargetSchedModel *SchedModel) const {
+  // A multiply-accumulate result reaches the accumulator of the next one in one
+  // cycle, as modelled, only if the two issue close together; fuse-mac-chain
+  // keeps the pairs it fuses adjacent and gives them no latency. For the other
+  // links, assume the three cycles of the slow path.
+  if (hasFuseMACChain() && Dep.getKind() == SDep::Kind::Data &&
+      Def->isInstr() && Use->isInstr() && UseOpIdx == 3 &&
+      AArch64_MC::isA53AccumulatingMAC(Def->getInstr()->getOpcode()) &&
+      AArch64_MC::isA53AccumulatingMAC(Use->getInstr()->getOpcode())) {
+    Dep.setLatency(3);
+    return;
+  }
   if (!SchedModel || Dep.getKind() != SDep::Kind::Data || !Dep.getReg() ||
       !Def->isInstr() || !Use->isInstr() ||
       (Def->getInstr()->getOpcode() != TargetOpcode::BUNDLE &&
