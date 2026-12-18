@@ -37,7 +37,9 @@
 #include "llvm/CodeGen/MachineModuleInfo.h"
 #include "llvm/CodeGen/MachineOperand.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
+#include "llvm/CodeGen/MachineScheduler.h"
 #include "llvm/CodeGen/RegisterScavenging.h"
+#include "llvm/CodeGen/ScheduleHazardRecognizer.h"
 #include "llvm/CodeGen/StackMaps.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
@@ -12722,3 +12724,150 @@ bool AArch64InstrInfo::verifyInstruction(const MachineInstr &MI,
 #define GET_INSTRINFO_HELPERS
 #define GET_INSTRMAP_INFO
 #include "AArch64GenInstrInfo.inc"
+
+static cl::opt<bool>
+    EnableA53MACFirst("aarch64-a53-mac-first", cl::Hidden, cl::init(true),
+                      cl::desc("On Cortex-A53, do not issue an FP operation "
+                               "just before a multiply-accumulate that waits "
+                               "for its addend"));
+
+namespace {
+/// Cortex-A53 reads the addend of a multiply-accumulate late. When the younger
+/// instruction of a pair is a multiply-accumulate whose addend is one or two
+/// cycles away, the older one waits with it. An FP operation issued there gains
+/// nothing, and it pushes the multiply-accumulate to the second slot: hold it
+/// back, so that the multiply-accumulate issues first.
+class CortexA53HazardRecognizer : public ScheduleHazardRecognizer {
+  static constexpr unsigned AddendWait = 2;
+
+  const ScheduleDAGMI *DAG;
+  const TargetSchedModel *SM;
+  /// The multiply-accumulates of the region that use one FP pipeline.
+  SmallVector<const SUnit *, 8> MACs;
+  unsigned Cycle = 0;
+  /// Instructions issued in the current cycle.
+  unsigned Issued = 0;
+  /// Consecutive cycles in which an instruction was held back.
+  unsigned HeldCycles = 0;
+  unsigned LastHeldCycle = ~0u;
+
+  /// The operand index of the addend, or 0 if \p MI is not a
+  /// multiply-accumulate that uses one FP pipeline.
+  static unsigned getAddendIdx(const MachineInstr &MI) {
+    switch (MI.getOpcode()) {
+    case AArch64::FMADDSrrr:
+    case AArch64::FMADDDrrr:
+    case AArch64::FMSUBSrrr:
+    case AArch64::FMSUBDrrr:
+    case AArch64::FNMADDSrrr:
+    case AArch64::FNMADDDrrr:
+    case AArch64::FNMSUBSrrr:
+    case AArch64::FNMSUBDrrr:
+      return 3;
+    case AArch64::FMLAv2f32:
+    case AArch64::FMLSv2f32:
+    case AArch64::FMLAv1i32_indexed:
+    case AArch64::FMLSv1i32_indexed:
+    case AArch64::FMLAv1i64_indexed:
+    case AArch64::FMLSv1i64_indexed:
+    case AArch64::FMLAv2i32_indexed:
+    case AArch64::FMLSv2i32_indexed:
+      return 1;
+    default:
+      return 0;
+    }
+  }
+
+  /// True if \p MI is an FP/ASIMD operation that uses one FP pipeline.
+  bool usesOneFPPipe(const MachineInstr &MI) const {
+    // The result of a load is often on the critical path: do not delay it.
+    if (MI.isPseudo() || MI.mayLoadOrStore())
+      return false;
+    const MCSchedClassDesc *SC = SM->resolveSchedClass(&MI);
+    if (!SC->isValid())
+      return false;
+    unsigned Pipes = 0;
+    bool UsesFP = false;
+    for (const MCWriteProcResEntry &PE :
+         make_range(SM->getWriteProcResBegin(SC), SM->getWriteProcResEnd(SC))) {
+      StringRef Name = SM->getProcResource(PE.ProcResourceIdx)->Name;
+      bool IsPipe = Name == "A53UnitFP0" || Name == "A53UnitFP1";
+      Pipes += IsPipe;
+      UsesFP |= IsPipe || Name == "A53UnitFPALU";
+    }
+    return UsesFP && Pipes < 2;
+  }
+
+  /// True if \p SU can issue within AddendWait cycles and, if it cannot issue
+  /// now, waits only for its addend.
+  bool isWaitingMAC(const SUnit &SU) const {
+    if (SU.isScheduled || SU.NumPredsLeft ||
+        SU.TopReadyCycle > Cycle + AddendWait)
+      return false;
+    if (SU.TopReadyCycle <= Cycle)
+      return true;
+    const MachineInstr &MI = *SU.getInstr();
+    Register Addend = MI.getOperand(getAddendIdx(MI)).getReg();
+    return all_of(SU.Preds, [&](const SDep &D) {
+      return D.getKind() != SDep::Data ||
+             D.getSUnit()->TopReadyCycle + D.getLatency() <= Cycle ||
+             DAG->TRI->regsOverlap(D.getReg(), Addend);
+    });
+  }
+
+  void nextCycle() {
+    ++Cycle;
+    Issued = 0;
+  }
+
+public:
+  CortexA53HazardRecognizer(const ScheduleDAGMI *DAG)
+      : DAG(DAG), SM(DAG->getSchedModel()) {
+    MaxLookAhead = AddendWait + 1;
+    for (const SUnit &SU : DAG->SUnits)
+      if (SU.isInstr() && getAddendIdx(*SU.getInstr()))
+        MACs.push_back(&SU);
+  }
+
+  void Reset() override {
+    Cycle = Issued = HeldCycles = 0;
+    LastHeldCycle = ~0u;
+  }
+
+  HazardType getHazardType(SUnit *SU, int) override {
+    if (Issued || MACs.empty() || !SU->isInstr() ||
+        getAddendIdx(*SU->getInstr()) || !usesOneFPPipe(*SU->getInstr()))
+      return NoHazard;
+    if (none_of(MACs, [&](const SUnit *MAC) { return isWaitingMAC(*MAC); }))
+      return NoHazard;
+    if (LastHeldCycle != Cycle) {
+      // Something else keeps the multiply-accumulate from issuing.
+      if (HeldCycles > AddendWait)
+        return NoHazard;
+      LastHeldCycle = Cycle;
+      ++HeldCycles;
+    }
+    return Hazard;
+  }
+
+  void EmitInstruction(SUnit *SU) override {
+    if (!SU->isInstr() || SM->getNumMicroOps(SU->getInstr()) == 0)
+      return;
+    ++Issued;
+    HeldCycles = 0;
+  }
+
+  void AdvanceCycle() override { nextCycle(); }
+  void RecedeCycle() override { nextCycle(); }
+};
+} // end anonymous namespace
+
+ScheduleHazardRecognizer *AArch64InstrInfo::CreateTargetMIHazardRecognizer(
+    const InstrItineraryData *II, const ScheduleDAGMI *DAG) const {
+  // Only after register allocation.
+  if (EnableA53MACFirst && !DAG->hasVRegLiveness() &&
+      Subtarget.getProcFamily() == AArch64Subtarget::CortexA53 &&
+      DAG->getSchedModel()->hasInstrSchedModel())
+    return new CortexA53HazardRecognizer(DAG);
+  return TargetInstrInfo::CreateTargetMIHazardRecognizer(II, DAG);
+}
