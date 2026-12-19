@@ -12730,23 +12730,69 @@ static cl::opt<bool>
                       cl::desc("On Cortex-A53, do not issue an FP operation "
                                "just before a multiply-accumulate that waits "
                                "for its addend"));
-
+static cl::opt<bool> EnableA53AdderSlot(
+    "aarch64-a53-adder-slot", cl::Hidden, cl::init(true),
+    cl::desc("On Cortex-A53, do not issue an FP/ASIMD operation in the issue "
+             "slot that a multiply-accumulate takes again four cycles later"));
 namespace {
-/// Cortex-A53 reads the addend of a multiply-accumulate late. When the younger
-/// instruction of a pair is a multiply-accumulate whose addend is one or two
-/// cycles away, the older one waits with it. An FP operation issued there gains
-/// nothing, and it pushes the multiply-accumulate to the second slot: hold it
-/// back, so that the multiply-accumulate issues first.
+/// Post-RA hazard recognizer for Cortex-A53 FP/ASIMD issue rules that the
+/// scheduling model cannot express. It is only active in regions with an FP
+/// multiply-accumulate.
+///
+/// - Adder slot: a multiply-accumulate takes its issue slot again four cycles
+///   after it issues, for the addition; a Q-form FMLA/FMLS takes both slots.
+///   An FP/ASIMD operation that is not a multiply-accumulate, FP/ASIMD loads
+///   included, waits a cycle in that slot. For Q-form multiply-accumulates
+///   such an operation is held back while a ready multiply-accumulate at
+///   least as critical can take the cycle instead; otherwise it issues and the
+///   core waits. A TBL/TBX of several registers also waits for the
+///   multiply-accumulates in flight, so none is issued in front of one held by
+///   the slot. Scalar and D-form multiply-accumulates are left out: their slot
+///   depends on the pairing of the core, which is too often mispredicted.
+/// - The slots are counted in the cycles of the core: a Q-form FP/ASIMD
+///   operation takes the whole 128-bit datapath, so no other FP/ASIMD
+///   operation issues with it. The model gives the two lanes BufferSize = 1
+///   and the MachineScheduler pairs two Q-form operations: the recognizer
+///   counts one more cycle for each such pair.
+/// - The addend of a multiply-accumulate is read late. When the younger
+///   instruction of a pair is a single-pipe multiply-accumulate whose addend is
+///   one or two cycles away, the older one waits with it: an FP operation
+///   issued there gains nothing and pushes the multiply-accumulate to the
+///   second slot, so it is held back.
 class CortexA53HazardRecognizer : public ScheduleHazardRecognizer {
   static constexpr unsigned AddendWait = 2;
+  static constexpr unsigned AdderDelay = 4;
+  static constexpr unsigned Window = 8;
+
+  enum Kind { Other, FPOp, FPLoad, MAC };
+  struct Info {
+    Kind K = Other;
+    bool Q = false;
+    /// A TBL/TBX of several table registers.
+    bool MultiTBL = false;
+  };
 
   const ScheduleDAGMI *DAG;
   const TargetSchedModel *SM;
+  /// Per SUnit number.
+  SmallVector<Info, 0> Infos;
   /// The multiply-accumulates of the region that use one FP pipeline.
-  SmallVector<const SUnit *, 8> MACs;
+  SmallVector<const SUnit *, 8> SingleMACs;
+  bool HasMAC = false;
+  bool HasMultiTBL = false;
+  /// The scheduler's cycle, and how many cycles the core is behind it.
   unsigned Cycle = 0;
-  /// Instructions issued in the current cycle.
+  unsigned Behind = 0;
+  /// In the current cycle of the core: instructions issued, FP/ASIMD
+  /// operations issued and whether one was a Q-form operation.
   unsigned Issued = 0;
+  unsigned FPIssued = 0;
+  bool QIssued = false;
+  /// Adder slots, as a mask of slots (1: first, 2: second), per core cycle.
+  struct AdderEntry {
+    unsigned Cycle = ~0u;
+    uint8_t Slots = 0;
+  } Adder[Window];
   /// Consecutive cycles in which an instruction was held back.
   unsigned HeldCycles = 0;
   unsigned LastHeldCycle = ~0u;
@@ -12778,14 +12824,63 @@ class CortexA53HazardRecognizer : public ScheduleHazardRecognizer {
     }
   }
 
-  /// True if \p MI is an FP/ASIMD operation that uses one FP pipeline.
-  bool usesOneFPPipe(const MachineInstr &MI) const {
-    // The result of a load is often on the critical path: do not delay it.
-    if (MI.isPseudo() || MI.mayLoadOrStore())
+  static bool isQFormMAC(const MachineInstr &MI) {
+    switch (MI.getOpcode()) {
+    case AArch64::FMLAv4f32:
+    case AArch64::FMLSv4f32:
+    case AArch64::FMLAv2f64:
+    case AArch64::FMLSv2f64:
+    case AArch64::FMLAv4i32_indexed:
+    case AArch64::FMLSv4i32_indexed:
+    case AArch64::FMLAv2i64_indexed:
+    case AArch64::FMLSv2i64_indexed:
+      return true;
+    default:
       return false;
+    }
+  }
+
+  static bool isMultiTBL(const MachineInstr &MI) {
+    switch (MI.getOpcode()) {
+    case AArch64::TBLv8i8Two:
+    case AArch64::TBLv16i8Two:
+    case AArch64::TBLv8i8Three:
+    case AArch64::TBLv16i8Three:
+    case AArch64::TBLv8i8Four:
+    case AArch64::TBLv16i8Four:
+    case AArch64::TBXv8i8Two:
+    case AArch64::TBXv16i8Two:
+    case AArch64::TBXv8i8Three:
+    case AArch64::TBXv16i8Three:
+    case AArch64::TBXv8i8Four:
+    case AArch64::TBXv16i8Four:
+      return true;
+    default:
+      return false;
+    }
+  }
+
+  Info classify(const MachineInstr &MI) const {
+    Info I;
+    if (MI.isPseudo() || MI.mayStore())
+      return I;
+    if (getAddendIdx(MI) || isQFormMAC(MI)) {
+      I.K = MAC;
+      I.Q = isQFormMAC(MI);
+      return I;
+    }
+    if (MI.mayLoad()) {
+      for (const MachineOperand &MO : MI.defs())
+        if (MO.isReg() && MO.getReg().isPhysical() &&
+            (AArch64::FPR32RegClass.contains(MO.getReg()) ||
+             AArch64::FPR64RegClass.contains(MO.getReg()) ||
+             AArch64::FPR128RegClass.contains(MO.getReg())))
+          I.K = FPLoad;
+      return I;
+    }
     const MCSchedClassDesc *SC = SM->resolveSchedClass(&MI);
     if (!SC->isValid())
-      return false;
+      return I;
     unsigned Pipes = 0;
     bool UsesFP = false;
     for (const MCWriteProcResEntry &PE :
@@ -12795,7 +12890,52 @@ class CortexA53HazardRecognizer : public ScheduleHazardRecognizer {
       Pipes += IsPipe;
       UsesFP |= IsPipe || Name == "A53UnitFPALU";
     }
-    return UsesFP && Pipes < 2;
+    if (UsesFP) {
+      I.K = FPOp;
+      I.Q = Pipes == 2;
+      I.MultiTBL = isMultiTBL(MI);
+    }
+    return I;
+  }
+
+  const Info &info(const SUnit &SU) const { return Infos[SU.NodeNum]; }
+
+  /// True if \p SU cannot issue in the current cycle of the core next to what
+  /// already issued there.
+  bool needsNewCoreCycle(const SUnit &SU) const {
+    const Info &I = info(SU);
+    if (Issued >= 2)
+      return true;
+    return I.K != Other && I.K != FPLoad && (QIssued || (I.Q && FPIssued));
+  }
+
+  /// The core cycle in which \p SU would issue now, and its slots.
+  std::pair<unsigned, unsigned> coreSlot(const SUnit &SU) const {
+    unsigned C = Cycle + Behind;
+    bool New = needsNewCoreCycle(SU);
+    unsigned Slots = info(SU).Q ? 3u : (!New && Issued ? 2u : 1u);
+    return {C + New, Slots};
+  }
+
+  uint8_t adderSlots(unsigned C) const {
+    const AdderEntry &E = Adder[C % Window];
+    return E.Cycle == C ? E.Slots : 0;
+  }
+
+  /// Whether a multiply-accumulate at least as critical as \p SU is ready to
+  /// take the adder slot instead of it.
+  bool hasReadyMACFor(const SUnit &SU) const {
+    return any_of(DAG->SUnits, [&](const SUnit &M) {
+      return !M.isScheduled && !M.NumPredsLeft && M.TopReadyCycle <= Cycle &&
+             info(M).K == MAC && M.getHeight() >= SU.getHeight();
+    });
+  }
+
+  bool isHeldByAdder(const SUnit &SU) const {
+    if (SU.isScheduled || SU.NumPredsLeft || SU.TopReadyCycle > Cycle)
+      return false;
+    auto [C, Slots] = coreSlot(SU);
+    return adderSlots(C) & Slots;
   }
 
   /// True if \p SU can issue within AddendWait cycles and, if it cannot issue
@@ -12815,30 +12955,60 @@ class CortexA53HazardRecognizer : public ScheduleHazardRecognizer {
     });
   }
 
+  void newCoreCycle() {
+    Issued = FPIssued = 0;
+    QIssued = false;
+  }
+
   void nextCycle() {
     ++Cycle;
-    Issued = 0;
+    newCoreCycle();
   }
 
 public:
   CortexA53HazardRecognizer(const ScheduleDAGMI *DAG)
       : DAG(DAG), SM(DAG->getSchedModel()) {
-    MaxLookAhead = AddendWait + 1;
-    for (const SUnit &SU : DAG->SUnits)
-      if (SU.isInstr() && getAddendIdx(*SU.getInstr()))
-        MACs.push_back(&SU);
+    MaxLookAhead = AdderDelay + 1;
+    Infos.resize(DAG->SUnits.size());
+    for (const SUnit &SU : DAG->SUnits) {
+      if (!SU.isInstr())
+        continue;
+      Infos[SU.NodeNum] = classify(*SU.getInstr());
+      HasMAC |= Infos[SU.NodeNum].K == MAC;
+      HasMultiTBL |= Infos[SU.NodeNum].MultiTBL;
+      if (getAddendIdx(*SU.getInstr()))
+        SingleMACs.push_back(&SU);
+    }
   }
 
   void Reset() override {
-    Cycle = Issued = HeldCycles = 0;
+    Cycle = Behind = HeldCycles = 0;
+    newCoreCycle();
+    std::fill(std::begin(Adder), std::end(Adder), AdderEntry());
     LastHeldCycle = ~0u;
   }
 
   HazardType getHazardType(SUnit *SU, int) override {
-    if (Issued || MACs.empty() || !SU->isInstr() ||
-        getAddendIdx(*SU->getInstr()) || !usesOneFPPipe(*SU->getInstr()))
+    if (!HasMAC || !SU->isInstr())
       return NoHazard;
-    if (none_of(MACs, [&](const SUnit *MAC) { return isWaitingMAC(*MAC); }))
+    const Info &I = info(*SU);
+    if (I.K == Other)
+      return NoHazard;
+    if (EnableA53AdderSlot) {
+      auto [C, Slots] = coreSlot(*SU);
+      // The adder slot of a multiply-accumulate issued four cycles ago.
+      if (I.K != MAC && (adderSlots(C) & Slots) && hasReadyMACFor(*SU))
+        return Hazard;
+      // Do not delay further a TBL/TBX that waits for the slot.
+      if (I.K == MAC && HasMultiTBL && any_of(DAG->SUnits, [&](const SUnit &T) {
+            return info(T).MultiTBL && isHeldByAdder(T);
+          }))
+        return Hazard;
+    }
+    if (!EnableA53MACFirst || I.K != FPOp || Issued || I.Q ||
+        SingleMACs.empty() || none_of(SingleMACs, [&](const SUnit *MAC) {
+          return isWaitingMAC(*MAC);
+        }))
       return NoHazard;
     if (LastHeldCycle != Cycle) {
       // Something else keeps the multiply-accumulate from issuing.
@@ -12853,6 +13023,31 @@ public:
   void EmitInstruction(SUnit *SU) override {
     if (!SU->isInstr() || SM->getNumMicroOps(SU->getInstr()) == 0)
       return;
+    const Info &I = info(*SU);
+    if (HasMAC && needsNewCoreCycle(*SU)) {
+      // The core issues it one cycle later than the scheduler thinks.
+      ++Behind;
+      newCoreCycle();
+    }
+    auto [C, Slots] = coreSlot(*SU);
+    if (EnableA53AdderSlot && I.K != MAC && I.K != Other &&
+        (adderSlots(C) & Slots)) {
+      // Issued in the adder slot: the core waits a cycle.
+      ++Behind;
+      newCoreCycle();
+      C = Cycle + Behind;
+      Slots = I.Q ? 3u : 1u;
+    }
+    if (I.K == MAC && I.Q) {
+      AdderEntry &E = Adder[(C + AdderDelay) % Window];
+      if (E.Cycle != C + AdderDelay)
+        E = {C + AdderDelay, 0};
+      E.Slots |= Slots;
+    }
+    if (I.K == FPOp || I.K == MAC) {
+      ++FPIssued;
+      QIssued |= I.Q;
+    }
     ++Issued;
     HeldCycles = 0;
   }
@@ -12865,7 +13060,7 @@ public:
 ScheduleHazardRecognizer *AArch64InstrInfo::CreateTargetMIHazardRecognizer(
     const InstrItineraryData *II, const ScheduleDAGMI *DAG) const {
   // Only after register allocation.
-  if (EnableA53MACFirst && !DAG->hasVRegLiveness() &&
+  if ((EnableA53MACFirst || EnableA53AdderSlot) && !DAG->hasVRegLiveness() &&
       Subtarget.getProcFamily() == AArch64Subtarget::CortexA53 &&
       DAG->getSchedModel()->hasInstrSchedModel())
     return new CortexA53HazardRecognizer(DAG);
